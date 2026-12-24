@@ -1,0 +1,44 @@
+{
+  "id": "5F2B7C19-3D64-4A8E-9B02-7C41D0E5A6F3",
+  "schemaVersion": 1,
+  "revision": 3,
+  "name": "Ubuntu 24.04 ARM64",
+  "notes": "Manifest fixture for round-trip decoding tests (plan §9).",
+  "guest": {
+    "kind": "linux",
+    "label": "Ubuntu 24.04 LTS (ARM64)",
+    "architecture": "arm64"
+  },
+  "cpuCount": 4,
+  "memoryBytes": 4294967296,
+  "boot": {
+    "source": {
+      "iso": "B7D8E9F0-1A2B-4C3D-8E5F-60718293A4B5"
+    },
+    "efiVariablesPath": "efi/variables"
+  },
+  "disks": [
+    {
+      "id": "C0A1B2D3-4E5F-4607-8819-2A3B4C5D6E7F",
+      "diskID": "11E2D3C4-B5A6-4978-8709-1A2B3C4D5E6F",
+      "readOnly": false,
+      "controller": "virtioBlock"
+    }
+  ],
+  "adapters": [
+    {
+      "id": "9E8D7C6B-5A49-4382-9170-6F5E4D3C2B1A",
+      "mode": "nat",
+      "networkID": null,
+      "macAddress": null
+    }
+  ],
+  "shares": [
+    {
+      "id": "3C4D5E6F-7081-492A-B3C4-D5E6F708192A",
+      "name": "Shared",
+      "path": "/Users/example/Shared",
+      "readOnly": true
+    }
+  ]
+}

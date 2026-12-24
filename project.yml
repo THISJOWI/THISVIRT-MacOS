@@ -1,0 +1,99 @@
+# THISVIRT — Xcode project definition (Phase 1, Foundation)
+# Generate with: xcodegen --spec macos/project.yml  (run from repo root: cd macos && xcodegen)
+# Pinned toolchain: Xcode 27.3 / Swift 6.4 / macOS SDK 27.3. Minimum host: macOS 26.0.
+name: ThisVirt
+
+options:
+  bundleIdPrefix: dev.thisvirt
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MACOSX_DEPLOYMENT_TARGET: "26.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    ENABLE_HARDENED_RUNTIME: YES
+    CODE_SIGN_STYLE: Automatic
+    # Phase 1: no App Sandbox / distribution entitlements yet (plan §16 — release channel review in Phase 11/12).
+
+packages:
+  Domain:
+    path: Packages/Domain
+  Application:
+    path: Packages/Application
+  AppleBackend:
+    path: Packages/AppleBackend
+  Persistence:
+    path: Packages/Persistence
+  Storage:
+    path: Packages/Storage
+  Networking:
+    path: Packages/Networking
+  Devices:
+    path: Packages/Devices
+  Installation:
+    path: Packages/Installation
+  Console:
+    path: Packages/Console
+  Monitoring:
+    path: Packages/Monitoring
+  Activity:
+    path: Packages/Activity
+
+targets:
+  ThisVirt:
+    type: application
+    platform: macOS
+    sources:
+      - App
+    dependencies:
+      - package: Domain
+      - package: Application
+      - package: AppleBackend
+      - package: Persistence
+      - package: Storage
+      - package: Networking
+      - package: Devices
+      - package: Installation
+      - package: Console
+      - package: Monitoring
+      - package: Activity
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: ThisVirt
+        LSApplicationCategoryType: public.app-category.utilities
+        LSMinimumSystemVersion: "26.0"
+        NSHumanReadableCopyright: ""
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.thisvirt.ThisVirt
+        PRODUCT_NAME: ThisVirt
+        CODE_SIGN_ENTITLEMENTS: App/ThisVirt.entitlements
+
+  ThisVirtTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - Tests
+    dependencies:
+      - target: ThisVirt
+      - package: Domain
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.thisvirt.ThisVirtTests
+
+schemes:
+  ThisVirt:
+    build:
+      targets:
+        ThisVirt: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - ThisVirtTests

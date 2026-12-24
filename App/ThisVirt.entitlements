@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Required by Virtualization.framework on current hosts (discovered during
+	     Phase 1 spike: VZVirtualMachineConfiguration.validate() fails with
+	     "The process doesn't have the com.apple.security.virtualization entitlement."
+	     App Sandbox is intentionally NOT enabled yet: distribution channel and
+	     sandbox scope are decided in Phase 11/12 (plan §16). -->
+	<key>com.apple.security.virtualization</key>
+	<true/>
+</dict>
+</plist>

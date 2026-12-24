@@ -1,0 +1,215 @@
+import Foundation
+
+/// Root configuration record for a managed virtual machine (plan §9).
+///
+/// `VMDefinition` is the source of truth for VM configuration: it lives in the
+/// bundle manifest, is versioned by `schemaVersion`, and is incremented by
+/// `revision` on every committed change. Runtime pointers and observed state
+/// are never persisted here — observed state comes from the backend at runtime
+/// (plan §9, "Keep desired state separate from observed state").
+public struct VMDefinition: Codable, Identifiable, Equatable, Sendable {
+    /// Stable identity shared by the manifest, catalog and activity records.
+    public var id: UUID
+    /// Manifest schema version. Bumped when the encoded shape changes;
+    /// migrations are validated against `MigrationFixtures` in Phase 2.
+    public var schemaVersion: Int
+    /// Monotonic configuration revision, incremented on every committed edit.
+    public var revision: Int
+    /// User-visible name, unique only by convention.
+    public var name: String
+    /// Free-form notes. Application metadata, not guest state.
+    public var notes: String
+    /// User-selected guest profile. A profile is a label, not guest detection.
+    public var guest: GuestProfile
+    /// Configured virtual CPU count (allocation, not utilization).
+    public var cpuCount: Int
+    /// Configured memory in bytes (allocation, not guest usage).
+    public var memoryBytes: UInt64
+    /// Boot media and EFI variable storage reference.
+    public var boot: BootSpec
+    /// Disks attached at boot. Runtime hot-plug is out of scope for MVP.
+    public var disks: [DiskAttachment]
+    /// Network adapters attached at boot.
+    public var adapters: [NetworkAdapter]
+    /// Directory shares exposed to the guest.
+    public var shares: [DirectoryShare]
+
+    /// Current manifest schema written by this build.
+    public static let currentSchemaVersion = 1
+
+    public init(
+        id: UUID = UUID(),
+        schemaVersion: Int = VMDefinition.currentSchemaVersion,
+        revision: Int = 1,
+        name: String,
+        notes: String = "",
+        guest: GuestProfile,
+        cpuCount: Int,
+        memoryBytes: UInt64,
+        boot: BootSpec = BootSpec(),
+        disks: [DiskAttachment] = [],
+        adapters: [NetworkAdapter] = [],
+        shares: [DirectoryShare] = []
+    ) {
+        self.id = id
+        self.schemaVersion = schemaVersion
+        self.revision = revision
+        self.name = name
+        self.notes = notes
+        self.guest = guest
+        self.cpuCount = cpuCount
+        self.memoryBytes = memoryBytes
+        self.boot = boot
+        self.disks = disks
+        self.adapters = adapters
+        self.shares = shares
+    }
+}
+
+// MARK: - Guest
+
+/// Guest operating system family selected by the user (plan §3, VM-02).
+///
+/// This is a profile selection, not a promise of automatic guest detection.
+public enum GuestKind: String, Codable, CaseIterable, Sendable {
+    case linux
+    case macos
+    case windows
+    case other
+}
+
+/// CPU architecture of the guest. Informational only: Apple Silicon hosts run
+/// ARM64 guests; Rosetta does not make an x86 OS bootable (plan §2).
+public enum Architecture: String, Codable, CaseIterable, Sendable {
+    case arm64
+}
+
+/// User-selected guest profile: family, human label and architecture are
+/// displayed separately in the UI (plan §3, VM-02 acceptance).
+public struct GuestProfile: Codable, Equatable, Sendable {
+    public var kind: GuestKind
+    public var label: String
+    public var architecture: Architecture
+
+    public init(kind: GuestKind, label: String, architecture: Architecture = .arm64) {
+        self.kind = kind
+        self.label = label
+        self.architecture = architecture
+    }
+}
+
+// MARK: - Boot
+
+/// Where the VM boots from.
+///
+/// References to installation media are catalog IDs, never copied file paths,
+/// so bundles stay portable and ISOs are reused across VMs (plan §11).
+public enum BootSource: Codable, Equatable, Sendable {
+    /// No boot media: an empty VM that may require media before it can boot
+    /// (plan §3, "Create an empty VM without install media when requested").
+    case none
+    /// Boot from the first attached installed disk.
+    case disk
+    /// Boot from a cataloged read-only ISO image.
+    case iso(UUID)
+    /// Boot from a macOS restore image (IPSW) path staged for installation.
+    case restoreImage(String)
+}
+
+/// Boot configuration (plan §9, `BootSpec` sketch).
+public struct BootSpec: Codable, Equatable, Sendable {
+    public var source: BootSource
+    /// Bundle-relative path of the EFI variable store, created during VM
+    /// creation. Kept with the bundle; never shared between VMs (plan §12).
+    public var efiVariablesPath: String?
+
+    public init(source: BootSource = .none, efiVariablesPath: String? = nil) {
+        self.source = source
+        self.efiVariablesPath = efiVariablesPath
+    }
+}
+
+// MARK: - Storage
+
+/// Controller presented to the guest for a disk attachment.
+public enum StorageController: String, Codable, CaseIterable, Sendable {
+    case virtioBlock
+    case nvme
+}
+
+/// A disk attached at boot (plan §9, `DiskAttachment` sketch).
+public struct DiskAttachment: Codable, Identifiable, Equatable, Sendable {
+    public var id: UUID
+    /// Catalog ID of the managed disk record (format, sizes, ownership live
+    /// with the disk, not with the attachment — plan §11).
+    public var diskID: UUID
+    public var readOnly: Bool
+    public var controller: StorageController
+
+    public init(id: UUID = UUID(), diskID: UUID, readOnly: Bool = false, controller: StorageController = .virtioBlock) {
+        self.id = id
+        self.diskID = diskID
+        self.readOnly = readOnly
+        self.controller = controller
+    }
+}
+
+// MARK: - Networking
+
+/// Attachment mode for a network adapter (plan §10).
+///
+/// Modes map to host capabilities; availability is reported by the capability
+/// query, never inferred from the name (plan §7).
+public enum AttachmentMode: String, Codable, CaseIterable, Sendable {
+    /// No attachment; adapter present but disconnected.
+    case none
+    /// System-managed NAT (VZNATNetworkDeviceAttachment).
+    case nat
+    /// Bridged to a physical interface (conditional on host support).
+    case bridged
+    /// vmnet logical network; requires `networkID` and same-process ownership.
+    case vmnet
+    /// File-handle transport (application-managed socket; not in MVP scope).
+    case fileHandle
+}
+
+/// A network adapter attached at boot (plan §9).
+public struct NetworkAdapter: Codable, Identifiable, Equatable, Sendable {
+    public var id: UUID
+    public var mode: AttachmentMode
+    /// Network catalog ID; required when `mode == .vmnet`.
+    public var networkID: UUID?
+    /// Optional requested MAC address; `nil` lets the host assign one.
+    public var macAddress: String?
+
+    public init(
+        id: UUID = UUID(),
+        mode: AttachmentMode = .nat,
+        networkID: UUID? = nil,
+        macAddress: String? = nil
+    ) {
+        self.id = id
+        self.mode = mode
+        self.networkID = networkID
+        self.macAddress = macAddress
+    }
+}
+
+// MARK: - Sharing
+
+/// A host directory exposed to the guest (plan §9).
+public struct DirectoryShare: Codable, Identifiable, Equatable, Sendable {
+    public var id: UUID
+    public var name: String
+    /// Host path. Sharing is boot-time configuration for MVP; live updates
+    /// are exercised in Phase 8 against supported hosts (plan §12).
+    public var path: String
+    public var readOnly: Bool
+
+    public init(id: UUID = UUID(), name: String, path: String, readOnly: Bool = false) {
+        self.id = id
+        self.name = name
+        self.path = path
+        self.readOnly = readOnly
+    }
+}
