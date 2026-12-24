@@ -104,7 +104,12 @@ public struct GuestProfile: Codable, Equatable, Sendable {
 ///
 /// References to installation media are catalog IDs, never copied file paths,
 /// so bundles stay portable and ISOs are reused across VMs (plan §11).
-public enum BootSource: Codable, Equatable, Sendable {
+///
+/// `Codable` is hand-written on purpose: the synthesized encoding wraps
+/// payloads in `{ "iso": { "_0": ... } }`, which is unstable and unreadable in
+/// a manifest that is the source of truth. The contract is:
+/// `"none" | "disk" | { "iso": "<uuid>" } | { "restoreImage": "<path>" }`.
+public enum BootSource: Equatable, Sendable {
     /// No boot media: an empty VM that may require media before it can boot
     /// (plan §3, "Create an empty VM without install media when requested").
     case none
@@ -114,6 +119,60 @@ public enum BootSource: Codable, Equatable, Sendable {
     case iso(UUID)
     /// Boot from a macOS restore image (IPSW) path staged for installation.
     case restoreImage(String)
+}
+
+extension BootSource: Codable {
+    private enum CodingKeys: String, CodingKey {
+        case iso
+        case restoreImage
+    }
+
+    public init(from decoder: Decoder) throws {
+        if let container = try? decoder.container(keyedBy: CodingKeys.self) {
+            if container.contains(.iso) {
+                self = .iso(try container.decode(UUID.self, forKey: .iso))
+            } else if container.contains(.restoreImage) {
+                self = .restoreImage(try container.decode(String.self, forKey: .restoreImage))
+            } else {
+                throw DecodingError.dataCorrupted(
+                    DecodingError.Context(
+                        codingPath: decoder.codingPath,
+                        debugDescription: "Expected a 'iso' or 'restoreImage' boot source"
+                    )
+                )
+            }
+            return
+        }
+        let single = try decoder.singleValueContainer()
+        switch try single.decode(String.self) {
+        case "none": self = .none
+        case "disk": self = .disk
+        case let name:
+            throw DecodingError.dataCorrupted(
+                DecodingError.Context(
+                    codingPath: decoder.codingPath,
+                    debugDescription: "Unknown boot source '\(name)'"
+                )
+            )
+        }
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        switch self {
+        case .none:
+            var container = encoder.singleValueContainer()
+            try container.encode("none")
+        case .disk:
+            var container = encoder.singleValueContainer()
+            try container.encode("disk")
+        case .iso(let id):
+            var container = encoder.container(keyedBy: CodingKeys.self)
+            try container.encode(id, forKey: .iso)
+        case .restoreImage(let path):
+            var container = encoder.container(keyedBy: CodingKeys.self)
+            try container.encode(path, forKey: .restoreImage)
+        }
+    }
 }
 
 /// Boot configuration (plan §9, `BootSpec` sketch).

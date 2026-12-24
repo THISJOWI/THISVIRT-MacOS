@@ -36,7 +36,9 @@ struct ContentView: View {
     }
 
     var body: some View {
-        NavigationSplitView(selection: $section) {
+        // Note (Phase 1 API inventory): current SwiftUI SDKs no longer expose
+        // `NavigationSplitView(selection:)`; selection lives on the sidebar List.
+        NavigationSplitView {
             List(Section.allCases, id: \.self, selection: $section) { section in
                 Label(section.rawValue, systemImage: section.systemImage)
                     .tag(section)

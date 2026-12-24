@@ -49,6 +49,7 @@ targets:
     platform: macOS
     sources:
       - App
+      - App/Assets.xcassets
     dependencies:
       - package: Domain
       - package: Application
@@ -85,6 +86,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.thisvirt.ThisVirtTests
+        GENERATE_INFOPLIST_FILE: YES
 
 schemes:
   ThisVirt:

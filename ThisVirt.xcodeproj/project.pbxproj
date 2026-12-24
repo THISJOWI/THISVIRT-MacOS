@@ -10,6 +10,7 @@
 		0349423372270AAA5BEE0B26 /* VMDefinition.v1.json in Resources */ = {isa = PBXBuildFile; fileRef = E1915888E7489533E7CC8C96 /* VMDefinition.v1.json */; };
 		045398C6AAF33FE25C5AC65F /* Activity in Frameworks */ = {isa = PBXBuildFile; productRef = 40F5026894F829FA562328B7 /* Activity */; };
 		1542BD212ECCD1CF89C71572 /* Networking in Frameworks */ = {isa = PBXBuildFile; productRef = D0F87B4A4061D1FEA93D27FA /* Networking */; };
+		1BC5F33CA45C2C0F00CCD156 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 59721BA704D2A41BDD4A39CF /* Assets.xcassets */; };
 		4AE77932B77962C64539D230 /* Composition.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B65E925C785B1845A7584F3 /* Composition.swift */; };
 		58DDA6AC7C335ECDF76CD043 /* Console in Frameworks */ = {isa = PBXBuildFile; productRef = 00BAED79A76E23201C3BF033 /* Console */; };
 		6100D5E6291AA1CD8CD123FD /* Domain in Frameworks */ = {isa = PBXBuildFile; productRef = 5C41BCB7EF91EBAD4A407427 /* Domain */; };
@@ -45,6 +46,7 @@
 		411DA6EC5E4BCC0F3F3F8788 /* ThisVirtTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ThisVirtTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		45E6A34A9F6F3F1C4940326D /* Activity */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Activity; path = Packages/Activity; sourceTree = SOURCE_ROOT; };
 		568636F847F0E913E255AC66 /* AppleBackend */ = {isa = PBXFileReference; lastKnownFileType = folder; name = AppleBackend; path = Packages/AppleBackend; sourceTree = SOURCE_ROOT; };
+		59721BA704D2A41BDD4A39CF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		5A49A24F0AD8B1E717546555 /* ThisVirtApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThisVirtApp.swift; sourceTree = "<group>"; };
 		6E301BC4FE1E9B8B9D8ED4FC /* ManifestFixtureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManifestFixtureTests.swift; sourceTree = "<group>"; };
 		76344E9FB458274D41D9E2B8 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -127,6 +129,7 @@
 		6ECA6FA89EA0E41F00000909 /* App */ = {
 			isa = PBXGroup;
 			children = (
+				59721BA704D2A41BDD4A39CF /* Assets.xcassets */,
 				7B65E925C785B1845A7584F3 /* Composition.swift */,
 				00F2C887D7BC5552CF3461E0 /* ContentView.swift */,
 				76344E9FB458274D41D9E2B8 /* Info.plist */,
@@ -192,6 +195,7 @@
 			buildConfigurationList = 384B49843F0FCAB23AAA97EA /* Build configuration list for PBXNativeTarget "ThisVirt" */;
 			buildPhases = (
 				4418CF68AFCA5A864529D39B /* Sources */,
+				00FD23944BD152F5AB0240FE /* Resources */,
 				C15C8454C1710D763BE6F90E /* Frameworks */,
 			);
 			buildRules = (
@@ -267,6 +271,14 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		00FD23944BD152F5AB0240FE /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1BC5F33CA45C2C0F00CCD156 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		CCB628192C7D2C4A3018AAA2 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -329,6 +341,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -470,6 +483,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",

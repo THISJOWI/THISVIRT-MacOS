@@ -30,6 +30,20 @@ struct DomainTests {
         }
     }
 
+    @Test("Boot source manifest JSON stays portable and stable")
+    func bootSourceJSONShapeIsStable() throws {
+        let id = UUID(uuidString: "B7D8E9F0-1A2B-4C3D-8E5F-60718293A4B5")!
+        let isoJSON = String(data: try JSONEncoder().encode(BootSource.iso(id)), encoding: .utf8)!
+        #expect(isoJSON == #"{"iso":"B7D8E9F0-1A2B-4C3D-8E5F-60718293A4B5"}"#)
+
+        let noneJSON = String(data: try JSONEncoder().encode(BootSource.none), encoding: .utf8)!
+        #expect(noneJSON == #""none""#)
+
+        #expect(throws: DecodingError.self) {
+            try JSONDecoder().decode(BootSource.self, from: Data(#"{"network":{}}"#.utf8))
+        }
+    }
+
     @Test("Unknown future schema versions are not silently accepted as current")
     func schemaVersionIsPreservedOnDecode() throws {
         var definition = VMDefinition(
