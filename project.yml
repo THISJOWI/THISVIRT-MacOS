@@ -49,7 +49,6 @@ targets:
     platform: macOS
     sources:
       - App
-      - App/Assets.xcassets
     dependencies:
       - package: Domain
       - package: Application

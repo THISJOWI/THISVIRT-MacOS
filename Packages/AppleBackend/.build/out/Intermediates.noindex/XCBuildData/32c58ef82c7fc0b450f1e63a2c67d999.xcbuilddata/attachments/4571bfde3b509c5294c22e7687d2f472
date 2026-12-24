@@ -1,0 +1,19 @@
+{
+  "" : {
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/.build/out/Intermediates.noindex/AppleBackend.build/Debug/linux-boot-spike-p.build/Objects-normal/arm64/linux-boot-spike-primary.dia",
+    "emit-module-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/.build/out/Intermediates.noindex/AppleBackend.build/Debug/linux-boot-spike-p.build/Objects-normal/arm64/linux-boot-spike-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/.build/out/Intermediates.noindex/AppleBackend.build/Debug/linux-boot-spike-p.build/Objects-normal/arm64/linux-boot-spike-primary-emit-module.dia",
+    "pch" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/.build/out/Intermediates.noindex/AppleBackend.build/Debug/linux-boot-spike-p.build/Objects-normal/arm64/linux-boot-spike-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/.build/out/Intermediates.noindex/AppleBackend.build/Debug/linux-boot-spike-p.build/Objects-normal/arm64/linux-boot-spike-primary.swiftdeps"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Sources/LinuxBootSpike/LinuxBootSpike.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/.build/out/Intermediates.noindex/AppleBackend.build/Debug/linux-boot-spike-p.build/Objects-normal/arm64/LinuxBootSpike.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/.build/out/Intermediates.noindex/AppleBackend.build/Debug/linux-boot-spike-p.build/Objects-normal/arm64/LinuxBootSpike.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/.build/out/Intermediates.noindex/AppleBackend.build/Debug/linux-boot-spike-p.build/Objects-normal/arm64/LinuxBootSpike.dia",
+    "index-unit-output-path" : "/AppleBackend.build/Debug/linux-boot-spike-p.build/Objects-normal/arm64/LinuxBootSpike.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/.build/out/Intermediates.noindex/AppleBackend.build/Debug/linux-boot-spike-p.build/Objects-normal/arm64/LinuxBootSpike.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/.build/out/Intermediates.noindex/AppleBackend.build/Debug/linux-boot-spike-p.build/Objects-normal/arm64/LinuxBootSpike.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/.build/out/Intermediates.noindex/AppleBackend.build/Debug/linux-boot-spike-p.build/Objects-normal/arm64/LinuxBootSpike.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/.build/out/Intermediates.noindex/AppleBackend.build/Debug/linux-boot-spike-p.build/Objects-normal/arm64/LinuxBootSpike~partial.swiftmodule"
+  }
+}

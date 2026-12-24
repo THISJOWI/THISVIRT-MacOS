@@ -1,0 +1,14 @@
+Target dependency graph (5 targets)
+Target 'AllIncludingTests' in project 'Aggregate'
+➜ Explicit dependency on target 'AppleBackendTests-product' in project 'AppleBackend'
+➜ Dependency on target 'AppleBackendTests-product' in project 'AppleBackend' via transitive dependency through 'AppleBackendTests-test-runner'
+➜ Explicit dependency on target 'AppleBackend-product' in project 'AppleBackend'
+➜ Explicit dependency on target 'linux-boot-spike-product' in project 'AppleBackend'
+➜ Explicit dependency on target 'AppleBackend' in project 'AppleBackend'
+Target 'linux-boot-spike-product' in project 'AppleBackend'
+➜ Explicit dependency on target 'AppleBackend' in project 'AppleBackend'
+Target 'AppleBackend-product' in project 'AppleBackend'
+➜ Explicit dependency on target 'AppleBackend' in project 'AppleBackend'
+Target 'AppleBackendTests-product' in project 'AppleBackend'
+➜ Explicit dependency on target 'AppleBackend' in project 'AppleBackend'
+Target 'AppleBackend' in project 'AppleBackend' (no dependencies)

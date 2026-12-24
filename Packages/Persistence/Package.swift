@@ -9,7 +9,28 @@ let package = Package(
     products: [
         .library(name: "Persistence", targets: ["Persistence"])
     ],
+    dependencies: [
+        .package(path: "../Domain")
+    ],
     targets: [
-        .target(name: "Persistence")
+        .target(
+            name: "Persistence",
+            dependencies: [
+                .product(name: "Domain", package: "Domain")
+            ],
+            linkerSettings: [
+                .linkedLibrary("sqlite3")
+            ]
+        ),
+        .testTarget(
+            name: "PersistenceTests",
+            dependencies: [
+                "Persistence",
+                .product(name: "Domain", package: "Domain")
+            ],
+            resources: [
+                .copy("Fixtures")
+            ]
+        )
     ]
 )

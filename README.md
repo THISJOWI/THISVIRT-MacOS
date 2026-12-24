@@ -45,7 +45,14 @@ swift test --package-path Packages/Domain
 
 ## Status
 
-Phase 1 (Foundation) is implemented: project, packages, shell window, manifest
-fixtures, capability register and the repeatable Linux boot spike. Phase 2
-(Domain validation, manifest repository, SQLite catalog, operation journal)
-is next.
+- **Phase 1 (Foundation)** — done: xcodegen project, 11 package scaffolds,
+  SwiftUI shell, manifest fixtures, capability register, repeatable Linux boot
+  spike (validated on a real host with a Rocky 10 ARM64 ISO).
+- **Phase 2 (Domain and persistence)** — done: field-specific validation
+  (`VMDefinition.validationIssues()`), versioned manifest repository with
+  atomic writes and a 0→1 migration, SQLite catalog with explicit schema
+  migrations (VM + ISO inventory), and the operation journal with interrupted
+  operation replay. 22 package tests + 3 app fixture tests, all green.
+- **Next: Phase 3 (VM creation)** — Linux configuration translator in
+  `AppleBackend`, disk and EFI variable creation in `Storage`/`Installation`,
+  creation wizard in `UI`, then the macOS installer path.

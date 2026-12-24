@@ -1,0 +1,24 @@
+{
+  "id": "0A1B2C3D-4E5F-4607-8901-23456789ABCD",
+  "name": "Legacy Draft VM",
+  "notes": "Written by an unversioned pre-release build.",
+  "guest": {
+    "kind": "linux",
+    "label": "Ubuntu 22.04 LTS (ARM64)",
+    "architecture": "arm64"
+  },
+  "cpuCount": 2,
+  "memoryBytes": 2147483648,
+  "boot": {
+    "source": "none",
+    "efiVariablesPath": null
+  },
+  "disks": [
+    {
+      "id": "AA11BB22-CC33-4D44-8E55-667788990011",
+      "diskID": "11223344-5566-4788-9900-AABBCCDDEEFF",
+      "readOnly": false,
+      "controller": "virtioBlock"
+    }
+  ]
+}

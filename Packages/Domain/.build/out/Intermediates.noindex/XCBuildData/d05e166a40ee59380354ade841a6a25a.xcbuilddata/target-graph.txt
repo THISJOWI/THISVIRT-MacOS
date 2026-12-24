@@ -1,0 +1,11 @@
+Target dependency graph (4 targets)
+Target 'AllIncludingTests' in project 'Aggregate'
+➜ Explicit dependency on target 'DomainTests-product' in project 'Domain'
+➜ Dependency on target 'DomainTests-product' in project 'Domain' via transitive dependency through 'DomainTests-test-runner'
+➜ Explicit dependency on target 'Domain-product' in project 'Domain'
+➜ Explicit dependency on target 'Domain' in project 'Domain'
+Target 'Domain-product' in project 'Domain'
+➜ Explicit dependency on target 'Domain' in project 'Domain'
+Target 'DomainTests-product' in project 'Domain'
+➜ Explicit dependency on target 'Domain' in project 'Domain'
+Target 'Domain' in project 'Domain' (no dependencies)
