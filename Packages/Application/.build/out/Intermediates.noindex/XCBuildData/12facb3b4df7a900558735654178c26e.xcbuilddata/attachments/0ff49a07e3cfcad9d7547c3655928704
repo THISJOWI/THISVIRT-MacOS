@@ -1,0 +1,4 @@
+module Activity {
+header "Activity-Swift.h"
+export *
+}

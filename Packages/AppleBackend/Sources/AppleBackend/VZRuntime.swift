@@ -1,0 +1,208 @@
+import Foundation
+import Domain
+@preconcurrency import Virtualization
+
+/// Backend-independent runtime interface (plan §7, §8: "small backend
+/// interface ... for testing and isolation of Apple API usage").
+public protocol VMRuntime: Sendable {
+    func start() async throws
+    func pause() async throws
+    func resume() async throws
+    func stop() async throws
+    func currentState() async -> RuntimeState
+}
+
+/// Events emitted by the backend to the application layer.
+public enum RuntimeEvent: Sendable {
+    case state(RuntimeState, error: String? = nil)
+    case attachmentDisconnected(String)
+}
+
+/// Owns a `VZVirtualMachine` and confines every access to its dedicated serial
+/// queue. Queue affinity is enforced by construction — callers outside this
+/// type never receive a `VZVirtualMachine` reference (capability register #2:
+/// violating queue affinity traps SIGTRAP).
+public final class VZMachine: @unchecked Sendable, VMRuntime {
+    private let queue: DispatchQueue
+    private let machine: VZVirtualMachine
+    private let delegate: VZMachineDelegate
+
+    public init(configuration: VZVirtualMachineConfiguration, onEvent: @escaping @MainActor (RuntimeEvent) -> Void) {
+        let queue = DispatchQueue(label: "dev.thisvirt.vm.\(UUID().uuidString)")
+        self.queue = queue
+        self.machine = VZVirtualMachine(configuration: configuration, queue: queue)
+        self.delegate = VZMachineDelegate(sink: EventSink(onEvent))
+        queue.sync { self.machine.delegate = self.delegate }
+    }
+
+    public func start() async throws {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            queue.async {
+                self.machine.start { result in
+                    switch result {
+                    case .success: continuation.resume()
+                    case .failure(let error): continuation.resume(throwing: error)
+                    }
+                }
+            }
+        }
+    }
+
+    public func pause() async throws {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            queue.async {
+                self.machine.pause { result in
+                    switch result {
+                    case .success: continuation.resume()
+                    case .failure(let error): continuation.resume(throwing: error)
+                    }
+                }
+            }
+        }
+    }
+
+    public func resume() async throws {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            queue.async {
+                self.machine.resume { result in
+                    switch result {
+                    case .success: continuation.resume()
+                    case .failure(let error): continuation.resume(throwing: error)
+                    }
+                }
+            }
+        }
+    }
+
+    /// `stop(completionHandler:)` reports `Error?` rather than `Result` —
+    /// normalized here at the backend boundary (capability register #3).
+    public func stop() async throws {
+        let error: Error? = await withCheckedContinuation { continuation in
+            queue.async {
+                self.machine.stop { error in continuation.resume(returning: error) }
+            }
+        }
+        if let error { throw error }
+    }
+
+    public func currentState() async -> RuntimeState {
+        await withCheckedContinuation { continuation in
+            queue.async {
+                continuation.resume(returning: Self.mapState(self.machine.state))
+            }
+        }
+    }
+
+    /// Runs a macOS restore-image installation on the VM's serial queue,
+    /// reporting `NSProgress` fraction and supporting cancellation.
+    public func installMacOS(
+        restoreImageURL: URL,
+        progress: (@Sendable (Double) -> Void)? = nil,
+        isCancelled: (@Sendable () -> Bool)? = nil
+    ) async throws {
+        let handle: MacOSInstallationHandle = await withCheckedContinuation { continuation in
+            queue.async {
+                let installer = VZMacOSInstaller(
+                    virtualMachine: self.machine,
+                    restoringFromImageAt: restoreImageURL
+                )
+                continuation.resume(returning: MacOSInstallationHandle(installer: installer))
+            }
+        }
+        let watcher = Task {
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 400_000_000)
+                progress?(handle.fractionCompleted)
+                if isCancelled?() == true {
+                    handle.cancel()
+                    return
+                }
+                if handle.isFinished { return }
+            }
+        }
+        defer { watcher.cancel() }
+
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            queue.async {
+                handle.start { error in
+                    switch error {
+                    case nil: continuation.resume()
+                    case let error?: continuation.resume(throwing: error)
+                    }
+                }
+            }
+        }
+    }
+
+    private static func mapState(_ state: VZVirtualMachine.State) -> RuntimeState {
+        switch state {
+        case .stopped: .stopped
+        case .starting: .starting
+        case .running: .running
+        case .pausing: .pausing
+        case .paused: .paused
+        case .resuming: .resuming
+        case .stopping: .stopping
+        case .saving: .saving
+        case .restoring: .restoring
+        case .error: .failed
+        @unknown default: .failed
+        }
+    }
+}
+
+/// Queue-confined handle to a `VZMacOSInstaller` and its progress object.
+/// `@unchecked Sendable` is justified because `start` is only ever invoked on
+/// the VM's serial queue, while `Progress` is safe to observe from any thread.
+private final class MacOSInstallationHandle: @unchecked Sendable {
+    private let installer: VZMacOSInstaller
+    private let progress: Progress
+
+    init(installer: VZMacOSInstaller) {
+        self.installer = installer
+        self.progress = installer.progress
+    }
+
+    var fractionCompleted: Double { progress.fractionCompleted }
+    var isFinished: Bool { progress.isCancelled || progress.isFinished }
+    func cancel() { progress.cancel() }
+    func start(_ completion: @escaping @Sendable (Error?) -> Void) {
+        installer.__install(completionHandler: completion)
+    }
+}
+
+private final class EventSink: @unchecked Sendable {
+    private let emit: @MainActor (RuntimeEvent) -> Void
+
+    init(_ emit: @escaping @MainActor (RuntimeEvent) -> Void) {
+        self.emit = emit
+    }
+
+    func send(_ event: RuntimeEvent) {
+        Task { @MainActor in self.emit(event) }
+    }
+}
+
+private final class VZMachineDelegate: NSObject, VZVirtualMachineDelegate {
+    private let sink: EventSink
+
+    init(sink: EventSink) {
+        self.sink = sink
+    }
+
+    func guestDidStop(_ virtualMachine: VZVirtualMachine) {
+        sink.send(.state(.stopped))
+    }
+
+    func virtualMachine(_ virtualMachine: VZVirtualMachine, didStopWithError error: Error) {
+        sink.send(.state(.failed, error: error.localizedDescription))
+    }
+
+    func virtualMachine(
+        _ virtualMachine: VZVirtualMachine,
+        networkDevice: VZNetworkDevice,
+        attachmentWasDisconnectedWithError error: Error
+    ) {
+        sink.send(.attachmentDisconnected(error.localizedDescription))
+    }
+}

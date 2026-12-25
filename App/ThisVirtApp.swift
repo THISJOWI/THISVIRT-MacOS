@@ -16,10 +16,10 @@ struct ThisVirtApp: App {
         }
         .commands {
             CommandGroup(replacing: .newItem) {
-                // Phase 3 wires the creation wizard here (VM-01).
-                Button("New Virtual Machine…") {}
-                    .disabled(true)
-                    .keyboardShortcut("n")
+                Button("New Virtual Machine…") {
+                    environment.showCreationWizard = true
+                }
+                .keyboardShortcut("n")
             }
         }
 

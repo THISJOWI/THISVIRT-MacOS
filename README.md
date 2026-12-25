@@ -19,7 +19,7 @@ macos/
 │                            # Console, Monitoring, Activity
 ├── Tests/                   # app-level tests and manifest fixtures
 ├── Resources/               # spike entitlements and shared resources
-└── Scripts/                 # run-spike.sh (host evidence, not CI)
+└── Scripts/                 # run-spike.sh, run-creation-smoke.sh (host evidence, not CI)
 ```
 
 ## Commands
@@ -41,6 +41,10 @@ swift test --package-path Packages/Domain
 # com.apple.security.virtualization entitlement automatically
 ./Scripts/run-spike.sh --validate-only
 ./Scripts/run-spike.sh --iso /path/to/arm64.iso --seconds 30
+
+# Phase 3 creation smoke (signs with the virtualization entitlement)
+./Scripts/run-creation-smoke.sh --library /tmp/thisvirt-smoke --iso /path/to/arm64.iso
+./Scripts/run-creation-smoke.sh --library /tmp/thisvirt-smoke --iso /path/to/arm64.iso --validate-only
 ```
 
 ## Status
@@ -53,6 +57,14 @@ swift test --package-path Packages/Domain
   atomic writes and a 0→1 migration, SQLite catalog with explicit schema
   migrations (VM + ISO inventory), and the operation journal with interrupted
   operation replay. 22 package tests + 3 app fixture tests, all green.
-- **Next: Phase 3 (VM creation)** — Linux configuration translator in
-  `AppleBackend`, disk and EFI variable creation in `Storage`/`Installation`,
-  creation wizard in `UI`, then the macOS installer path.
+- **Phase 3 (VM creation)** — done: `VZConfigurationBuilder` with field-specific
+  validation, queue-owned `VZMachine`, staged sparse RAW disk + EFI variable
+  creation, `VMCreationCoordinator` with journal-first commit and staging
+  cleanup, ISO catalog, macOS restore-image inspection / `VZMacOSInstaller`
+  path, capability reports, and a native creation wizard wired to File → New
+  Virtual Machine…. 43 package tests + 3 app fixture tests, all green; signed
+  real-host smoke passed with a Rocky 10 ARM64 ISO (ISO boot + disk-only reboot
+  validation). macOS guest installation awaits a host-compatible IPSW for
+  real-host verification.
+- **Next: Phase 4 (Lifecycle)** — state mapping, command serialization and
+  shutdown behavior.

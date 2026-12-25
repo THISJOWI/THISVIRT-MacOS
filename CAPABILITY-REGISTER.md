@@ -50,8 +50,13 @@ register"). Every row is verified against a real SDK unless marked otherwise.
 | 6 | Synthesized `Codable` for enums with associated values emits `{"iso":{"_0":"…"}}` | `BootSource` has hand-written `Codable` so manifests stay stable and readable; shape is pinned by a test |
 | 7 | Spike with Rocky Linux 10 aarch64 ISO: config validates, VM reaches `running`, stays up 30 s, `pause` → `resume` → `stop` all succeed | Phase 1 exit criterion "repeatable Linux boot spike" met for lifecycle evidence |
 | 8 | Guest serial console received **no output** from the Rocky ISO | Boot-menu/console evidence requires either a guest configured with `console=ttyS0` or the graphical view (Phase 5). Record guest image + kernel cmdline in future spike runs |
+| 9 | Phase 3 signed smoke (`Scripts/run-creation-smoke.sh`, Rocky 10 ARM64 ISO, 2026-12-25): `VZ validate (ISO boot): OK`, ISO boot reached `running`, `completeInstallation` switched `boot.source` to `disk` (revision 2), `VZ validate (disk boot): OK`, disk boot reached `running` then guest stopped cleanly | Creation pipeline, field-specific validation, journaling, ISO boot and disk-boot configuration are verified on a real host |
+| 10 | `VZMacOSInstaller.__install(completionHandler:)` is the Swift spelling behind `NS_SWIFT_ASYNC_NAME(install())`; init and install **must** run on the VM queue | `VZMachine.installMacOS` constructs and starts the installer on the VM's serial queue and observes `installer.progress` |
+| 11 | `VZMacAuxiliaryStorage(url:)` is non-optional (macOS 13); `VZVirtioFileSystemDeviceConfiguration.validateTag(_:)` is throwing in Swift | Builder uses the pinned Swift signatures; capability reports reflect phase gates |
 
 ## Open items for later phases
+
+- macOS restore-image installation: `VZMacOSRestoreImage` inspection and `VZMacOSInstaller` execution are implemented, but **no local host-compatible IPSW was available** for a real-host install test; requires media before marking macOS guests verified.
 
 - ASIF support: re-check SDK headers each release; until a documented API exists, advertise RAW only (plan §11).
 - Bridged networking entitlement/distribution requirements: verify against intended channel (plan §16).

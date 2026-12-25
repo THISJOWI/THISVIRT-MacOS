@@ -7,7 +7,7 @@ import SwiftUI
 /// Each pane is replaced by its feature phase.
 struct ContentView: View {
     @Environment(AppEnvironment.self) private var environment
-    @State private var section: Section? = .overview
+    @State private var section: Section? = .virtualMachines
 
     enum Section: String, CaseIterable, Identifiable {
         case overview = "Overview"
@@ -49,12 +49,32 @@ struct ContentView: View {
             detail(for: section)
         }
         .frame(minWidth: 900, minHeight: 560)
+        .sheet(isPresented: Bindable(environment).showCreationWizard) {
+            CreationWizardView()
+                .environment(environment)
+        }
+        .alert("Setup Error", isPresented: .constant(errorMessage != nil)) {
+            Button("OK") { errorMessage = nil }
+        } message: {
+            Text(errorMessage ?? "")
+        }
+        .task {
+            if let error = environment.setupError {
+                errorMessage = error
+            }
+        }
     }
+
+    @State private var errorMessage: String?
 
     @ViewBuilder
     private func detail(for section: Section?) -> some View {
         switch section {
-        case .overview, .virtualMachines, .networks, .storage, .isoImages, .templates, .activity, .settings:
+        case .virtualMachines:
+            VirtualMachinesView()
+        case .isoImages:
+            ISOImagesView()
+        case .overview, .networks, .storage, .templates, .activity, .settings:
             ContentUnavailableView(
                 section?.rawValue ?? "Select a section",
                 systemImage: section?.systemImage ?? "square.grid.2x2",

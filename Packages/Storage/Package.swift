@@ -10,6 +10,10 @@ let package = Package(
         .library(name: "Storage", targets: ["Storage"])
     ],
     targets: [
-        .target(name: "Storage")
+        .target(name: "Storage"),
+        .testTarget(
+            name: "StorageTests",
+            dependencies: ["Storage"]
+        )
     ]
 )

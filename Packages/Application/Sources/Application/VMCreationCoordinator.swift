@@ -1,0 +1,378 @@
+import Foundation
+import Domain
+import Persistence
+import Activity
+import Storage
+import AppleBackend
+import Installation
+
+/// User-provided parameters for creating a new VM bundle (plan §3 VM-01,
+/// §15 creation wizard).
+public struct CreationRequest: Sendable, Equatable {
+    public var name: String
+    public var notes: String
+    public var guest: GuestProfile
+    public var cpuCount: Int
+    public var memoryBytes: UInt64
+    public var bootSource: BootSource
+    /// External ISO path when `bootSource == .iso(id)`.
+    public var isoURL: URL?
+    /// Local restore image path when `bootSource == .restoreImage(path)`.
+    public var restoreImageURL: URL?
+    public var diskSizeBytes: UInt64
+    public var diskCount: Int
+    public var adapters: [NetworkAdapter]
+    public var shares: [DirectoryShare]
+    public var libraryRoot: URL
+
+    public init(
+        name: String,
+        notes: String = "",
+        guest: GuestProfile,
+        cpuCount: Int,
+        memoryBytes: UInt64,
+        bootSource: BootSource,
+        isoURL: URL? = nil,
+        restoreImageURL: URL? = nil,
+        diskSizeBytes: UInt64,
+        diskCount: Int = 1,
+        adapters: [NetworkAdapter] = [NetworkAdapter(mode: .nat)],
+        shares: [DirectoryShare] = [],
+        libraryRoot: URL
+    ) {
+        self.name = name
+        self.notes = notes
+        self.guest = guest
+        self.cpuCount = cpuCount
+        self.memoryBytes = memoryBytes
+        self.bootSource = bootSource
+        self.isoURL = isoURL
+        self.restoreImageURL = restoreImageURL
+        self.diskSizeBytes = diskSizeBytes
+        self.diskCount = diskCount
+        self.adapters = adapters
+        self.shares = shares
+        self.libraryRoot = libraryRoot
+    }
+}
+
+/// A committed VM: manifest written, artifacts owned, catalog and journal updated.
+public struct CreatedVM: Sendable {
+    public var definition: VMDefinition
+    public var layout: BundleLayout
+    public var operationID: UUID
+}
+
+public enum CreationError: Error, CustomStringConvertible, Equatable, Sendable {
+    case validationFailed([ValidationIssue])
+    case bundleAlreadyExists(URL)
+    case cancelled
+
+    public var description: String {
+        switch self {
+        case .validationFailed(let issues):
+            issues.map { "\($0.field): \($0.message)" }.joined(separator: "; ")
+        case .bundleAlreadyExists(let url):
+            "A VM bundle already exists at \(url.path)."
+        case .cancelled:
+            "VM creation was cancelled."
+        }
+    }
+}
+
+/// Creates and commits VM bundles with staged artifacts, durable journaling,
+/// validation and cleanup on failure (plan §16: "journal file operations before
+/// changing catalog references"; §18 Phase 3: "failed creation cleans staging").
+public final class VMCreationCoordinator: Sendable {
+    public let repository: VMRepository
+    public let catalog: CatalogStore
+    public let journal: OperationJournal
+    public let artifacts: ArtifactStore
+    public let builder: VZConfigurationBuilder
+    public let installation: MacOSInstallationCoordinator
+    public let isoCatalog: ISOCatalog
+    /// Root of the VM library, used to resolve bundle-relative catalog paths.
+    public let libraryRoot: URL?
+
+    public init(
+        repository: VMRepository = VMRepository(),
+        catalog: CatalogStore,
+        journal: OperationJournal? = nil,
+        artifacts: ArtifactStore? = nil,
+        builder: VZConfigurationBuilder = VZConfigurationBuilder(),
+        installation: MacOSInstallationCoordinator = MacOSInstallationCoordinator(),
+        libraryRoot: URL? = nil
+    ) {
+        self.repository = repository
+        self.catalog = catalog
+        self.journal = journal ?? OperationJournal(catalog: catalog)
+        self.artifacts = artifacts ?? ArtifactStore(efiFactory: VZEFIVariableStoreFactory())
+        self.builder = builder
+        self.installation = installation
+        self.libraryRoot = libraryRoot
+        self.isoCatalog = ISOCatalog(store: catalog)
+    }
+
+    /// Preflight validation for the creation wizard's review step.
+    public func validate(request: CreationRequest) async -> [ValidationIssue] {
+        var issues = draftDefinition(from: request).validationIssues()
+        if request.diskCount < 1 {
+            issues.append(ValidationIssue(field: "diskCount", message: "At least one disk is required."))
+        }
+        if request.diskSizeBytes < ArtifactStore.sectorSize ||
+            request.diskSizeBytes % ArtifactStore.sectorSize != 0 {
+            issues.append(ValidationIssue(
+                field: "diskSizeBytes",
+                message: "Disk size must be a positive multiple of 512 bytes."
+            ))
+        }
+        if case .iso = request.bootSource {
+            if let url = request.isoURL {
+                if !FileManager.default.fileExists(atPath: url.path) {
+                    issues.append(ValidationIssue(field: "boot.source", message: "Selected ISO is missing."))
+                }
+            } else {
+                issues.append(ValidationIssue(field: "boot.source", message: "Select an installation ISO."))
+            }
+        }
+        if case .restoreImage(let path) = request.bootSource {
+            if !FileManager.default.fileExists(atPath: path) {
+                issues.append(ValidationIssue(field: "boot.source", message: "Restore image not found at \(path)."))
+            } else if request.guest.kind == .macos {
+                do {
+                    let info = try await installation.inspectRestoreImage(at: URL(fileURLWithPath: path))
+                    if let minimum = info.minimumCPUCount, request.cpuCount < minimum {
+                        issues.append(ValidationIssue(
+                            field: "cpuCount",
+                            message: "This restore image requires at least \(minimum) CPUs."
+                        ))
+                    }
+                    if let minimum = info.minimumMemoryBytes, request.memoryBytes < minimum {
+                        issues.append(ValidationIssue(
+                            field: "memoryBytes",
+                            message: "This restore image requires at least \(minimum / (1024 * 1024)) MB of memory."
+                        ))
+                    }
+                } catch {
+                    issues.append(ValidationIssue(field: "boot.source", message: error.localizedDescription))
+                }
+            }
+        }
+        let root = bundleRoot(for: request)
+        if FileManager.default.fileExists(atPath: root.path) {
+            issues.append(ValidationIssue(field: "name", message: "A VM bundle with this name already exists."))
+        }
+        return issues
+    }
+
+    /// Creates a new bundle: journal → stage artifacts → validate → manifest →
+    /// catalog → journal success. Any failure removes only the newly created
+    /// bundle and records the outcome in the journal.
+    public func create(
+        _ request: CreationRequest,
+        progress: (@Sendable (Double) -> Void)? = nil,
+        isCancelled: (@Sendable () -> Bool)? = nil
+    ) async throws -> CreatedVM {
+        let preflight = await validate(request: request)
+        let errors = preflight.filter { $0.severity == .error }
+        guard errors.isEmpty else { throw CreationError.validationFailed(errors) }
+
+        let definition = draftDefinition(from: request)
+        let root = bundleRoot(for: request)
+        guard !FileManager.default.fileExists(atPath: root.path) else {
+            throw CreationError.bundleAlreadyExists(root)
+        }
+        let layout = BundleLayout(root: root)
+        let operation = OperationRecord(vmID: definition.id, kind: "vm.create", progress: 0)
+        // Journal before touching the filesystem (plan §16).
+        try journal.append(operation)
+        progress?(0)
+
+        let checkCancellation: () throws -> Void = {
+            if isCancelled?() == true { throw StorageError.cancelled }
+        }
+
+        do {
+            try checkCancellation()
+            try layout.makeDirectories()
+
+            let diskIDs = definition.disks.map(\.diskID)
+            let created = try artifacts.createArtifacts(
+                in: layout,
+                diskIDs: diskIDs,
+                diskSizeBytes: request.diskSizeBytes,
+                needsEFI: definition.guest.kind != .macos,
+                progress: { progress?(0.8 * $0) },
+                isCancelled: checkCancellation
+            )
+
+            var finalDefinition = definition
+            finalDefinition.boot.efiVariablesPath = created.efiVariablesPath
+
+            if definition.guest.kind == .macos, case .restoreImage(let path) = definition.boot.source {
+                let platform = try await installation.prepareArtifacts(
+                    in: layout,
+                    restoreImageURL: URL(fileURLWithPath: path)
+                )
+                try platform.hardwareModelData.write(to: layout.hardwareModelURL, options: .atomic)
+                ensureMinimumResources(
+                    definition: &finalDefinition,
+                    cpuCount: platform.minimumCPUCount,
+                    memoryBytes: platform.minimumMemoryBytes
+                )
+            }
+
+            // Validate the complete definition against real artifacts before
+            // committing the manifest (plan §3 VM-02, §16).
+            let resolved = resolveArtifacts(definition: finalDefinition, layout: layout)
+            let backendIssues = builder.validate(definition: finalDefinition, artifacts: resolved)
+                .filter { $0.severity == .error && $0.field != "backend.entitlement" }
+            guard backendIssues.isEmpty else {
+                throw CreationError.validationFailed(backendIssues)
+            }
+
+            try repository.save(finalDefinition, bundleRoot: layout.root)
+            try catalog.upsert(CatalogVMRecord(
+                definition: finalDefinition,
+                bundlePath: relativeLibraryPath(root: root, libraryRoot: request.libraryRoot)
+            ))
+            try journal.finish(id: operation.id, outcome: .succeeded)
+            try layout.cleanStaging()
+            progress?(1.0)
+            return CreatedVM(definition: finalDefinition, layout: layout, operationID: operation.id)
+        } catch {
+            // Only remove the bundle we just created; originals (ISOs, restore
+            // images, previous bundles) are never touched (OP-01).
+            try? layout.cleanStaging()
+            try? FileManager.default.removeItem(at: layout.root)
+            let isCancel = (error as? CreationError) == .cancelled ||
+                           (error as? StorageError) == .cancelled
+            do {
+                try journal.finish(
+                    id: operation.id,
+                    outcome: isCancel ? .cancelled : .failed,
+                    errorCategory: isCancel ? "cancelled" : "creationFailed",
+                    errorDetail: String(describing: error)
+                )
+            } catch {
+                // Keep the original creation error visible.
+            }
+            if isCancel { throw CreationError.cancelled }
+            throw error
+        }
+    }
+
+    /// Switches an installed guest from its installation ISO to its target
+    /// disk and bumps the manifest revision (plan §12: "After installation and
+    /// shutdown, remove the installation media from the next boot configuration").
+    @discardableResult
+    public func completeInstallation(vmID: UUID) throws -> VMDefinition {
+        guard let record = try catalog.vm(id: vmID),
+              let root = catalogRoot(for: record.bundlePath)
+        else {
+            throw ManifestError.missing(libraryRoot?.appendingPathComponent("unknown") ?? URL(fileURLWithPath: "/"))
+        }
+        let layout = BundleLayout(root: root)
+        var definition = try repository.load(bundleRoot: layout.root)
+        guard case .iso = definition.boot.source else { return definition }
+
+        let operation = OperationRecord(vmID: vmID, kind: "vm.completeInstallation")
+        try journal.append(operation)
+        do {
+            definition.boot.source = .disk
+            definition.revision += 1
+            try repository.save(definition, bundleRoot: layout.root)
+            try catalog.upsert(CatalogVMRecord(
+                definition: definition,
+                bundlePath: record.bundlePath,
+                updatedAt: Date()
+            ))
+            try journal.finish(id: operation.id, outcome: .succeeded)
+            return definition
+        } catch {
+            try? journal.finish(
+                id: operation.id,
+                outcome: .failed,
+                errorCategory: "manifestWriteFailed",
+                errorDetail: error.localizedDescription
+            )
+            throw error
+        }
+    }
+
+    /// Resolves every artifact referenced by a manifest from its bundle and
+    /// the ISO catalog.
+    public func resolveArtifacts(
+        definition: VMDefinition,
+        layout: BundleLayout
+    ) -> ResolvedArtifacts {
+        var diskURLs: [UUID: URL] = [:]
+        for disk in definition.disks {
+            diskURLs[disk.diskID] = layout.diskURL(diskID: disk.diskID)
+        }
+        var isoURL: URL?
+        if case .iso(let isoID) = definition.boot.source,
+           let record = try? isoCatalog.iso(id: isoID) {
+            isoURL = URL(fileURLWithPath: record.path)
+        }
+        let efiURL = definition.boot.efiVariablesPath.map { layout.resolve($0) }
+        let hardwareData = try? Data(contentsOf: layout.hardwareModelURL)
+        let identifierData = try? Data(contentsOf: layout.machineIdentifierURL)
+
+        return ResolvedArtifacts(
+            bootISOURL: isoURL,
+            diskURLs: diskURLs,
+            efiVariablesURL: efiURL,
+            consoleLogURL: layout.root.appendingPathComponent("console.log"),
+            macHardwareModel: hardwareData,
+            macMachineIdentifier: identifierData,
+            auxiliaryStorageURL: layout.auxiliaryStorageURL
+        )
+    }
+
+    // MARK: - Helpers
+
+    private func draftDefinition(from request: CreationRequest) -> VMDefinition {
+        let disks = (0..<max(1, request.diskCount)).map { _ in DiskAttachment(diskID: UUID()) }
+        return VMDefinition(
+            name: request.name,
+            notes: request.notes,
+            guest: request.guest,
+            cpuCount: request.cpuCount,
+            memoryBytes: request.memoryBytes,
+            boot: BootSpec(source: request.bootSource),
+            disks: disks,
+            adapters: request.adapters,
+            shares: request.shares
+        )
+    }
+
+    private func bundleRoot(for request: CreationRequest) -> URL {
+        let sanitized = request.name
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "/", with: "-")
+            .replacingOccurrences(of: ":", with: "-")
+        let folder = sanitized.isEmpty ? "Untitled VM" : sanitized
+        return request.libraryRoot.appendingPathComponent("\(folder).thisvirt")
+    }
+
+    private func relativeLibraryPath(root: URL, libraryRoot: URL) -> String {
+        let path = root.path
+        let prefix = libraryRoot.path.hasSuffix("/") ? libraryRoot.path : libraryRoot.path + "/"
+        return path.hasPrefix(prefix) ? String(path.dropFirst(prefix.count)) : path
+    }
+
+    private func catalogRoot(for bundlePath: String) -> URL? {
+        if bundlePath.hasPrefix("/") { return URL(fileURLWithPath: bundlePath) }
+        return libraryRoot?.appendingPathComponent(bundlePath)
+    }
+
+    private func ensureMinimumResources(
+        definition: inout VMDefinition,
+        cpuCount: Int?,
+        memoryBytes: UInt64?
+    ) {
+        if let cpuCount { definition.cpuCount = max(definition.cpuCount, cpuCount) }
+        if let memoryBytes { definition.memoryBytes = max(definition.memoryBytes, memoryBytes) }
+    }
+}
