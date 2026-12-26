@@ -9,7 +9,21 @@ let package = Package(
     products: [
         .library(name: "Console", targets: ["Console"])
     ],
+    dependencies: [
+        .package(path: "../Domain"),
+        .package(path: "../AppleBackend")
+    ],
     targets: [
-        .target(name: "Console")
+        .target(
+            name: "Console",
+            dependencies: [
+                .product(name: "Domain", package: "Domain"),
+                .product(name: "AppleBackend", package: "AppleBackend")
+            ]
+        ),
+        .testTarget(
+            name: "ConsoleTests",
+            dependencies: ["Console"]
+        )
     ]
 )

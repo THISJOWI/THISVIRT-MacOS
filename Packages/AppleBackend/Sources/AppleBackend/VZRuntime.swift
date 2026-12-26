@@ -2,6 +2,44 @@ import Foundation
 import Domain
 @preconcurrency import Virtualization
 
+/// Console view attachment seam (plan §8 Console: "Platform view bridge").
+/// Keeping it a protocol lets the application and console packages bind a
+/// `VZVirtualMachineView` without handling `VZVirtualMachine` directly.
+@MainActor
+public protocol ConsoleAttachable: AnyObject {
+    func configureConsoleView(
+        _ view: VZVirtualMachineView,
+        capturesSystemKeys: Bool,
+        automaticallyReconfiguresDisplay: Bool
+    )
+    func releaseConsoleView(_ view: VZVirtualMachineView)
+}
+
+/// Capability flags observed from the backend for one VM (plan §12 lifecycle
+/// contract: "Use the VM's capability flags and delegate callbacks to reconcile
+/// state").
+public struct RuntimeCapabilities: Sendable, Equatable {
+    public var canStart: Bool
+    public var canStop: Bool
+    public var canPause: Bool
+    public var canResume: Bool
+    public var canRequestStop: Bool
+
+    public init(
+        canStart: Bool = false,
+        canStop: Bool = false,
+        canPause: Bool = false,
+        canResume: Bool = false,
+        canRequestStop: Bool = false
+    ) {
+        self.canStart = canStart
+        self.canStop = canStop
+        self.canPause = canPause
+        self.canResume = canResume
+        self.canRequestStop = canRequestStop
+    }
+}
+
 /// Backend-independent runtime interface (plan §7, §8: "small backend
 /// interface ... for testing and isolation of Apple API usage").
 public protocol VMRuntime: Sendable {
@@ -9,7 +47,9 @@ public protocol VMRuntime: Sendable {
     func pause() async throws
     func resume() async throws
     func stop() async throws
+    func requestStop() throws
     func currentState() async -> RuntimeState
+    func capabilities() async -> RuntimeCapabilities
 }
 
 /// Events emitted by the backend to the application layer.
@@ -22,17 +62,58 @@ public enum RuntimeEvent: Sendable {
 /// queue. Queue affinity is enforced by construction — callers outside this
 /// type never receive a `VZVirtualMachine` reference (capability register #2:
 /// violating queue affinity traps SIGTRAP).
-public final class VZMachine: @unchecked Sendable, VMRuntime {
+public final class VZMachine: @unchecked Sendable, VMRuntime, ConsoleAttachable {
     private let queue: DispatchQueue
     private let machine: VZVirtualMachine
+    /// Sendable box for the one MainActor view-attachment handoff. Access to
+    /// `VZVirtualMachine` itself remains confined to `queue` everywhere else.
+    private let viewBox: VZMachineViewBox
     private let delegate: VZMachineDelegate
 
-    public init(configuration: VZVirtualMachineConfiguration, onEvent: @escaping @MainActor (RuntimeEvent) -> Void) {
+    public init(configuration: VZVirtualMachineConfiguration, onEvent: @escaping @Sendable (RuntimeEvent) -> Void) {
         let queue = DispatchQueue(label: "dev.thisvirt.vm.\(UUID().uuidString)")
         self.queue = queue
-        self.machine = VZVirtualMachine(configuration: configuration, queue: queue)
+        let machine = VZVirtualMachine(configuration: configuration, queue: queue)
+        self.machine = machine
+        self.viewBox = VZMachineViewBox(machine)
         self.delegate = VZMachineDelegate(sink: EventSink(onEvent))
-        queue.sync { self.machine.delegate = self.delegate }
+        queue.sync { machine.delegate = self.delegate }
+    }
+
+    /// Attaches this VM to a `VZVirtualMachineView` on the main thread.
+    ///
+    /// On macOS 27.0+ the Sendable `VZVirtualMachineViewAdaptor` is used; on
+    /// macOS 26.0 the documented `virtualMachine` property is set directly.
+    @MainActor
+    public func configureConsoleView(
+        _ view: VZVirtualMachineView,
+        capturesSystemKeys: Bool,
+        automaticallyReconfiguresDisplay: Bool
+    ) {
+        if #available(macOS 27.0, *) {
+            view.adaptor = VZVirtualMachineViewAdaptor(virtualMachine: viewBox.machine)
+        } else {
+            view.virtualMachine = viewBox.machine
+        }
+        view.capturesSystemKeys = capturesSystemKeys
+        view.automaticallyReconfiguresDisplay = automaticallyReconfiguresDisplay
+    }
+
+    /// Detaches the view before the VM or window goes away.
+    @MainActor
+    public func releaseConsoleView(_ view: VZVirtualMachineView) {
+        if #available(macOS 27.0, *) { view.adaptor = nil }
+        view.virtualMachine = nil
+    }
+
+    /// Current framebuffer size in pixels, for resize diagnostics.
+    public func graphicsDisplaySize() async -> CGSize? {
+        await withCheckedContinuation { continuation in
+            queue.async {
+                let display = self.machine.graphicsDevices.first?.displays.first
+                continuation.resume(returning: display?.sizeInPixels)
+            }
+        }
     }
 
     public func start() async throws {
@@ -85,10 +166,37 @@ public final class VZMachine: @unchecked Sendable, VMRuntime {
         if let error { throw error }
     }
 
+    /// Graceful guest shutdown request (ACPI via `requestStopWithError:`).
+    /// Returns immediately; completion is observed via state and delegate
+    /// callbacks (plan §12: "Wait for guest stop; allow cancellation of the wait").
+    public func requestStop() throws {
+        var caught: Error?
+        queue.sync {
+            do { try self.machine.requestStop() }
+            catch { caught = error }
+        }
+        if let caught { throw caught }
+    }
+
     public func currentState() async -> RuntimeState {
         await withCheckedContinuation { continuation in
             queue.async {
                 continuation.resume(returning: Self.mapState(self.machine.state))
+            }
+        }
+    }
+
+    public func capabilities() async -> RuntimeCapabilities {
+        await withCheckedContinuation { continuation in
+            queue.async {
+                let machine = self.machine
+                continuation.resume(returning: RuntimeCapabilities(
+                    canStart: machine.canStart,
+                    canStop: machine.canStop,
+                    canPause: machine.canPause,
+                    canResume: machine.canResume,
+                    canRequestStop: machine.canRequestStop
+                ))
             }
         }
     }
@@ -171,15 +279,20 @@ private final class MacOSInstallationHandle: @unchecked Sendable {
     }
 }
 
-private final class EventSink: @unchecked Sendable {
-    private let emit: @MainActor (RuntimeEvent) -> Void
+private final class VZMachineViewBox: @unchecked Sendable {
+    let machine: VZVirtualMachine
+    init(_ machine: VZVirtualMachine) { self.machine = machine }
+}
 
-    init(_ emit: @escaping @MainActor (RuntimeEvent) -> Void) {
+private final class EventSink: @unchecked Sendable {
+    private let emit: @Sendable (RuntimeEvent) -> Void
+
+    init(_ emit: @escaping @Sendable (RuntimeEvent) -> Void) {
         self.emit = emit
     }
 
     func send(_ event: RuntimeEvent) {
-        Task { @MainActor in self.emit(event) }
+        Task { self.emit(event) }
     }
 }
 

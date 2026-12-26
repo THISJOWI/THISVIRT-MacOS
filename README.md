@@ -66,5 +66,13 @@ swift test --package-path Packages/Domain
   real-host smoke passed with a Rocky 10 ARM64 ISO (ISO boot + disk-only reboot
   validation). macOS guest installation awaits a host-compatible IPSW for
   real-host verification.
-- **Next: Phase 4 (Lifecycle)** — state mapping, command serialization and
-  shutdown behavior.
+- **Phase 4 (Lifecycle)** — done: `VZMachine` capability flags and
+  `requestStop()`, `VMLifecycleCoordinator` with a strict per-VM command
+  mailbox, state/capability reconciliation from delegate callbacks, journaled
+  outcomes, graceful shutdown with timeout and cancellation (never falsely
+  reporting stopped), restart as shutdown+start, VM detail controls and an
+  AppKit quit guard offering cancel / shut down / force stop. 52 package tests
+  + 3 app fixture tests, all green; signed smoke verified start, pause,
+  resume, shutdown timeout recovery, force stop and disk-only boot on host.
+- **Next: Phase 5 (Console)** — embed `VZVirtualMachineView`, focus, full
+  screen and resize behavior.

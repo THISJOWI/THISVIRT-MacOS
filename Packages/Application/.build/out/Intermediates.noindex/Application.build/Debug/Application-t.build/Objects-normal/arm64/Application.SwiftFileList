@@ -1,2 +1,4 @@
 /Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/Sources/Application/Application.swift
+/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/Sources/Application/ArtifactResolution.swift
 /Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/Sources/Application/VMCreationCoordinator.swift
+/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/Sources/Application/VMLifecycleCoordinator.swift

@@ -306,28 +306,12 @@ public final class VMCreationCoordinator: Sendable {
         definition: VMDefinition,
         layout: BundleLayout
     ) -> ResolvedArtifacts {
-        var diskURLs: [UUID: URL] = [:]
-        for disk in definition.disks {
-            diskURLs[disk.diskID] = layout.diskURL(diskID: disk.diskID)
-        }
         var isoURL: URL?
         if case .iso(let isoID) = definition.boot.source,
            let record = try? isoCatalog.iso(id: isoID) {
             isoURL = URL(fileURLWithPath: record.path)
         }
-        let efiURL = definition.boot.efiVariablesPath.map { layout.resolve($0) }
-        let hardwareData = try? Data(contentsOf: layout.hardwareModelURL)
-        let identifierData = try? Data(contentsOf: layout.machineIdentifierURL)
-
-        return ResolvedArtifacts(
-            bootISOURL: isoURL,
-            diskURLs: diskURLs,
-            efiVariablesURL: efiURL,
-            consoleLogURL: layout.root.appendingPathComponent("console.log"),
-            macHardwareModel: hardwareData,
-            macMachineIdentifier: identifierData,
-            auxiliaryStorageURL: layout.auxiliaryStorageURL
-        )
+        return resolveVMArtifacts(definition: definition, layout: layout, isoURL: isoURL)
     }
 
     // MARK: - Helpers

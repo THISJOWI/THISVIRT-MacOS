@@ -1,0 +1,39 @@
+{
+  "" : {
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Storage.build/Debug/Storage-t.build/Objects-normal/arm64/Storage-primary.dia",
+    "emit-module-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Storage.build/Debug/Storage-t.build/Objects-normal/arm64/Storage-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Storage.build/Debug/Storage-t.build/Objects-normal/arm64/Storage-primary-emit-module.dia",
+    "pch" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Storage.build/Debug/Storage-t.build/Objects-normal/arm64/Storage-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Storage.build/Debug/Storage-t.build/Objects-normal/arm64/Storage-primary.swiftdeps"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Storage/Sources/Storage/ArtifactStore.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Storage.build/Debug/Storage-t.build/Objects-normal/arm64/ArtifactStore.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Storage.build/Debug/Storage-t.build/Objects-normal/arm64/ArtifactStore.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Storage.build/Debug/Storage-t.build/Objects-normal/arm64/ArtifactStore.dia",
+    "index-unit-output-path" : "/Storage.build/Debug/Storage-t.build/Objects-normal/arm64/ArtifactStore.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Storage.build/Debug/Storage-t.build/Objects-normal/arm64/ArtifactStore.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Storage.build/Debug/Storage-t.build/Objects-normal/arm64/ArtifactStore.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Storage.build/Debug/Storage-t.build/Objects-normal/arm64/ArtifactStore.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Storage.build/Debug/Storage-t.build/Objects-normal/arm64/ArtifactStore~partial.swiftmodule"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Storage/Sources/Storage/BundleLayout.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Storage.build/Debug/Storage-t.build/Objects-normal/arm64/BundleLayout.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Storage.build/Debug/Storage-t.build/Objects-normal/arm64/BundleLayout.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Storage.build/Debug/Storage-t.build/Objects-normal/arm64/BundleLayout.dia",
+    "index-unit-output-path" : "/Storage.build/Debug/Storage-t.build/Objects-normal/arm64/BundleLayout.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Storage.build/Debug/Storage-t.build/Objects-normal/arm64/BundleLayout.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Storage.build/Debug/Storage-t.build/Objects-normal/arm64/BundleLayout.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Storage.build/Debug/Storage-t.build/Objects-normal/arm64/BundleLayout.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Storage.build/Debug/Storage-t.build/Objects-normal/arm64/BundleLayout~partial.swiftmodule"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Storage/Sources/Storage/Storage.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Storage.build/Debug/Storage-t.build/Objects-normal/arm64/Storage.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Storage.build/Debug/Storage-t.build/Objects-normal/arm64/Storage.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Storage.build/Debug/Storage-t.build/Objects-normal/arm64/Storage.dia",
+    "index-unit-output-path" : "/Storage.build/Debug/Storage-t.build/Objects-normal/arm64/Storage.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Storage.build/Debug/Storage-t.build/Objects-normal/arm64/Storage.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Storage.build/Debug/Storage-t.build/Objects-normal/arm64/Storage.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Storage.build/Debug/Storage-t.build/Objects-normal/arm64/Storage.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Storage.build/Debug/Storage-t.build/Objects-normal/arm64/Storage~partial.swiftmodule"
+  }
+}

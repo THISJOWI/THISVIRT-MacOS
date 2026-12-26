@@ -1,16 +1,38 @@
 import SwiftUI
 import Domain
 import Persistence
-import Application
 
-/// Searchable VM inventory with installation completion action
-/// (plan §15 Virtual Machines; §12 "remove the installation media from the
-/// next boot configuration").
+/// Searchable VM inventory + detail pane (plan §15 Virtual Machines; §12
+/// lifecycle operation contract).
 struct VirtualMachinesView: View {
     @Environment(AppEnvironment.self) private var environment
-    @State private var search = ""
     @State private var selectedID: UUID?
-    @State private var statusMessage: String?
+
+    var body: some View {
+        HSplitView {
+            VMListView(selectedID: $selectedID)
+                .frame(minWidth: 260, idealWidth: 300)
+            if let selectedID,
+               let record = environment.vms.first(where: { $0.id == selectedID }) {
+                VMDetailView(record: record)
+                    .frame(minWidth: 420)
+            } else {
+                ContentUnavailableView(
+                    "Select a Virtual Machine",
+                    systemImage: "desktopcomputer",
+                    description: Text("Use File → New Virtual Machine… to create one.")
+                )
+                .frame(minWidth: 420)
+            }
+        }
+        .navigationTitle("Virtual Machines")
+    }
+}
+
+private struct VMListView: View {
+    @Environment(AppEnvironment.self) private var environment
+    @Binding var selectedID: UUID?
+    @State private var search = ""
 
     private var filtered: [CatalogVMRecord] {
         search.isEmpty ? environment.vms : environment.vms.filter {
@@ -20,68 +42,65 @@ struct VirtualMachinesView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading) {
-            if let statusMessage {
-                Label(statusMessage, systemImage: "info.circle")
-                    .font(.caption)
-                    .padding(.horizontal)
-            }
-            List(filtered, selection: $selectedID) { record in
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        Text(record.name)
-                            .font(.headline)
-                        Spacer()
-                        Text("rev \(record.revision)")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    HStack(spacing: 12) {
-                        Label(record.guestLabel, systemImage: "desktopcomputer")
-                        Text("\(record.cpuCount) vCPU")
-                        Text("\(record.memoryBytes / (1024 * 1024 * 1024)) GB")
-                        if environment.definition(for: record)?.boot.source.isISO == true {
-                            Label("Install media attached", systemImage: "opticaldisc")
-                                .foregroundStyle(.orange)
-                        }
-                    }
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+        List(filtered, selection: $selectedID) { record in
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Text(record.name).font(.headline)
+                    Spacer()
+                    StateBadge(state: environment.lifecycleStore.snapshots[record.id]?.state)
                 }
-                .padding(.vertical, 4)
-                .contextMenu {
-                    Button("Boot from Disk (Finish Installation)") {
-                        finishInstallation(record)
-                    }
+                HStack(spacing: 10) {
+                    Text(record.guestLabel)
+                    Text("\(record.cpuCount) vCPU")
                 }
+                .font(.caption)
+                .foregroundStyle(.secondary)
             }
-            .searchable(text: $search, prompt: "Search virtual machines")
-            .overlay {
-                if filtered.isEmpty {
-                    ContentUnavailableView(
-                        "No Virtual Machines",
-                        systemImage: "desktopcomputer",
-                        description: Text("Use File → New Virtual Machine… to create one.")
-                    )
-                }
-            }
+            .padding(.vertical, 4)
         }
-        .navigationTitle("Virtual Machines")
-    }
-
-    private func finishInstallation(_ record: CatalogVMRecord) {
-        do {
-            try environment.completeInstallation(vmID: record.id)
-            statusMessage = "\(record.name) now boots from its disk."
-        } catch {
-            statusMessage = error.localizedDescription
+        .searchable(text: $search, prompt: "Search virtual machines")
+        .overlay {
+            if filtered.isEmpty {
+                ContentUnavailableView(
+                    "No Virtual Machines",
+                    systemImage: "desktopcomputer",
+                    description: Text("Use File → New Virtual Machine… to create one.")
+                )
+            }
         }
     }
 }
 
-private extension BootSource {
-    var isISO: Bool {
-        if case .iso = self { return true }
-        return false
+struct StateBadge: View {
+    let state: RuntimeState?
+
+    var body: some View {
+        if let state {
+            Label(state.rawValue, systemImage: symbol(for: state))
+                .font(.caption)
+                .foregroundStyle(tint(for: state))
+        } else {
+            Text("not loaded").font(.caption).foregroundStyle(.tertiary)
+        }
+    }
+
+    private func symbol(for state: RuntimeState) -> String {
+        switch state {
+        case .running: "play.circle.fill"
+        case .paused: "pause.circle.fill"
+        case .stopped: "stop.circle"
+        case .failed: "exclamationmark.triangle.fill"
+        default: "arrow.triangle.2.circlepath"
+        }
+    }
+
+    private func tint(for state: RuntimeState) -> Color {
+        switch state {
+        case .running: .green
+        case .paused: .orange
+        case .failed: .red
+        case .stopped: .secondary
+        default: .accentColor
+        }
     }
 }

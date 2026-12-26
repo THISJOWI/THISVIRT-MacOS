@@ -5,8 +5,8 @@ import SQLite3
 /// catalog; plan §4: atomicity and serialization).
 ///
 /// The database is opened in serialized mode and every public method also
-/// takes an internal lock, so repositories can be shared across queues until
-/// per-VM operation serialization lands in Phase 4.
+/// takes an internal lock, so repositories and journals stay safe across the
+/// per-VM operation queues introduced in Phase 4.
 public enum SQLError: Error, CustomStringConvertible, Sendable {
     case open(path: String, message: String)
     case prepare(sql: String, message: String)

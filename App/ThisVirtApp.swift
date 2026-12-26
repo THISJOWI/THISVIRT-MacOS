@@ -2,17 +2,22 @@ import SwiftUI
 
 /// Application entry point.
 ///
-/// Phase 1 (Foundation) provides the native shell only: windows, navigation
-/// and dependency assembly. Feature screens land with their phases
-/// (creation wizard in Phase 3, lifecycle in Phase 4, console in Phase 5, ...).
+/// Phase 3 wires the creation wizard and Phase 4 connects lifecycle controls
+/// and the quit guard; later phases add console, storage and networking.
 @main
 struct ThisVirtApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var environment = AppEnvironment.make()
+    @State private var terminationController = AppTerminationController()
 
     var body: some Scene {
         WindowGroup("THISVIRT") {
             ContentView()
                 .environment(environment)
+                .task {
+                    terminationController.environment = environment
+                    appDelegate.controller = terminationController
+                }
         }
         .commands {
             CommandGroup(replacing: .newItem) {

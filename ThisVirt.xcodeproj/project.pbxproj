@@ -13,6 +13,7 @@
 		1542BD212ECCD1CF89C71572 /* Networking in Frameworks */ = {isa = PBXBuildFile; productRef = D0F87B4A4061D1FEA93D27FA /* Networking */; };
 		1BC5F33CA45C2C0F00CCD156 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 59721BA704D2A41BDD4A39CF /* Assets.xcassets */; };
 		4AE77932B77962C64539D230 /* Composition.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B65E925C785B1845A7584F3 /* Composition.swift */; };
+		562E038E752DEAB3AE64EAF2 /* AppQuitGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 604E1F67CBE77A02441C3A81 /* AppQuitGuard.swift */; };
 		58DDA6AC7C335ECDF76CD043 /* Console in Frameworks */ = {isa = PBXBuildFile; productRef = 00BAED79A76E23201C3BF033 /* Console */; };
 		6100D5E6291AA1CD8CD123FD /* Domain in Frameworks */ = {isa = PBXBuildFile; productRef = 5C41BCB7EF91EBAD4A407427 /* Domain */; };
 		6DD641C29EBA7FF947425B40 /* Installation in Frameworks */ = {isa = PBXBuildFile; productRef = BD56DBC14F78D715FE33E3F1 /* Installation */; };
@@ -28,6 +29,7 @@
 		BF1912E1484D38C2619CF726 /* Monitoring in Frameworks */ = {isa = PBXBuildFile; productRef = B10A1794EF3B9B6AAF4E10D6 /* Monitoring */; };
 		D19EEE2024A64EF59F5F8673 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00F2C887D7BC5552CF3461E0 /* ContentView.swift */; };
 		EC2DEA46928A0935FC499CED /* AppleBackend in Frameworks */ = {isa = PBXBuildFile; productRef = 3A2825338319991BAB57E050 /* AppleBackend */; };
+		F355005442B60B74084519E8 /* VMDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1291AB7052626EBF1784F1AE /* VMDetailView.swift */; };
 		FC3D6944A033BEFCDBD85F75 /* Application in Frameworks */ = {isa = PBXBuildFile; productRef = C2C112F2A824D9E4F42073AE /* Application */; };
 /* End PBXBuildFile section */
 
@@ -46,6 +48,7 @@
 		0162E7077D8FDAA0615AC87A /* Storage */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Storage; path = Packages/Storage; sourceTree = SOURCE_ROOT; };
 		08A20B0E23D41784B04156A2 /* Devices */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Devices; path = Packages/Devices; sourceTree = SOURCE_ROOT; };
 		0A623008D4C38AC59B584700 /* Persistence */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Persistence; path = Packages/Persistence; sourceTree = SOURCE_ROOT; };
+		1291AB7052626EBF1784F1AE /* VMDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VMDetailView.swift; sourceTree = "<group>"; };
 		1CEA7D08F5D7E25EF0822D84 /* ISOImagesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ISOImagesView.swift; sourceTree = "<group>"; };
 		2A0A202E4DBE1F83A084B442 /* Domain */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Domain; path = Packages/Domain; sourceTree = SOURCE_ROOT; };
 		3E6AD596DC1A34A17C2B2E32 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
@@ -54,6 +57,7 @@
 		568636F847F0E913E255AC66 /* AppleBackend */ = {isa = PBXFileReference; lastKnownFileType = folder; name = AppleBackend; path = Packages/AppleBackend; sourceTree = SOURCE_ROOT; };
 		59721BA704D2A41BDD4A39CF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		5A49A24F0AD8B1E717546555 /* ThisVirtApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThisVirtApp.swift; sourceTree = "<group>"; };
+		604E1F67CBE77A02441C3A81 /* AppQuitGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppQuitGuard.swift; sourceTree = "<group>"; };
 		6E301BC4FE1E9B8B9D8ED4FC /* ManifestFixtureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManifestFixtureTests.swift; sourceTree = "<group>"; };
 		76344E9FB458274D41D9E2B8 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		7A0631C9988E0D9D5B4465D5 /* Networking */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Networking; path = Packages/Networking; sourceTree = SOURCE_ROOT; };
@@ -138,6 +142,7 @@
 			isa = PBXGroup;
 			children = (
 				3E6AD596DC1A34A17C2B2E32 /* AppIcon.icon */,
+				604E1F67CBE77A02441C3A81 /* AppQuitGuard.swift */,
 				59721BA704D2A41BDD4A39CF /* Assets.xcassets */,
 				7B65E925C785B1845A7584F3 /* Composition.swift */,
 				00F2C887D7BC5552CF3461E0 /* ContentView.swift */,
@@ -147,6 +152,7 @@
 				8F0A443FCB622297D192C0ED /* ThisVirt.entitlements */,
 				5A49A24F0AD8B1E717546555 /* ThisVirtApp.swift */,
 				8806C1BA52963DB9904F3D8B /* VirtualMachinesView.swift */,
+				1291AB7052626EBF1784F1AE /* VMDetailView.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -307,11 +313,13 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				562E038E752DEAB3AE64EAF2 /* AppQuitGuard.swift in Sources */,
 				4AE77932B77962C64539D230 /* Composition.swift in Sources */,
 				D19EEE2024A64EF59F5F8673 /* ContentView.swift in Sources */,
 				0CC6B1C6500A02D28A646EB4 /* CreationWizardView.swift in Sources */,
 				B67D6862C4E3AECC41C09085 /* ISOImagesView.swift in Sources */,
 				B4D21D10AD76D4DE72A1AD00 /* ThisVirtApp.swift in Sources */,
+				F355005442B60B74084519E8 /* VMDetailView.swift in Sources */,
 				7C707F110E017FEFEF869FF2 /* VirtualMachinesView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

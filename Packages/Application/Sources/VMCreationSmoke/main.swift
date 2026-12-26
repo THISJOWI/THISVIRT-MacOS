@@ -89,18 +89,48 @@ struct VMCreationSmoke {
             return 0
         }
 
-        let isoMachine = VZMachine(configuration: isoConfig) { event in
-            log("delegate (ISO): \(describe(event))")
-        }
-        log("ISO boot: starting")
-        try await isoMachine.start()
-        let isoState = await isoMachine.currentState()
-        log("ISO boot: state \(isoState.rawValue)")
+        // Phase 4 real-host lifecycle evidence through the serialized
+        // coordinator (start → pause → resume → requestStop → forceStop).
+        let lifecycle = VMLifecycleCoordinator(
+            journal: coordinator.journal,
+            makeRuntime: { definition, artifacts, onEvent in
+                let configuration = try VZConfigurationBuilder().build(
+                    definition: definition,
+                    artifacts: artifacts
+                )
+                return VZMachine(configuration: configuration, onEvent: onEvent)
+            },
+            onUpdate: { snapshot, event in
+                if let event { log("delegate: \(describe(event))") }
+                log("observed: \(snapshot.state.rawValue) (desired \(snapshot.desiredState.rawValue))")
+            }
+        )
+        _ = try await lifecycle.load(
+            vmID: created.definition.id,
+            bundleRoot: created.layout.root,
+            isoURL: isoURL
+        )
+
+        log("lifecycle start")
+        let started = try await lifecycle.execute(.start, vmID: created.definition.id)
+        log("after start: \(started.state.rawValue)")
         try await Task.sleep(nanoseconds: UInt64(options.seconds) * 1_000_000_000)
-        if await isoMachine.currentState() != .stopped {
-            try await isoMachine.stop()
+
+        let paused = try await lifecycle.execute(.pause, vmID: created.definition.id)
+        log("after pause: \(paused.state.rawValue)")
+        let resumed = try await lifecycle.execute(.resume, vmID: created.definition.id)
+        log("after resume: \(resumed.state.rawValue)")
+
+        // Rocky's boot menu has no ACPI shutdown handler; a timeout here is
+        // expected and must be recovered only by an explicit force stop.
+        do {
+            let stopped = try await lifecycle.execute(.requestStop(timeout: 2), vmID: created.definition.id)
+            log("after requestStop: \(stopped.state.rawValue)")
+        } catch {
+            log("requestStop: \(error) — explicit force stop follows")
         }
-        log("ISO boot: stopped")
+        let forced = try await lifecycle.execute(.forceStop, vmID: created.definition.id)
+        log("after forceStop: \(forced.state.rawValue)")
 
         // Eject installation media and verify the disk-only boot configuration.
         let diskDefinition = try coordinator.completeInstallation(vmID: created.definition.id)
@@ -116,21 +146,22 @@ struct VMCreationSmoke {
         try diskConfig.validate()
         log("VZ validate (disk boot): OK")
 
-        let diskMachine = VZMachine(configuration: diskConfig) { event in
-            log("delegate (disk): \(describe(event))")
-        }
-        log("disk boot: starting")
-        try await diskMachine.start()
-        let diskState = await diskMachine.currentState()
-        log("disk boot: state \(diskState.rawValue)")
+        try await lifecycle.unload(vmID: created.definition.id)
+        _ = try await lifecycle.load(
+            vmID: created.definition.id,
+            bundleRoot: created.layout.root,
+            isoURL: nil
+        )
+        let diskStarted = try await lifecycle.execute(.start, vmID: created.definition.id)
+        log("disk boot: state \(diskStarted.state.rawValue)")
         try await Task.sleep(nanoseconds: 1_000_000_000)
-        if await diskMachine.currentState() != .stopped {
-            try await diskMachine.stop()
+        if (await lifecycle.snapshot(vmID: created.definition.id))?.state != .stopped {
+            _ = try await lifecycle.execute(.forceStop, vmID: created.definition.id)
         }
         log("disk boot: stopped")
 
-        let records = try coordinator.journal.records(vmID: created.definition.id)
-        log("journal entries: \(records.map { "\($0.kind)=\($0.status.rawValue)" }.joined(separator: ", "))")
+        let records = try coordinator.journal.records(vmID: created.definition.id, limit: 50)
+        log("journal entries: \(records.reversed().map { "\($0.kind)=\($0.status.rawValue)" }.joined(separator: ", "))")
         log("result: OK")
         return 0
     }
