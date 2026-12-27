@@ -1,14 +1,21 @@
 import SwiftUI
+import AppKit
 import Domain
 import Persistence
 import Activity
 import AppleBackend
+import Console
 import Application
 
 /// Lifecycle controls and operation history for one VM (plan §12 lifecycle
 /// contract; §15 VM detail).
 struct VMDetailView: View {
     @Environment(AppEnvironment.self) private var environment
+    @State private var consoleAttachment: (any ConsoleAttachable)?
+    @State private var consolePresentation = ConsolePresentation()
+    @State private var focusController = ConsoleFocusController()
+    @State private var showConsole = false
+    @State private var showDevices = false
     let record: CatalogVMRecord
 
     private var snapshot: LifecycleSnapshot? {
@@ -24,6 +31,10 @@ struct VMDetailView: View {
             VStack(alignment: .leading, spacing: 16) {
                 header
                 controls
+                consoleControls
+                if showConsole, let attachment = consoleAttachment {
+                    consolePane(attachment)
+                }
                 if let message = environment.lifecycleMessage {
                     Label(message, systemImage: "exclamationmark.triangle")
                         .font(.caption)
@@ -43,6 +54,64 @@ struct VMDetailView: View {
         }
         .task(id: record.id) {
             await environment.loadVM(vmID: record.id)
+            consoleAttachment = await environment.lifecycle?.consoleAttachment(vmID: record.id)
+        }
+    }
+
+    private func chooseExportDestination() {
+        let panel = NSOpenPanel()
+        panel.title = "Export Virtual Machine"
+        panel.prompt = "Export"
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.canCreateDirectories = true
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        environment.exportVM(vmID: record.id, to: url.appendingPathComponent("\(record.name).thisvirt"))
+    }
+
+    private var consoleControls: some View {
+        HStack(spacing: 8) {
+            Toggle("Show Console", isOn: $showConsole)
+                .disabled(consoleAttachment == nil)
+            if consoleAttachment != nil {
+                Toggle("Capture System Keys", isOn: $consolePresentation.capturesSystemKeys)
+                Toggle("Auto-Resize Display", isOn: $consolePresentation.automaticallyReconfiguresDisplay)
+                Button("Full Screen") {
+                    consolePresentation.isFullScreen.toggle()
+                }
+                Button(consolePresentation.hasFocus ? "Release Focus" : "Focus Console") {
+                    if consolePresentation.hasFocus {
+                        focusController.releaseFocus()
+                    } else {
+                        focusController.focus()
+                    }
+                }
+            }
+        }
+        .font(.subheadline)
+        .accessibilityLabel("Console presentation controls")
+    }
+
+    @ViewBuilder
+    private func consolePane(_ attachment: any ConsoleAttachable) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ConsoleHostView(
+                attachment: attachment,
+                presentation: consolePresentation,
+                focusController: focusController
+            )
+            .frame(minHeight: 320)
+            .background(Color.black)
+            .clipShape(RoundedRectangle(cornerRadius: 6))
+            .overlay(
+                RoundedRectangle(cornerRadius: 6)
+                    .stroke(.secondary.opacity(0.35), lineWidth: 1)
+            )
+            Text(consolePresentation.hasFocus
+                 ? "Console has keyboard focus — click Release Focus or press Esc to leave."
+                 : "Click the console or press Focus Console to send keyboard input to the guest.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
     }
 
@@ -84,8 +153,16 @@ struct VMDetailView: View {
                 Task { await environment.send(.restart(shutdownTimeout: 30), vmID: record.id) }
             }
             .disabled(state != .running && state != .paused)
+
+            Spacer()
+            Button("Devices…") { showDevices = true }
+            Button("Export…") { chooseExportDestination() }
         }
         .accessibilityLabel("Virtual machine lifecycle controls")
+        .sheet(isPresented: $showDevices) {
+            DeviceManagerView(record: record)
+                .environment(environment)
+        }
     }
 
     private var summary: some View {

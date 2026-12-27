@@ -13,7 +13,8 @@ struct VZCapabilityProviderTests {
         #expect(byID["guest.macos.restoreImage"]?.level == .conditional)
         #expect(byID["guest.windows.arm64"]?.level == .unavailable)
         #expect(byID["network.nat"]?.level == .supported)
-        #expect(byID["network.bridged"]?.level == .unavailable)
+        #expect(byID["network.bridged"]?.level == .conditional)
+        #expect(byID["network.vmnet"]?.level == .supported)
         #expect(byID["network.vmnet"]?.hostRequirement == "macOS 26.0")
         #expect(reports.allSatisfy {
             $0.level == .supported || $0.reason != nil

@@ -1,0 +1,39 @@
+{
+  "" : {
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Networking.build/Debug/Networking-t.build/Objects-normal/arm64/Networking-primary.dia",
+    "emit-module-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Networking.build/Debug/Networking-t.build/Objects-normal/arm64/Networking-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Networking.build/Debug/Networking-t.build/Objects-normal/arm64/Networking-primary-emit-module.dia",
+    "pch" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Networking.build/Debug/Networking-t.build/Objects-normal/arm64/Networking-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Networking.build/Debug/Networking-t.build/Objects-normal/arm64/Networking-primary.swiftdeps"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking/Sources/Networking/NetworkRegistry.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Networking.build/Debug/Networking-t.build/Objects-normal/arm64/NetworkRegistry.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Networking.build/Debug/Networking-t.build/Objects-normal/arm64/NetworkRegistry.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Networking.build/Debug/Networking-t.build/Objects-normal/arm64/NetworkRegistry.dia",
+    "index-unit-output-path" : "/Networking.build/Debug/Networking-t.build/Objects-normal/arm64/NetworkRegistry.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Networking.build/Debug/Networking-t.build/Objects-normal/arm64/NetworkRegistry.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Networking.build/Debug/Networking-t.build/Objects-normal/arm64/NetworkRegistry.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Networking.build/Debug/Networking-t.build/Objects-normal/arm64/NetworkRegistry.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Networking.build/Debug/Networking-t.build/Objects-normal/arm64/NetworkRegistry~partial.swiftmodule"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking/Sources/Networking/Networking.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Networking.build/Debug/Networking-t.build/Objects-normal/arm64/Networking.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Networking.build/Debug/Networking-t.build/Objects-normal/arm64/Networking.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Networking.build/Debug/Networking-t.build/Objects-normal/arm64/Networking.dia",
+    "index-unit-output-path" : "/Networking.build/Debug/Networking-t.build/Objects-normal/arm64/Networking.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Networking.build/Debug/Networking-t.build/Objects-normal/arm64/Networking.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Networking.build/Debug/Networking-t.build/Objects-normal/arm64/Networking.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Networking.build/Debug/Networking-t.build/Objects-normal/arm64/Networking.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Networking.build/Debug/Networking-t.build/Objects-normal/arm64/Networking~partial.swiftmodule"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking/Sources/Networking/VmnetCoordinator.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Networking.build/Debug/Networking-t.build/Objects-normal/arm64/VmnetCoordinator.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Networking.build/Debug/Networking-t.build/Objects-normal/arm64/VmnetCoordinator.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Networking.build/Debug/Networking-t.build/Objects-normal/arm64/VmnetCoordinator.dia",
+    "index-unit-output-path" : "/Networking.build/Debug/Networking-t.build/Objects-normal/arm64/VmnetCoordinator.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Networking.build/Debug/Networking-t.build/Objects-normal/arm64/VmnetCoordinator.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Networking.build/Debug/Networking-t.build/Objects-normal/arm64/VmnetCoordinator.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Networking.build/Debug/Networking-t.build/Objects-normal/arm64/VmnetCoordinator.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Networking.build/Debug/Networking-t.build/Objects-normal/arm64/VmnetCoordinator~partial.swiftmodule"
+  }
+}

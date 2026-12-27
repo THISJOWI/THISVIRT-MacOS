@@ -16,7 +16,10 @@ let package = Package(
         .package(path: "../Activity"),
         .package(path: "../Storage"),
         .package(path: "../AppleBackend"),
-        .package(path: "../Installation")
+        .package(path: "../Installation"),
+        .package(path: "../Console"),
+        .package(path: "../Networking"),
+        .package(path: "../Devices")
     ],
     targets: [
         .target(
@@ -27,7 +30,8 @@ let package = Package(
                 .product(name: "Activity", package: "Activity"),
                 .product(name: "Storage", package: "Storage"),
                 .product(name: "AppleBackend", package: "AppleBackend"),
-                .product(name: "Installation", package: "Installation")
+                .product(name: "Installation", package: "Installation"),
+                .product(name: "Networking", package: "Networking")
             ]
         ),
         // Real-host smoke runner (plan §18 Phase 3 exit: "install and reboot
@@ -42,7 +46,10 @@ let package = Package(
                 .product(name: "Activity", package: "Activity"),
                 .product(name: "Storage", package: "Storage"),
                 .product(name: "AppleBackend", package: "AppleBackend"),
-                .product(name: "Installation", package: "Installation")
+                .product(name: "Installation", package: "Installation"),
+                .product(name: "Console", package: "Console"),
+                .product(name: "Networking", package: "Networking"),
+                .product(name: "Devices", package: "Devices")
             ]
         ),
         .testTarget(
@@ -54,7 +61,8 @@ let package = Package(
                 .product(name: "Activity", package: "Activity"),
                 .product(name: "Storage", package: "Storage"),
                 .product(name: "AppleBackend", package: "AppleBackend"),
-                .product(name: "Installation", package: "Installation")
+                .product(name: "Installation", package: "Installation"),
+                .product(name: "Devices", package: "Devices")
             ]
         )
     ]

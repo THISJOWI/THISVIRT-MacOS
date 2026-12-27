@@ -91,6 +91,62 @@ public struct ISOCatalogRecord: Equatable, Sendable, Identifiable {
     }
 }
 
+/// A cataloged disk image. Format, size and ownership live with the disk,
+/// while `DiskAttachment` in the manifest only references `id` (plan §9, §11).
+/// A cataloged virtual network (plan §10, §15 Networks).
+public struct NetworkCatalogRecord: Equatable, Sendable, Identifiable {
+    public var id: UUID
+    public var name: String
+    public var mode: String
+    /// Physical interface name when `mode == "bridged"`.
+    public var interfaceName: String?
+    /// IPv4 subnet in CIDR notation when reported by vmnet.
+    public var subnetCIDR: String?
+    public var createdAt: Date
+
+    public init(
+        id: UUID = UUID(),
+        name: String,
+        mode: String,
+        interfaceName: String? = nil,
+        subnetCIDR: String? = nil,
+        createdAt: Date = Date()
+    ) {
+        self.id = id
+        self.name = name
+        self.mode = mode
+        self.interfaceName = interfaceName
+        self.subnetCIDR = subnetCIDR
+        self.createdAt = createdAt
+    }
+}
+
+public struct DiskCatalogRecord: Equatable, Sendable, Identifiable {
+    public var id: UUID
+    /// Library-relative when owned, absolute for an imported external disk.
+    public var path: String
+    public var format: String
+    public var sizeBytes: UInt64
+    public var ownerVMID: UUID?
+    public var createdAt: Date
+
+    public init(
+        id: UUID = UUID(),
+        path: String,
+        format: String = "raw",
+        sizeBytes: UInt64,
+        ownerVMID: UUID? = nil,
+        createdAt: Date = Date()
+    ) {
+        self.id = id
+        self.path = path
+        self.format = format
+        self.sizeBytes = sizeBytes
+        self.ownerVMID = ownerVMID
+        self.createdAt = createdAt
+    }
+}
+
 /// SQLite catalog: VM index, ISO inventory and the operation journal table
 /// (plan §7, §8 — CatalogStore: "SQLite index, migration").
 ///
@@ -98,7 +154,7 @@ public struct ISOCatalogRecord: Equatable, Sendable, Identifiable {
 /// `schema_version` row — never `CREATE TABLE IF NOT EXISTS` drift (plan §7).
 public final class CatalogStore: @unchecked Sendable {
     public static let databaseFileName = "thisvirt.sqlite"
-    public static let currentSchemaVersion = 1
+    public static let currentSchemaVersion = 3
 
     public let database: SQLDatabase
     public let databaseURL: URL
@@ -144,6 +200,27 @@ public final class CatalogStore: @unchecked Sendable {
         );
         CREATE INDEX operations_vm ON operations(vm_id);
         CREATE INDEX operations_started ON operations(started_at);
+        """),
+        (version: 2, script: """
+        CREATE TABLE disks (
+            id TEXT PRIMARY KEY,
+            path TEXT NOT NULL,
+            format TEXT NOT NULL,
+            size_bytes INTEGER NOT NULL,
+            owner_vm_id TEXT,
+            created_at REAL NOT NULL
+        );
+        CREATE INDEX disks_owner ON disks(owner_vm_id);
+        """),
+        (version: 3, script: """
+        CREATE TABLE networks (
+            id TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            mode TEXT NOT NULL,
+            interface_name TEXT,
+            subnet_cidr TEXT,
+            created_at REAL NOT NULL
+        );
         """)
     ]
 
@@ -292,6 +369,97 @@ public final class CatalogStore: @unchecked Sendable {
 
     public func removeISO(id: UUID) throws {
         try database.execute("DELETE FROM isos WHERE id = ?", arguments: [.text(id.uuidString)])
+    }
+
+    // MARK: - Disks
+
+    public func upsertDisk(_ record: DiskCatalogRecord) throws {
+        try database.execute(
+            """
+            INSERT INTO disks (id, path, format, size_bytes, owner_vm_id, created_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+                path = excluded.path,
+                format = excluded.format,
+                size_bytes = excluded.size_bytes,
+                owner_vm_id = excluded.owner_vm_id
+            """,
+            arguments: [
+                .text(record.id.uuidString),
+                .text(record.path),
+                .text(record.format),
+                .integer(Int64(record.sizeBytes)),
+                record.ownerVMID.map { .text($0.uuidString) } ?? .null,
+                .real(record.createdAt.timeIntervalSince1970)
+            ]
+        )
+    }
+
+    public func disks(ownerVMID: UUID? = nil) throws -> [DiskCatalogRecord] {
+        let rows: [SQLRow]
+        if let ownerVMID {
+            rows = try database.query(
+                "SELECT * FROM disks WHERE owner_vm_id = ? ORDER BY path",
+                arguments: [.text(ownerVMID.uuidString)]
+            )
+        } else {
+            rows = try database.query("SELECT * FROM disks ORDER BY path")
+        }
+        return rows.map { row in
+            DiskCatalogRecord(
+                id: UUID(uuidString: row["id"]?.string ?? "") ?? UUID(),
+                path: row["path"]?.string ?? "",
+                format: row["format"]?.string ?? "raw",
+                sizeBytes: UInt64(row["size_bytes"]?.integer ?? 0),
+                ownerVMID: row["owner_vm_id"]?.string.flatMap(UUID.init(uuidString:)),
+                createdAt: Date(timeIntervalSince1970: row["created_at"]?.double ?? 0)
+            )
+        }
+    }
+
+    public func removeDisk(id: UUID) throws {
+        try database.execute("DELETE FROM disks WHERE id = ?", arguments: [.text(id.uuidString)])
+    }
+
+    // MARK: - Networks
+
+    public func upsertNetwork(_ record: NetworkCatalogRecord) throws {
+        try database.execute(
+            """
+            INSERT INTO networks (id, name, mode, interface_name, subnet_cidr, created_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+                name = excluded.name,
+                mode = excluded.mode,
+                interface_name = excluded.interface_name,
+                subnet_cidr = excluded.subnet_cidr
+            """,
+            arguments: [
+                .text(record.id.uuidString),
+                .text(record.name),
+                .text(record.mode),
+                record.interfaceName.map(SQLValue.text) ?? .null,
+                record.subnetCIDR.map(SQLValue.text) ?? .null,
+                .real(record.createdAt.timeIntervalSince1970)
+            ]
+        )
+    }
+
+    public func networks() throws -> [NetworkCatalogRecord] {
+        try database.query("SELECT * FROM networks ORDER BY name").map { row in
+            NetworkCatalogRecord(
+                id: UUID(uuidString: row["id"]?.string ?? "") ?? UUID(),
+                name: row["name"]?.string ?? "",
+                mode: row["mode"]?.string ?? "nat",
+                interfaceName: row["interface_name"]?.string,
+                subnetCIDR: row["subnet_cidr"]?.string,
+                createdAt: Date(timeIntervalSince1970: row["created_at"]?.double ?? 0)
+            )
+        }
+    }
+
+    public func removeNetwork(id: UUID) throws {
+        try database.execute("DELETE FROM networks WHERE id = ?", arguments: [.text(id.uuidString)])
     }
 
     // MARK: - Row mapping

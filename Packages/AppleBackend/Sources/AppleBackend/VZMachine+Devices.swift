@@ -1,0 +1,92 @@
+import Foundation
+import Domain
+@preconcurrency import Virtualization
+
+extension VZMachine: DeviceRuntime {
+    /// Live update of the primary virtiofs share (plan §12: "For live changes,
+    /// persist the intended change only with a recorded outcome and reconcile
+    /// against observed state").
+    public func updateDirectoryShares(_ shares: [DirectoryShare]) async throws {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            queue.async {
+                guard let sharing = self.machine.directorySharingDevices.first as? VZVirtioFileSystemDevice else {
+                    continuation.resume(throwing: DeviceBackendError.directorySharingUnsupported)
+                    return
+                }
+                guard let first = shares.first else {
+                    sharing.share = nil
+                    continuation.resume()
+                    return
+                }
+                do {
+                    guard first.name == sharing.tag else {
+                        throw DeviceBackendError.shareTagMismatch(expected: sharing.tag, requested: first.name)
+                    }
+                    try VZVirtioFileSystemDeviceConfiguration.validateTag(first.name)
+                    sharing.share = VZSingleDirectoryShare(
+                        directory: VZSharedDirectory(
+                            url: URL(fileURLWithPath: first.path),
+                            readOnly: first.readOnly
+                        )
+                    )
+                    continuation.resume()
+                } catch {
+                    continuation.resume(throwing: error)
+                }
+            }
+        }
+    }
+
+    /// Attaches a file-backed USB mass storage device on the VM's serial
+    /// queue (macOS 15+ XHCI controller configured at creation).
+    public func attachUSBMassStorage(diskURL: URL, readOnly: Bool) async throws -> UUID {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<UUID, Error>) in
+            queue.async {
+                guard let controller = self.machine.usbControllers.first else {
+                    continuation.resume(throwing: DeviceBackendError.usbControllerUnavailable)
+                    return
+                }
+                do {
+                    let attachment = try VZDiskImageStorageDeviceAttachment(url: diskURL, readOnly: readOnly)
+                    let configuration = VZUSBMassStorageDeviceConfiguration(attachment: attachment)
+                    let device = VZUSBMassStorageDevice(configuration: configuration)
+                    let uuid = configuration.uuid as UUID
+                    controller.attach(device: device) { error in
+                        if let error { continuation.resume(throwing: error) }
+                        else { continuation.resume(returning: uuid) }
+                    }
+                } catch {
+                    continuation.resume(throwing: error)
+                }
+            }
+        }
+    }
+
+    public func detachUSBMassStorage(uuid: UUID) async throws {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            queue.async {
+                guard let controller = self.machine.usbControllers.first else {
+                    continuation.resume(throwing: DeviceBackendError.usbControllerUnavailable)
+                    return
+                }
+                guard let device = controller.usbDevices.first(where: { ($0.uuid as UUID) == uuid }) else {
+                    continuation.resume(throwing: DeviceBackendError.usbDeviceNotFound(uuid))
+                    return
+                }
+                controller.detach(device: device) { error in
+                    if let error { continuation.resume(throwing: error) }
+                    else { continuation.resume() }
+                }
+            }
+        }
+    }
+
+    public func attachedUSBDevices() async -> [UUID] {
+        await withCheckedContinuation { continuation in
+            queue.async {
+                let devices = self.machine.usbControllers.first?.usbDevices ?? []
+                continuation.resume(returning: devices.map { $0.uuid as UUID })
+            }
+        }
+    }
+}

@@ -58,13 +58,14 @@ public struct VZCapabilityProvider: Sendable {
             ),
             CapabilityReport(
                 id: "network.bridged",
-                level: .unavailable,
-                reason: "Deferred to the Phase 7 networking gate (entitlement and interface availability)."
+                level: .conditional,
+                reason: "Requires a host physical interface and bridged networking permission; available interfaces are listed in Networks.",
+                hostRequirement: "macOS 11.0"
             ),
             CapabilityReport(
                 id: "network.vmnet",
-                level: .unavailable,
-                reason: "Deferred to the Phase 7 networking gate (same-process ownership).",
+                level: .supported,
+                reason: "Host-only and shared logical networks validated on this host; handles stay in the VM-owning process.",
                 hostRequirement: "macOS 26.0"
             ),
             CapabilityReport(

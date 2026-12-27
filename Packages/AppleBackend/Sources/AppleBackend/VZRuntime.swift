@@ -5,13 +5,14 @@ import Domain
 /// Console view attachment seam (plan §8 Console: "Platform view bridge").
 /// Keeping it a protocol lets the application and console packages bind a
 /// `VZVirtualMachineView` without handling `VZVirtualMachine` directly.
-@MainActor
-public protocol ConsoleAttachable: AnyObject {
+public protocol ConsoleAttachable: AnyObject, Sendable {
+    @MainActor
     func configureConsoleView(
         _ view: VZVirtualMachineView,
         capturesSystemKeys: Bool,
         automaticallyReconfiguresDisplay: Bool
     )
+    @MainActor
     func releaseConsoleView(_ view: VZVirtualMachineView)
 }
 
@@ -63,8 +64,9 @@ public enum RuntimeEvent: Sendable {
 /// type never receive a `VZVirtualMachine` reference (capability register #2:
 /// violating queue affinity traps SIGTRAP).
 public final class VZMachine: @unchecked Sendable, VMRuntime, ConsoleAttachable {
-    private let queue: DispatchQueue
-    private let machine: VZVirtualMachine
+    let queue: DispatchQueue
+    let machine: VZVirtualMachine
+    let configuration: VZVirtualMachineConfiguration
     /// Sendable box for the one MainActor view-attachment handoff. Access to
     /// `VZVirtualMachine` itself remains confined to `queue` everywhere else.
     private let viewBox: VZMachineViewBox
@@ -75,6 +77,7 @@ public final class VZMachine: @unchecked Sendable, VMRuntime, ConsoleAttachable 
         self.queue = queue
         let machine = VZVirtualMachine(configuration: configuration, queue: queue)
         self.machine = machine
+        self.configuration = configuration
         self.viewBox = VZMachineViewBox(machine)
         self.delegate = VZMachineDelegate(sink: EventSink(onEvent))
         queue.sync { machine.delegate = self.delegate }

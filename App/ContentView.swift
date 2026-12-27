@@ -74,7 +74,11 @@ struct ContentView: View {
             VirtualMachinesView()
         case .isoImages:
             ISOImagesView()
-        case .overview, .networks, .storage, .templates, .activity, .settings:
+        case .storage:
+            StorageView()
+        case .networks:
+            NetworksView()
+        case .overview, .templates, .activity, .settings:
             ContentUnavailableView(
                 section?.rawValue ?? "Select a section",
                 systemImage: section?.systemImage ?? "square.grid.2x2",

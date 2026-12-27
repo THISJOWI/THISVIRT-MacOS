@@ -74,5 +74,32 @@ swift test --package-path Packages/Domain
   AppKit quit guard offering cancel / shut down / force stop. 52 package tests
   + 3 app fixture tests, all green; signed smoke verified start, pause,
   resume, shutdown timeout recovery, force stop and disk-only boot on host.
-- **Next: Phase 5 (Console)** — embed `VZVirtualMachineView`, focus, full
-  screen and resize behavior.
+- **Phase 5 (Console)** — done: `Console` package with `ConsoleHostView`
+  (`NSViewRepresentable` over `VZVirtualMachineView`), `ConsoleNSView` focus
+  callbacks, `ConsoleFocusController` (focus / leave focus for keyboard-only
+  users), full-screen toggle, system-key capture, live display auto-resize and
+  even-pixel resize policy; `ConsoleAttachable` seam keeps VZ objects in
+  `AppleBackend`. 53 package tests + 3 app fixture tests, all green; signed
+  smoke attached, resized and detached a real console view on host.
+- **Phase 6 (Storage)** — done: catalog schema v2/v3 disk inventory,
+  APFS copy-on-write clone with streaming fallback (`CopyJob`), staged/offline
+  growth (`DiskGrowth`), portable export/import (`BundleTransfer`) preserving
+  owned artifacts and `references.json`, `StorageService` with journaled
+  operations, and Storage UI. 65 package tests + 3 app fixture tests green;
+  signed smoke verified APFS COW clone, offline growth and export/import with
+  VZ validation of the imported bundle.
+- **Phase 7 (Networking)** — done: NAT shipped, bridged host interfaces
+  cataloged, vmnet gate passed on host (host-only `192.168.128.0/24` and shared
+  `192.168.64.0/24` via macOS 26 APIs), `NetworkRegistry` + `VmnetCoordinator`
+  with same-process handle ownership, `NetworkAttachmentSet` bridge into
+  `VZConfigurationBuilder`, Networks UI and creation wizard network choices.
+  70 package tests + 3 app fixture tests green; `Scripts/run-vmnet-spike.sh`
+  and signed smoke both passed.
+- **Phase 8 (Devices)** — done: `DevicePlanner` (live update / restart required
+  / unavailable with guest action), `DeviceRuntime` and `VZMachine` live
+  virtiofs share updates and USB mass storage attach/detach, XHCI controller
+  configured at creation, `DeviceChangeCoordinator` with journal-first commits
+  and deferred staging, and Devices sheet with preview and safe-eject guidance.
+  74 package tests + 3 app fixture tests green; signed smoke verified live
+  share update/removal, tag-mismatch refusal and USB attach/detach on host.
+- **Next: Phase 9 (Checkpoints)** — offline copies and saved-state validation.

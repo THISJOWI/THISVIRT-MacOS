@@ -1,4 +1,6 @@
 import CoreGraphics
+import AppKit
+import Synchronization
 import Testing
 @testable import Console
 
@@ -42,5 +44,18 @@ struct ConsoleHostViewTests {
 
         presentation.capturesSystemKeys = true
         #expect(presentation.capturesSystemKeys)
+    }
+
+    @MainActor
+    @Test("ConsoleNSView accepts first responder and reports focus transitions")
+    func consoleViewFocusCallback() {
+        let events = Mutex<[Bool]>([])
+        let view = ConsoleNSView(frame: NSRect(x: 0, y: 0, width: 640, height: 480))
+        view.onFocusChange = { focused in events.withLock { $0.append(focused) } }
+
+        #expect(view.acceptsFirstResponder)
+        #expect(view.becomeFirstResponder())
+        #expect(view.resignFirstResponder())
+        #expect(events.withLock { $0 } == [true, false])
     }
 }

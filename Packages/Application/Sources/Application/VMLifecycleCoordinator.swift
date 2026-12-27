@@ -151,7 +151,8 @@ public actor VMLifecycleCoordinator {
     public func load(
         vmID: UUID,
         bundleRoot: URL,
-        isoURL: URL?
+        isoURL: URL?,
+        networkAttachments: NetworkAttachmentSet = NetworkAttachmentSet()
     ) async throws -> LifecycleSnapshot {
         let definition = try repository.load(bundleRoot: bundleRoot)
         guard definition.id == vmID else {
@@ -160,7 +161,8 @@ public actor VMLifecycleCoordinator {
         let resolved = resolveVMArtifacts(
             definition: definition,
             layout: BundleLayout(root: bundleRoot),
-            isoURL: isoURL
+            isoURL: isoURL,
+            networkAttachments: networkAttachments
         )
         let issues = builder.validate(definition: definition, artifacts: resolved)
             .filter { $0.severity == .error && $0.field != "backend.entitlement" }
@@ -207,7 +209,17 @@ public actor VMLifecycleCoordinator {
 
     /// Console attachment for a loaded VM, if its backend supports a view.
     public func consoleAttachment(vmID: UUID) async -> (any ConsoleAttachable)? {
-        await runners[vmID]?.consoleAttachment
+        runners[vmID]?.consoleAttachment
+    }
+
+    /// Live device runtime for a loaded VM, if its backend supports it.
+    public func deviceRuntime(vmID: UUID) async -> (any DeviceRuntime)? {
+        runners[vmID]?.deviceRuntime
+    }
+
+    /// Checkpoint runtime for a loaded VM, if its backend supports it.
+    public func checkpointRuntime(vmID: UUID) async -> (any CheckpointRuntime)? {
+        runners[vmID]?.checkpointRuntime
     }
 }
 
@@ -217,6 +229,8 @@ private actor VMRunner {
     let vmID: UUID
     private let runtime: any VMRuntime
     let consoleAttachment: (any ConsoleAttachable)?
+    let deviceRuntime: (any DeviceRuntime)?
+    let checkpointRuntime: (any CheckpointRuntime)?
     private let journal: OperationJournal
     private let onUpdate: @Sendable (LifecycleSnapshot, RuntimeEvent?) -> Void
     private var state: RuntimeState = .stopped
@@ -236,6 +250,8 @@ private actor VMRunner {
             vmID: vmID,
             runtime: runtime,
             consoleAttachment: runtime as? any ConsoleAttachable,
+            deviceRuntime: runtime as? any DeviceRuntime,
+            checkpointRuntime: runtime as? any CheckpointRuntime,
             journal: journal,
             onUpdate: onUpdate
         )
@@ -248,12 +264,16 @@ private actor VMRunner {
         vmID: UUID,
         runtime: any VMRuntime,
         consoleAttachment: (any ConsoleAttachable)?,
+        deviceRuntime: (any DeviceRuntime)?,
+        checkpointRuntime: (any CheckpointRuntime)?,
         journal: OperationJournal,
         onUpdate: @escaping @Sendable (LifecycleSnapshot, RuntimeEvent?) -> Void
     ) {
         self.vmID = vmID
         self.runtime = runtime
         self.consoleAttachment = consoleAttachment
+        self.deviceRuntime = deviceRuntime
+        self.checkpointRuntime = checkpointRuntime
         self.journal = journal
         self.onUpdate = onUpdate
     }

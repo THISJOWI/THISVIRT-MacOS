@@ -1,0 +1,59 @@
+{
+  "" : {
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/Persistence-primary.dia",
+    "emit-module-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/Persistence-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/Persistence-primary-emit-module.dia",
+    "pch" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/Persistence-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/Persistence-primary.swiftdeps"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence/Sources/Persistence/CatalogStore.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/CatalogStore.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/CatalogStore.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/CatalogStore.dia",
+    "index-unit-output-path" : "/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/CatalogStore.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/CatalogStore.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/CatalogStore.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/CatalogStore.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/CatalogStore~partial.swiftmodule"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence/Sources/Persistence/ManifestMigrator.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/ManifestMigrator.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/ManifestMigrator.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/ManifestMigrator.dia",
+    "index-unit-output-path" : "/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/ManifestMigrator.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/ManifestMigrator.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/ManifestMigrator.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/ManifestMigrator.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/ManifestMigrator~partial.swiftmodule"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence/Sources/Persistence/Persistence.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/Persistence.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/Persistence.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/Persistence.dia",
+    "index-unit-output-path" : "/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/Persistence.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/Persistence.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/Persistence.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/Persistence.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/Persistence~partial.swiftmodule"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence/Sources/Persistence/SQLDatabase.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/SQLDatabase.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/SQLDatabase.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/SQLDatabase.dia",
+    "index-unit-output-path" : "/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/SQLDatabase.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/SQLDatabase.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/SQLDatabase.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/SQLDatabase.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/SQLDatabase~partial.swiftmodule"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence/Sources/Persistence/VMRepository.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/VMRepository.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/VMRepository.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/VMRepository.dia",
+    "index-unit-output-path" : "/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/VMRepository.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/VMRepository.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/VMRepository.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/VMRepository.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/.build/out/Intermediates.noindex/Persistence.build/Debug/Persistence-t.build/Objects-normal/arm64/VMRepository~partial.swiftmodule"
+  }
+}

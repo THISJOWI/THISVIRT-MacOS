@@ -1,0 +1,83 @@
+{
+  "object" : {
+    "artifacts" : [
+
+    ],
+    "dependencies" : [
+      {
+        "basedOn" : null,
+        "packageRef" : {
+          "identity" : "activity",
+          "kind" : "fileSystem",
+          "location" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Activity",
+          "name" : "Activity"
+        },
+        "state" : {
+          "name" : "fileSystem",
+          "path" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Activity"
+        },
+        "subpath" : "activity"
+      },
+      {
+        "basedOn" : null,
+        "packageRef" : {
+          "identity" : "applebackend",
+          "kind" : "fileSystem",
+          "location" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend",
+          "name" : "AppleBackend"
+        },
+        "state" : {
+          "name" : "fileSystem",
+          "path" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend"
+        },
+        "subpath" : "applebackend"
+      },
+      {
+        "basedOn" : null,
+        "packageRef" : {
+          "identity" : "domain",
+          "kind" : "fileSystem",
+          "location" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain",
+          "name" : "Domain"
+        },
+        "state" : {
+          "name" : "fileSystem",
+          "path" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain"
+        },
+        "subpath" : "domain"
+      },
+      {
+        "basedOn" : null,
+        "packageRef" : {
+          "identity" : "persistence",
+          "kind" : "fileSystem",
+          "location" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence",
+          "name" : "Persistence"
+        },
+        "state" : {
+          "name" : "fileSystem",
+          "path" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence"
+        },
+        "subpath" : "persistence"
+      },
+      {
+        "basedOn" : null,
+        "packageRef" : {
+          "identity" : "storage",
+          "kind" : "fileSystem",
+          "location" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Storage",
+          "name" : "Storage"
+        },
+        "state" : {
+          "name" : "fileSystem",
+          "path" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Storage"
+        },
+        "subpath" : "storage"
+      }
+    ],
+    "prebuilts" : [
+
+    ]
+  },
+  "version" : 7
+}

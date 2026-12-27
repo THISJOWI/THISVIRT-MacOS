@@ -1,0 +1,4 @@
+module Persistence {
+header "Persistence-Swift.h"
+export *
+}

@@ -2,6 +2,23 @@ import Foundation
 import Domain
 @preconcurrency import Virtualization
 
+/// Type-erased set of backend network attachments keyed by `NetworkAdapter.id`.
+/// Lets Application and Networking pass prepared attachments without exposing
+/// `VZNetworkDeviceAttachment` in their APIs.
+public struct NetworkAttachmentSet: @unchecked Sendable {
+    public var attachments: [UUID: VZNetworkDeviceAttachment]
+
+    public init(_ attachments: [UUID: VZNetworkDeviceAttachment] = [:]) {
+        self.attachments = attachments
+    }
+
+    public subscript(id: UUID) -> VZNetworkDeviceAttachment? {
+        attachments[id]
+    }
+
+    public var isEmpty: Bool { attachments.isEmpty }
+}
+
 /// External and bundle-owned artifacts needed to translate a `VMDefinition`
 /// into a concrete `VZVirtualMachineConfiguration` (plan §8, §9).
 ///
@@ -18,6 +35,9 @@ public struct ResolvedArtifacts: Sendable {
     public var macHardwareModel: Data?
     public var macMachineIdentifier: Data?
     public var auxiliaryStorageURL: URL?
+    /// Backend-owned attachments for bridged / vmnet adapters, keyed by
+    /// `NetworkAdapter.id` (created in the VM-owning process by `Networking`).
+    public var networkAttachments: NetworkAttachmentSet
 
     public init(
         bootISOURL: URL? = nil,
@@ -26,7 +46,8 @@ public struct ResolvedArtifacts: Sendable {
         consoleLogURL: URL? = nil,
         macHardwareModel: Data? = nil,
         macMachineIdentifier: Data? = nil,
-        auxiliaryStorageURL: URL? = nil
+        auxiliaryStorageURL: URL? = nil,
+        networkAttachments: NetworkAttachmentSet = NetworkAttachmentSet()
     ) {
         self.bootISOURL = bootISOURL
         self.diskURLs = diskURLs
@@ -35,6 +56,7 @@ public struct ResolvedArtifacts: Sendable {
         self.macHardwareModel = macHardwareModel
         self.macMachineIdentifier = macMachineIdentifier
         self.auxiliaryStorageURL = auxiliaryStorageURL
+        self.networkAttachments = networkAttachments
     }
 }
 
@@ -182,10 +204,17 @@ public final class VZConfigurationBuilder: Sendable {
             switch adapter.mode {
             case .nat, .none:
                 break
-            case .bridged, .vmnet, .fileHandle:
+            case .bridged, .vmnet:
+                if artifacts.networkAttachments[adapter.id] == nil {
+                    issues.append(ValidationIssue(
+                        field: "adapters[\(index)].mode",
+                        message: "A \(adapter.mode.rawValue) network attachment is required."
+                    ))
+                }
+            case .fileHandle:
                 issues.append(ValidationIssue(
                     field: "adapters[\(index)].mode",
-                    message: "\(adapter.mode.rawValue) networking is not enabled in this build yet."
+                    message: "File-handle networking is not available in this build."
                 ))
             }
             if let mac = adapter.macAddress, VZMACAddress(string: mac) == nil {
@@ -216,10 +245,11 @@ public final class VZConfigurationBuilder: Sendable {
 
         try configurePlatform(definition: definition, artifacts: artifacts, configuration: configuration)
         configureStorage(definition: definition, artifacts: artifacts, configuration: configuration)
-        try configureNetwork(definition: definition, configuration: configuration)
+        try configureNetwork(definition: definition, artifacts: artifacts, configuration: configuration)
         configureConsole(artifacts: artifacts, configuration: configuration)
         configureGraphics(definition: definition, configuration: configuration)
         try configureShares(definition: definition, configuration: configuration)
+        configureUSB(configuration: configuration)
         configuration.entropyDevices = [VZVirtioEntropyDeviceConfiguration()]
 
         return configuration
@@ -289,7 +319,11 @@ public final class VZConfigurationBuilder: Sendable {
         configuration.storageDevices = devices
     }
 
-    private func configureNetwork(definition: VMDefinition, configuration: VZVirtualMachineConfiguration) throws {
+    private func configureNetwork(
+        definition: VMDefinition,
+        artifacts: ResolvedArtifacts,
+        configuration: VZVirtualMachineConfiguration
+    ) throws {
         var devices: [VZNetworkDeviceConfiguration] = []
         for (index, adapter) in definition.adapters.enumerated() {
             let device = VZVirtioNetworkDeviceConfiguration()
@@ -301,11 +335,21 @@ public final class VZConfigurationBuilder: Sendable {
                 device.attachment = VZNATNetworkDeviceAttachment()
             case .none:
                 device.attachment = nil
-            case .bridged, .vmnet, .fileHandle:
+            case .bridged, .vmnet:
+                guard let attachment = artifacts.networkAttachments[adapter.id] else {
+                    throw VZConfigurationError.invalidDefinition([
+                        ValidationIssue(
+                            field: "adapters[\(index)].mode",
+                            message: "A \(adapter.mode.rawValue) network attachment is required."
+                        )
+                    ])
+                }
+                device.attachment = attachment
+            case .fileHandle:
                 throw VZConfigurationError.invalidDefinition([
                     ValidationIssue(
                         field: "adapters[\(index)].mode",
-                        message: "\(adapter.mode.rawValue) networking is not enabled in this build yet."
+                        message: "File-handle networking is not available in this build."
                     )
                 ])
             }
@@ -348,22 +392,55 @@ public final class VZConfigurationBuilder: Sendable {
         }
     }
 
+    /// Always configures one virtiofs device so live share updates are possible
+    /// even for VMs created without shares (VZVirtioFileSystemDevice.share can
+    /// be changed at runtime, but its tag is fixed at creation).
     private func configureShares(definition: VMDefinition, configuration: VZVirtualMachineConfiguration) throws {
-        var devices: [VZDirectorySharingDeviceConfiguration] = []
-        for share in definition.shares {
-            do {
-                try VZVirtioFileSystemDeviceConfiguration.validateTag(share.name)
-            } catch {
+        let tag: String
+        let share: VZDirectoryShare?
+        switch definition.shares.count {
+        case 0:
+            tag = "THISVIRT"
+            share = nil
+        case 1:
+            let first = definition.shares[0]
+            do { try VZVirtioFileSystemDeviceConfiguration.validateTag(first.name) }
+            catch {
                 throw VZConfigurationError.invalidDefinition([
                     ValidationIssue(field: "shares", message: error.localizedDescription)
                 ])
             }
-            let directory = VZSharedDirectory(url: URL(fileURLWithPath: share.path), readOnly: share.readOnly)
-            let fileSystem = VZVirtioFileSystemDeviceConfiguration(tag: share.name)
-            fileSystem.share = VZSingleDirectoryShare(directory: directory)
-            devices.append(fileSystem)
+            tag = first.name
+            share = VZSingleDirectoryShare(
+                directory: VZSharedDirectory(url: URL(fileURLWithPath: first.path), readOnly: first.readOnly)
+            )
+        default:
+            tag = "THISVIRT"
+            var directories: [String: VZSharedDirectory] = [:]
+            for item in definition.shares {
+                do { try VZVirtioFileSystemDeviceConfiguration.validateTag(item.name) }
+                catch {
+                    throw VZConfigurationError.invalidDefinition([
+                        ValidationIssue(field: "shares", message: error.localizedDescription)
+                    ])
+                }
+                directories[item.name] = VZSharedDirectory(
+                    url: URL(fileURLWithPath: item.path),
+                    readOnly: item.readOnly
+                )
+            }
+            share = VZMultipleDirectoryShare(directories: directories)
         }
-        configuration.directorySharingDevices = devices
+        let fileSystem = VZVirtioFileSystemDeviceConfiguration(tag: tag)
+        fileSystem.share = share
+        configuration.directorySharingDevices = [fileSystem]
+    }
+
+    /// Configure an XHCI controller at creation so USB mass storage can be
+    /// attached/detached at runtime (plan §12: "For USB, configure a controller
+    /// at creation").
+    private func configureUSB(configuration: VZVirtualMachineConfiguration) {
+        configuration.usbControllers = [VZXHCIControllerConfiguration()]
     }
 
     // MARK: - VZ error → field

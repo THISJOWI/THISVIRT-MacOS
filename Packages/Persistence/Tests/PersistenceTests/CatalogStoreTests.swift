@@ -91,6 +91,43 @@ struct CatalogStoreTests {
         #expect(try reopened.isos().first?.sizeBytes == 1_234)
     }
 
+    @Test("Disk inventory records ownership and survives reopening")
+    func diskInventory() throws {
+        let (store, directory) = try makeStore()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let owner = UUID()
+        let disk = DiskCatalogRecord(
+            path: "Ubuntu.thisvirt/disks/\(UUID().uuidString).raw",
+            sizeBytes: 32 * 1024 * 1024 * 1024,
+            ownerVMID: owner
+        )
+        try store.upsertDisk(disk)
+
+        let reopened = try CatalogStore(directory: directory)
+        #expect(try reopened.schemaVersion() >= 2)
+        #expect(try reopened.disks(ownerVMID: owner).map(\.id) == [disk.id])
+        #expect(try reopened.disks().first?.sizeBytes == disk.sizeBytes)
+        #expect(try reopened.disks(ownerVMID: UUID()).isEmpty)
+
+        try reopened.removeDisk(id: disk.id)
+        #expect(try reopened.disks().isEmpty)
+    }
+
+    @Test("Network records round-trip through the catalog")
+    func networkInventory() throws {
+        let (store, directory) = try makeStore()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        #expect(try store.schemaVersion() == 3)
+        let network = NetworkCatalogRecord(name: "Lab LAN", mode: "hostOnly", subnetCIDR: "192.168.100.0/24")
+        try store.upsertNetwork(network)
+
+        let reopened = try CatalogStore(directory: directory)
+        #expect(try reopened.networks().map(\.name) == ["Lab LAN"])
+        #expect(try reopened.networks().first?.subnetCIDR == "192.168.100.0/24")
+        try reopened.removeNetwork(id: network.id)
+        #expect(try reopened.networks().isEmpty)
+    }
+
     @Test("ISO records can be listed and removed without touching files")
     func isoLifecycle() throws {
         let (store, directory) = try makeStore()

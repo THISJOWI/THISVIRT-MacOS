@@ -1,0 +1,38 @@
+import Foundation
+import Domain
+
+public enum DeviceBackendError: Error, CustomStringConvertible, Equatable, Sendable {
+    case directorySharingUnsupported
+    case usbControllerUnavailable
+    case usbDeviceNotFound(UUID)
+    case guestNotRunning(String)
+    case shareTagMismatch(expected: String, requested: String)
+
+    public var description: String {
+        switch self {
+        case .directorySharingUnsupported:
+            "This guest has no virtiofs directory sharing device."
+        case .usbControllerUnavailable:
+            "This VM has no USB controller; add one at creation time."
+        case .usbDeviceNotFound(let id):
+            "USB device \(id.uuidString) is not attached."
+        case .guestNotRunning(let state):
+            "Live device changes require a running guest (observed: \(state))."
+        case .shareTagMismatch(let expected, let requested):
+            "Sharing tag '\(requested)' differs from the boot tag '\(expected)'; restart required."
+        }
+    }
+}
+
+/// Runtime device operations supported by Apple's backend (plan §12 runtime
+/// change contract; §18 Phase 8).
+public protocol DeviceRuntime: AnyObject, Sendable {
+    /// Updates the primary virtiofs directory share live.
+    func updateDirectoryShares(_ shares: [DirectoryShare]) async throws
+    /// Attaches a file-backed USB mass storage device and returns its UUID.
+    func attachUSBMassStorage(diskURL: URL, readOnly: Bool) async throws -> UUID
+    /// Detaches a previously attached USB mass storage device.
+    func detachUSBMassStorage(uuid: UUID) async throws
+    /// Attached USB device UUIDs observed from the runtime.
+    func attachedUSBDevices() async -> [UUID]
+}

@@ -1,0 +1,29 @@
+{
+  "" : {
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking/.build/out/Intermediates.noindex/Networking.build/Debug/NetworkingTests-p.build/Objects-normal/arm64/NetworkingTests-primary.dia",
+    "emit-module-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking/.build/out/Intermediates.noindex/Networking.build/Debug/NetworkingTests-p.build/Objects-normal/arm64/NetworkingTests-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking/.build/out/Intermediates.noindex/Networking.build/Debug/NetworkingTests-p.build/Objects-normal/arm64/NetworkingTests-primary-emit-module.dia",
+    "pch" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking/.build/out/Intermediates.noindex/Networking.build/Debug/NetworkingTests-p.build/Objects-normal/arm64/NetworkingTests-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking/.build/out/Intermediates.noindex/Networking.build/Debug/NetworkingTests-p.build/Objects-normal/arm64/NetworkingTests-primary.swiftdeps"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking/.build/out/Intermediates.noindex/Networking.build/Debug/NetworkingTests-p.build/DerivedSources/test_entry_point.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking/.build/out/Intermediates.noindex/Networking.build/Debug/NetworkingTests-p.build/Objects-normal/arm64/test_entry_point.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking/.build/out/Intermediates.noindex/Networking.build/Debug/NetworkingTests-p.build/Objects-normal/arm64/test_entry_point.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking/.build/out/Intermediates.noindex/Networking.build/Debug/NetworkingTests-p.build/Objects-normal/arm64/test_entry_point.dia",
+    "index-unit-output-path" : "/Networking.build/Debug/NetworkingTests-p.build/Objects-normal/arm64/test_entry_point.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking/.build/out/Intermediates.noindex/Networking.build/Debug/NetworkingTests-p.build/Objects-normal/arm64/test_entry_point.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking/.build/out/Intermediates.noindex/Networking.build/Debug/NetworkingTests-p.build/Objects-normal/arm64/test_entry_point.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking/.build/out/Intermediates.noindex/Networking.build/Debug/NetworkingTests-p.build/Objects-normal/arm64/test_entry_point.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking/.build/out/Intermediates.noindex/Networking.build/Debug/NetworkingTests-p.build/Objects-normal/arm64/test_entry_point~partial.swiftmodule"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking/Tests/NetworkingTests/NetworkRegistryTests.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking/.build/out/Intermediates.noindex/Networking.build/Debug/NetworkingTests-p.build/Objects-normal/arm64/NetworkRegistryTests.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking/.build/out/Intermediates.noindex/Networking.build/Debug/NetworkingTests-p.build/Objects-normal/arm64/NetworkRegistryTests.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking/.build/out/Intermediates.noindex/Networking.build/Debug/NetworkingTests-p.build/Objects-normal/arm64/NetworkRegistryTests.dia",
+    "index-unit-output-path" : "/Networking.build/Debug/NetworkingTests-p.build/Objects-normal/arm64/NetworkRegistryTests.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking/.build/out/Intermediates.noindex/Networking.build/Debug/NetworkingTests-p.build/Objects-normal/arm64/NetworkRegistryTests.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking/.build/out/Intermediates.noindex/Networking.build/Debug/NetworkingTests-p.build/Objects-normal/arm64/NetworkRegistryTests.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking/.build/out/Intermediates.noindex/Networking.build/Debug/NetworkingTests-p.build/Objects-normal/arm64/NetworkRegistryTests.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking/.build/out/Intermediates.noindex/Networking.build/Debug/NetworkingTests-p.build/Objects-normal/arm64/NetworkRegistryTests~partial.swiftmodule"
+  }
+}

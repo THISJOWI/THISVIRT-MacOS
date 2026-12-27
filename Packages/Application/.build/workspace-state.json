@@ -35,6 +35,34 @@
       {
         "basedOn" : null,
         "packageRef" : {
+          "identity" : "console",
+          "kind" : "fileSystem",
+          "location" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console",
+          "name" : "Console"
+        },
+        "state" : {
+          "name" : "fileSystem",
+          "path" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console"
+        },
+        "subpath" : "console"
+      },
+      {
+        "basedOn" : null,
+        "packageRef" : {
+          "identity" : "devices",
+          "kind" : "fileSystem",
+          "location" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices",
+          "name" : "Devices"
+        },
+        "state" : {
+          "name" : "fileSystem",
+          "path" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices"
+        },
+        "subpath" : "devices"
+      },
+      {
+        "basedOn" : null,
+        "packageRef" : {
           "identity" : "domain",
           "kind" : "fileSystem",
           "location" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain",
@@ -59,6 +87,20 @@
           "path" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation"
         },
         "subpath" : "installation"
+      },
+      {
+        "basedOn" : null,
+        "packageRef" : {
+          "identity" : "networking",
+          "kind" : "fileSystem",
+          "location" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking",
+          "name" : "Networking"
+        },
+        "state" : {
+          "name" : "fileSystem",
+          "path" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking"
+        },
+        "subpath" : "networking"
       },
       {
         "basedOn" : null,

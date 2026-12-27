@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Verified on host 2026-12-26: vmnet logical networks (host-only and
+	     shared) are created successfully with ONLY this entitlement. Adding
+	     com.apple.vm.networking to an ad-hoc signature caused SIGKILL at launch
+	     (capability register #16). -->
+	<key>com.apple.security.virtualization</key>
+	<true/>
+</dict>
+</plist>

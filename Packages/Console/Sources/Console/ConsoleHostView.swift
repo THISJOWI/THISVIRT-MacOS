@@ -28,9 +28,14 @@ public final class ConsolePresentation {
 @MainActor
 @Observable
 public final class ConsoleFocusController {
+    public private(set) var focusRequest: UUID?
     public private(set) var releaseRequest: UUID?
 
     public init() {}
+
+    public func focus() {
+        focusRequest = UUID()
+    }
 
     public func releaseFocus() {
         releaseRequest = UUID()
@@ -94,6 +99,7 @@ public struct ConsoleHostView: NSViewRepresentable {
             capturesSystemKeys: presentation.capturesSystemKeys,
             automaticallyReconfiguresDisplay: presentation.automaticallyReconfiguresDisplay,
             isFullScreen: presentation.isFullScreen,
+            focusRequest: focusController?.focusRequest,
             releaseRequest: focusController?.releaseRequest,
             onFocusChange: onFocusChange
         )
@@ -110,6 +116,7 @@ public struct ConsoleHostView: NSViewRepresentable {
         private weak var view: ConsoleNSView?
         private var observers: [NSObjectProtocol] = []
         private var lastFullScreenRequested = false
+        private var handledFocusRequest: UUID?
         private var handledReleaseRequest: UUID?
 
         init(attachment: any ConsoleAttachable, presentation: ConsolePresentation) {
@@ -137,12 +144,16 @@ public struct ConsoleHostView: NSViewRepresentable {
                     forName: NSWindow.didEnterFullScreenNotification,
                     object: nil,
                     queue: .main
-                ) { [weak presentation] _ in presentation?.isFullScreen = true },
+                ) { [weak presentation] _ in
+                    Task { @MainActor in presentation?.isFullScreen = true }
+                },
                 center.addObserver(
                     forName: NSWindow.didExitFullScreenNotification,
                     object: nil,
                     queue: .main
-                ) { [weak presentation] _ in presentation?.isFullScreen = false }
+                ) { [weak presentation] _ in
+                    Task { @MainActor in presentation?.isFullScreen = false }
+                }
             ]
         }
 
@@ -151,6 +162,7 @@ public struct ConsoleHostView: NSViewRepresentable {
             capturesSystemKeys: Bool,
             automaticallyReconfiguresDisplay: Bool,
             isFullScreen: Bool,
+            focusRequest: UUID?,
             releaseRequest: UUID?,
             onFocusChange: (@Sendable (Bool) -> Void)?
         ) {
@@ -166,6 +178,14 @@ public struct ConsoleHostView: NSViewRepresentable {
                 if view.window?.styleMask.contains(.fullScreen) != isFullScreen {
                     view.window?.toggleFullScreen(nil)
                 }
+            }
+            if let focusRequest, focusRequest != handledFocusRequest {
+                handledFocusRequest = focusRequest
+                view.window?.makeFirstResponder(view)
+            }
+            if let releaseRequest, releaseRequest != handledReleaseRequest {
+                handledReleaseRequest = releaseRequest
+                releaseFocus()
             }
         }
 

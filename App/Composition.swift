@@ -6,6 +6,8 @@ import Activity
 import Storage
 import AppleBackend
 import Installation
+import Networking
+import Devices
 import Application
 
 /// MainActor-observed lifecycle snapshots (plan §9: observed state comes from
@@ -62,6 +64,11 @@ final class AppEnvironment {
     let catalog: CatalogStore?
     let creationCoordinator: VMCreationCoordinator?
     let lifecycle: VMLifecycleCoordinator?
+    let storageService: StorageService?
+    let networkRegistry: NetworkRegistry?
+    let devicePlanner = DevicePlanner()
+    let deviceCoordinator: DeviceChangeCoordinator?
+    let checkpointCoordinator: CheckpointCoordinator?
     let lifecycleStore = LifecycleStore()
     let installation: MacOSInstallationCoordinator
     let capabilityProvider = VZCapabilityProvider()
@@ -69,6 +76,14 @@ final class AppEnvironment {
 
     var vms: [CatalogVMRecord] = []
     var isos: [ISOCatalogRecord] = []
+    var disks: [DiskCatalogRecord] = []
+    var networks: [NetworkCatalogRecord] = []
+    /// vmnet logical network handles MUST live in the VM-owning process.
+    var vmnetHandles: [UUID: VmnetNetworkHandle] = [:]
+    var storageMessage: String?
+    var networkMessage: String?
+    var deviceMessage: String?
+    var attachedUSBDevices: [UUID] = []
     var capabilityReports: [CapabilityReport] = []
     var lifecycleMessage: String?
     var showCreationWizard = false
@@ -81,7 +96,7 @@ final class AppEnvironment {
         self.installation = installation
         let lifecycleStore = self.lifecycleStore
 
-        let setup: Result<(CatalogStore, VMCreationCoordinator, VMLifecycleCoordinator), any Error>
+        let setup: Result<(CatalogStore, VMCreationCoordinator, VMLifecycleCoordinator, StorageService, NetworkRegistry, DeviceChangeCoordinator), any Error>
         do {
             let catalog = try CatalogStore(
                 directory: supportRoot.appendingPathComponent("Catalog", isDirectory: true)
@@ -104,22 +119,38 @@ final class AppEnvironment {
                     Task { @MainActor in lifecycleStore.apply(snapshot, event: event) }
                 }
             )
-            setup = .success((catalog, coordinator, lifecycle))
+            let storage = StorageService(catalog: catalog, libraryRoot: libraryRoot)
+            let networking = NetworkRegistry(store: catalog)
+            let devices = DeviceChangeCoordinator(catalog: catalog)
+            setup = .success((catalog, coordinator, lifecycle, storage, networking, devices))
         } catch {
             setup = .failure(error)
         }
 
         switch setup {
-        case .success(let (catalog, coordinator, lifecycle)):
+        case .success(let (catalog, coordinator, lifecycle, storage, networking, devices)):
             self.catalog = catalog
             self.creationCoordinator = coordinator
             self.lifecycle = lifecycle
+            self.storageService = storage
+            self.networkRegistry = networking
+            self.deviceCoordinator = devices
             self.setupError = nil
+            for interface in networking.bridgedInterfaces() {
+                try? catalog.upsertNetwork(NetworkCatalogRecord(
+                    name: interface.localizedDisplayName ?? interface.identifier,
+                    mode: NetworkMode.bridged.rawValue,
+                    interfaceName: interface.identifier
+                ))
+            }
             try? refresh()
         case .failure(let error):
             self.catalog = nil
             self.creationCoordinator = nil
             self.lifecycle = nil
+            self.storageService = nil
+            self.networkRegistry = nil
+            self.deviceCoordinator = nil
             self.setupError = error.localizedDescription
         }
         capabilityReports = capabilityProvider.reports()
@@ -129,6 +160,8 @@ final class AppEnvironment {
         guard let catalog else { return }
         vms = try catalog.vms()
         isos = try catalog.isos()
+        disks = try catalog.disks()
+        networks = try catalog.networks()
     }
 
     @discardableResult
@@ -179,11 +212,51 @@ final class AppEnvironment {
             isoURL = try? creationCoordinator?.isoCatalog.iso(id: isoID)
                 .map { URL(fileURLWithPath: $0.path) }
         }
+        let attachments = networkAttachments(for: definition(for: record))
         do {
-            _ = try await lifecycle.load(vmID: vmID, bundleRoot: root, isoURL: isoURL)
+            _ = try await lifecycle.load(
+                vmID: vmID,
+                bundleRoot: root,
+                isoURL: isoURL,
+                networkAttachments: attachments ?? NetworkAttachmentSet()
+            )
             lifecycleMessage = nil
         } catch {
             lifecycleMessage = String(describing: error)
+        }
+    }
+
+    /// Prepares bridged/vmnet attachments in the VM-owning process.
+    func networkAttachments(for definition: VMDefinition?) -> NetworkAttachmentSet? {
+        guard let networkRegistry, let definition else { return nil }
+        return try? networkRegistry.attachments(for: definition, handles: vmnetHandles)
+    }
+
+    @discardableResult
+    func createNetwork(name: String, mode: NetworkMode) -> NetworkCatalogRecord? {
+        guard let networkRegistry else { return nil }
+        do {
+            let created = try networkRegistry.createNetworkWithHandle(name: name, mode: mode)
+            let record = created.record
+            vmnetHandles[record.id] = created.handle
+            try refresh()
+            networkMessage = "Created \(mode.rawValue) network \(name) (\(record.subnetCIDR ?? "subnet unknown"))."
+            return record
+        } catch {
+            networkMessage = String(describing: error)
+            return nil
+        }
+    }
+
+    func removeNetwork(id: UUID) {
+        guard let networkRegistry else { return }
+        do {
+            try networkRegistry.removeNetwork(id: id)
+            vmnetHandles.removeValue(forKey: id)
+            try refresh()
+            networkMessage = nil
+        } catch {
+            networkMessage = String(describing: error)
         }
     }
 
@@ -202,6 +275,102 @@ final class AppEnvironment {
     func operations(for vmID: UUID, limit: Int = 20) -> [OperationRecord] {
         guard let catalog else { return [] }
         return (try? OperationJournal(catalog: catalog).records(vmID: vmID, limit: limit)) ?? []
+    }
+
+    /// Copies an owned disk to an independent file chosen by the user.
+    func copyDisk(diskID: UUID, to destination: URL) {
+        guard let storageService else { return }
+        do {
+            _ = try storageService.copyDisk(diskID: diskID, to: destination)
+            try refresh()
+            storageMessage = "Independent disk copy created."
+        } catch {
+            storageMessage = String(describing: error)
+        }
+    }
+
+    func growDisk(diskID: UUID, toBytes target: UInt64) {
+        guard let storageService else { return }
+        do {
+            _ = try storageService.growDisk(diskID: diskID, toBytes: target)
+            try refresh()
+            storageMessage = "Disk grown to \(target / (1024 * 1024 * 1024)) GB. Guest partitions must be extended inside the OS."
+        } catch {
+            storageMessage = String(describing: error)
+        }
+    }
+
+    func exportVM(vmID: UUID, to destination: URL) {
+        guard let storageService else { return }
+        do {
+            _ = try storageService.exportVM(vmID: vmID, to: destination)
+            storageMessage = "Bundle exported to \(destination.lastPathComponent)."
+        } catch {
+            storageMessage = String(describing: error)
+        }
+    }
+
+    func importVM(from source: URL) {
+        guard let storageService else { return }
+        do {
+            _ = try storageService.importVM(from: source, intoLibrary: libraryRoot)
+            try refresh()
+            storageMessage = "Imported \(source.lastPathComponent)."
+        } catch {
+            storageMessage = String(describing: error)
+        }
+    }
+
+    func applyDeviceChanges(desired: VMDefinition, bundleRoot: URL, live: Bool) async {
+        guard let deviceCoordinator else { return }
+        do {
+            if live, let runtime = await lifecycle?.deviceRuntime(vmID: desired.id) {
+                _ = try await deviceCoordinator.applyLiveShareUpdate(
+                    desired: desired,
+                    bundleRoot: bundleRoot,
+                    runtime: runtime
+                )
+            } else {
+                _ = try deviceCoordinator.stageForNextBoot(desired, bundleRoot: bundleRoot)
+            }
+            try refresh()
+            deviceMessage = live ? "Live device change applied." : "Change staged for next boot."
+        } catch {
+            deviceMessage = String(describing: error)
+        }
+    }
+
+    func refreshAttachedUSB(vmID: UUID) async {
+        attachedUSBDevices = await lifecycle?.deviceRuntime(vmID: vmID)?.attachedUSBDevices() ?? []
+    }
+
+    func attachUSB(vmID: UUID, diskURL: URL, readOnly: Bool) async {
+        guard let deviceCoordinator,
+              let runtime = await lifecycle?.deviceRuntime(vmID: vmID) else { return }
+        do {
+            let uuid = try await deviceCoordinator.attachUSBMassStorage(
+                vmID: vmID,
+                diskURL: diskURL,
+                readOnly: readOnly,
+                runtime: runtime
+            )
+            await refreshAttachedUSB(vmID: vmID)
+            deviceMessage = "Attached USB mass storage \(uuid.uuidString.prefix(8)). Eject in the guest before detaching."
+        } catch {
+            deviceMessage = String(describing: error)
+        }
+    }
+
+    func detachUSB(vmID: UUID, uuid: UUID) async {
+        guard let deviceCoordinator,
+              let runtime = await lifecycle?.deviceRuntime(vmID: vmID) else { return }
+        do {
+            try await deviceCoordinator.detachUSBMassStorage(vmID: vmID, uuid: uuid, runtime: runtime)
+            await refreshAttachedUSB(vmID: vmID)
+            deviceMessage = nil
+        } catch {
+            deviceMessage = String(describing: error)
+        }
     }
 
     var runningVMCount: Int {

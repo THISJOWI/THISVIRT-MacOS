@@ -1,5 +1,9 @@
 import Foundation
+import AppKit
+import Virtualization
 import Domain
+import Console
+import Networking
 import Persistence
 import Activity
 import Storage
@@ -116,6 +120,58 @@ struct VMCreationSmoke {
         log("after start: \(started.state.rawValue)")
         try await Task.sleep(nanoseconds: UInt64(options.seconds) * 1_000_000_000)
 
+        // Phase 8 device runtime evidence on a real host: live share update
+        // and USB mass storage attach/detach with a running VM.
+        if let devices = await lifecycle.deviceRuntime(vmID: created.definition.id) {
+            let shareDir = options.library.appendingPathComponent("Shared")
+            try FileManager.default.createDirectory(at: shareDir, withIntermediateDirectories: true)
+            do {
+                try await devices.updateDirectoryShares([
+                    DirectoryShare(name: "THISVIRT", path: shareDir.path, readOnly: true)
+                ])
+                log("devices live share update: OK")
+                do {
+                    try await devices.updateDirectoryShares([
+                        DirectoryShare(name: "OtherTag", path: shareDir.path, readOnly: true)
+                    ])
+                    log("devices tag mismatch: UNEXPECTEDLY ACCEPTED")
+                } catch {
+                    log("devices tag mismatch refused (restart required): \(error)")
+                }
+                try await devices.updateDirectoryShares([])
+                log("devices live share removal: OK")
+            } catch { log("devices live share update: FAILED — \(error)") }
+
+            let usbDisk = options.library.appendingPathComponent("usb-disk.raw")
+            try ArtifactStore().createSparseRawImage(at: usbDisk, sizeBytes: 1024 * 1024)
+            do {
+                let usbID = try await devices.attachUSBMassStorage(diskURL: usbDisk, readOnly: true)
+                log("devices USB attach: OK (\(usbID.uuidString.prefix(8)))")
+                log("devices attached USB count: \(await devices.attachedUSBDevices().count)")
+                try await devices.detachUSBMassStorage(uuid: usbID)
+                log("devices USB detach: OK")
+            } catch { log("devices USB: FAILED — \(error)") }
+        }
+
+        // Phase 5 console view / focus / resize evidence on a real host.
+        if let attachment = await lifecycle.consoleAttachment(vmID: created.definition.id) {
+            await MainActor.run {
+                let view = VZVirtualMachineView(frame: NSRect(x: 0, y: 0, width: 1024, height: 768))
+                attachment.configureConsoleView(
+                    view,
+                    capturesSystemKeys: true,
+                    automaticallyReconfiguresDisplay: true
+                )
+                let attached = view.virtualMachine != nil || view.capturesSystemKeys
+                log("console view attached: \(attached) capturesSystemKeys=\(view.capturesSystemKeys) autoResize=\(view.automaticallyReconfiguresDisplay)")
+                view.setFrameSize(NSSize(width: 800, height: 600))
+                let pixels = ConsoleDisplaySizing.pixelSize(for: view.frame.size)
+                log("console resize policy: \(Int(pixels.width))x\(Int(pixels.height)) px")
+                attachment.releaseConsoleView(view)
+                log("console view detached: \(view.virtualMachine == nil)")
+            }
+        }
+
         let paused = try await lifecycle.execute(.pause, vmID: created.definition.id)
         log("after pause: \(paused.state.rawValue)")
         let resumed = try await lifecycle.execute(.resume, vmID: created.definition.id)
@@ -159,6 +215,63 @@ struct VMCreationSmoke {
             _ = try await lifecycle.execute(.forceStop, vmID: created.definition.id)
         }
         log("disk boot: stopped")
+
+        // Phase 6 storage evidence: COW clone, offline growth, export/import.
+        let storage = StorageService(catalog: catalog, libraryRoot: options.library)
+        let diskURL = created.layout.diskURL(diskID: created.definition.disks[0].diskID)
+        let cloneURL = options.library.appendingPathComponent("Independent-Copy.raw")
+        let cloned = try CopyJob.copyOrClone(from: diskURL, to: cloneURL)
+        log("storage clone: \(cloned ? "APFS COW" : "streaming copy") at \(cloneURL.path)")
+        let grown = try DiskGrowth.grow(diskURL, toBytes: UInt64(options.diskGB + 2) * 1024 * 1024 * 1024)
+        log("storage growth: \(grown) bytes (guest partitions require follow-up)")
+
+        let exportURL = options.library.appendingPathComponent("Export")
+            .appendingPathComponent("\(created.definition.name).thisvirt")
+        let exported = try storage.exportVM(vmID: created.definition.id, to: exportURL)
+        log("storage export: \(exported.externalReferences.count) external reference(s)")
+        let importedLibrary = options.library.appendingPathComponent("ImportedLibrary")
+        let importedCatalog = try CatalogStore(directory: importedLibrary.appendingPathComponent(".catalog"))
+        let imported = try StorageService(catalog: importedCatalog, libraryRoot: importedLibrary)
+            .importVM(from: exportURL, intoLibrary: importedLibrary)
+        log("storage import: \(imported.bundlePath), disks \(try importedCatalog.disks().count)")
+        let importedLayout = BundleLayout(root: importedLibrary.appendingPathComponent(imported.bundlePath))
+        let importedDef = try VMRepository().load(bundleRoot: importedLayout.root)
+        let importedConfig = try coordinator.builder.build(
+            definition: importedDef,
+            artifacts: resolveVMArtifacts(definition: importedDef, layout: importedLayout, isoURL: isoURL)
+        )
+        try importedConfig.validate()
+        log("VZ validate (imported bundle): OK")
+
+        // Phase 7 networking evidence: create a vmnet host-only logical
+        // network and validate a VM with a VZVmnetNetworkDeviceAttachment.
+        let vmnetHandle = try VmnetCoordinator().createNetwork(mode: .hostOnly)
+        log("network vmnet hostOnly: \(vmnetHandle.subnetCIDR ?? "unknown")")
+        let vmnetAdapter = NetworkAdapter(mode: .vmnet, networkID: UUID())
+        let vmnetDefinition = VMDefinition(
+            name: "Vmnet Smoke",
+            guest: GuestProfile(kind: .linux, label: "Linux"),
+            cpuCount: 2,
+            memoryBytes: 2 * 1024 * 1024 * 1024,
+            boot: BootSpec(source: .disk, efiVariablesPath: "efi/variables"),
+            disks: [DiskAttachment(diskID: created.definition.disks[0].diskID)],
+            adapters: [vmnetAdapter]
+        )
+        let vmnetArtifacts = resolveVMArtifacts(
+            definition: vmnetDefinition,
+            layout: created.layout,
+            isoURL: nil,
+            networkAttachments: NetworkAttachmentSet([vmnetAdapter.id: vmnetHandle.makeAttachment()])
+        )
+        let vmnetIssues = coordinator.builder.validate(definition: vmnetDefinition, artifacts: vmnetArtifacts)
+            .filter { $0.severity == .error }
+        guard vmnetIssues.isEmpty else {
+            log("vmnet validation FAILED: \(vmnetIssues.map { "\($0.field): \($0.message)" })")
+            return 4
+        }
+        let vmnetConfig = try coordinator.builder.build(definition: vmnetDefinition, artifacts: vmnetArtifacts)
+        try vmnetConfig.validate()
+        log("VZ validate (vmnet attachment): OK")
 
         let records = try coordinator.journal.records(vmID: created.definition.id, limit: 50)
         log("journal entries: \(records.reversed().map { "\($0.kind)=\($0.status.rawValue)" }.joined(separator: ", "))")

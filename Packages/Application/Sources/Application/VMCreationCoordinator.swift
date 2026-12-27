@@ -114,7 +114,10 @@ public final class VMCreationCoordinator: Sendable {
     }
 
     /// Preflight validation for the creation wizard's review step.
-    public func validate(request: CreationRequest) async -> [ValidationIssue] {
+    public func validate(
+        request: CreationRequest,
+        networkAttachments: NetworkAttachmentSet = NetworkAttachmentSet()
+    ) async -> [ValidationIssue] {
         var issues = draftDefinition(from: request).validationIssues()
         if request.diskCount < 1 {
             issues.append(ValidationIssue(field: "diskCount", message: "At least one disk is required."))
@@ -171,9 +174,10 @@ public final class VMCreationCoordinator: Sendable {
     public func create(
         _ request: CreationRequest,
         progress: (@Sendable (Double) -> Void)? = nil,
-        isCancelled: (@Sendable () -> Bool)? = nil
+        isCancelled: (@Sendable () -> Bool)? = nil,
+        networkAttachments: NetworkAttachmentSet = NetworkAttachmentSet()
     ) async throws -> CreatedVM {
-        let preflight = await validate(request: request)
+        let preflight = await validate(request: request, networkAttachments: networkAttachments)
         let errors = preflight.filter { $0.severity == .error }
         guard errors.isEmpty else { throw CreationError.validationFailed(errors) }
 
@@ -224,7 +228,11 @@ public final class VMCreationCoordinator: Sendable {
 
             // Validate the complete definition against real artifacts before
             // committing the manifest (plan §3 VM-02, §16).
-            let resolved = resolveArtifacts(definition: finalDefinition, layout: layout)
+            let resolved = resolveArtifacts(
+                definition: finalDefinition,
+                layout: layout,
+                networkAttachments: networkAttachments
+            )
             let backendIssues = builder.validate(definition: finalDefinition, artifacts: resolved)
                 .filter { $0.severity == .error && $0.field != "backend.entitlement" }
             guard backendIssues.isEmpty else {
@@ -232,10 +240,19 @@ public final class VMCreationCoordinator: Sendable {
             }
 
             try repository.save(finalDefinition, bundleRoot: layout.root)
+            let relativeRoot = relativeLibraryPath(root: root, libraryRoot: request.libraryRoot)
             try catalog.upsert(CatalogVMRecord(
                 definition: finalDefinition,
-                bundlePath: relativeLibraryPath(root: root, libraryRoot: request.libraryRoot)
+                bundlePath: relativeRoot
             ))
+            for disk in finalDefinition.disks {
+                try catalog.upsertDisk(DiskCatalogRecord(
+                    id: disk.diskID,
+                    path: "\(relativeRoot)/disks/\(disk.diskID.uuidString).raw",
+                    sizeBytes: request.diskSizeBytes,
+                    ownerVMID: finalDefinition.id
+                ))
+            }
             try journal.finish(id: operation.id, outcome: .succeeded)
             try layout.cleanStaging()
             progress?(1.0)
@@ -304,14 +321,20 @@ public final class VMCreationCoordinator: Sendable {
     /// the ISO catalog.
     public func resolveArtifacts(
         definition: VMDefinition,
-        layout: BundleLayout
+        layout: BundleLayout,
+        networkAttachments: NetworkAttachmentSet = NetworkAttachmentSet()
     ) -> ResolvedArtifacts {
         var isoURL: URL?
         if case .iso(let isoID) = definition.boot.source,
            let record = try? isoCatalog.iso(id: isoID) {
             isoURL = URL(fileURLWithPath: record.path)
         }
-        return resolveVMArtifacts(definition: definition, layout: layout, isoURL: isoURL)
+        return resolveVMArtifacts(
+            definition: definition,
+            layout: layout,
+            isoURL: isoURL,
+            networkAttachments: networkAttachments
+        )
     }
 
     // MARK: - Helpers
@@ -341,9 +364,7 @@ public final class VMCreationCoordinator: Sendable {
     }
 
     private func relativeLibraryPath(root: URL, libraryRoot: URL) -> String {
-        let path = root.path
-        let prefix = libraryRoot.path.hasSuffix("/") ? libraryRoot.path : libraryRoot.path + "/"
-        return path.hasPrefix(prefix) ? String(path.dropFirst(prefix.count)) : path
+        BundleLayout(root: libraryRoot).relativePath(of: root)
     }
 
     private func catalogRoot(for bundlePath: String) -> URL? {

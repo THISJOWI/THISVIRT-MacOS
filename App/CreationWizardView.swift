@@ -7,6 +7,7 @@ import Storage
 import AppleBackend
 import Application
 import Installation
+import Networking
 
 /// Native creation wizard (plan §3 VM-01, VM-02; §15 wizard; §12 installation
 /// workflows). Steps are keyboard-navigable and every control has an
@@ -29,6 +30,7 @@ struct CreationWizardView: View {
     @State private var diskSizeGB = 32
     @State private var diskCount = 1
     @State private var networkMode: AttachmentMode = .nat
+    @State private var networkID: UUID?
     @State private var shares: [DirectoryShare] = []
     @State private var issues: [ValidationIssue] = []
     @State private var isValidating = false
@@ -101,7 +103,7 @@ struct CreationWizardView: View {
             restoreImageURL: restoreURL,
             diskSizeBytes: UInt64(diskSizeGB) * 1024 * 1024 * 1024,
             diskCount: diskCount,
-            adapters: [NetworkAdapter(mode: networkMode)],
+            adapters: [NetworkAdapter(mode: networkMode, networkID: networkID)],
             shares: shares,
             libraryRoot: environment.libraryRoot
         )
@@ -328,9 +330,26 @@ struct CreationWizardView: View {
             Picker("Adapter mode", selection: $networkMode) {
                 Text("NAT (shared with host)").tag(AttachmentMode.nat)
                 Text("Disconnected").tag(AttachmentMode.none)
+                if !bridgedNetworks.isEmpty { Text("Bridged").tag(AttachmentMode.bridged) }
+                if !logicalNetworks.isEmpty { Text("Custom vmnet").tag(AttachmentMode.vmnet) }
             }
             .accessibilityLabel("Network adapter mode")
-            Text("Bridged and custom vmnet networks are not enabled in this build.")
+            .onChange(of: networkMode) { _, mode in
+                networkID = (mode == .bridged ? bridgedNetworks : logicalNetworks).first?.id
+            }
+
+            if networkMode == .bridged {
+                Picker("Bridged interface", selection: $networkID) {
+                    ForEach(bridgedNetworks) { Text($0.name).tag(Optional($0.id)) }
+                }
+                .accessibilityLabel("Bridged interface")
+            } else if networkMode == .vmnet {
+                Picker("Logical network", selection: $networkID) {
+                    ForEach(logicalNetworks) { Text("\($0.name) (\($0.subnetCIDR ?? $0.mode))").tag(Optional($0.id)) }
+                }
+                .accessibilityLabel("Logical network")
+            }
+            Text("Custom vmnet networks are created in the Networks section and must be owned by this process.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -408,6 +427,14 @@ struct CreationWizardView: View {
 
     // MARK: - Actions
 
+    private var bridgedNetworks: [NetworkCatalogRecord] {
+        environment.networks.filter { $0.mode == NetworkMode.bridged.rawValue }
+    }
+
+    private var logicalNetworks: [NetworkCatalogRecord] {
+        environment.networks.filter { $0.mode == NetworkMode.hostOnly.rawValue || $0.mode == NetworkMode.shared.rawValue }
+    }
+
     private var bootSummary: String {
         switch bootMode {
         case .iso: selectedISO?.name ?? "No ISO selected"
@@ -415,6 +442,16 @@ struct CreationWizardView: View {
         case .none: "Empty (EFI only)"
         case .restoreImage: restoreImagePath.isEmpty ? "No restore image" : URL(fileURLWithPath: restoreImagePath).lastPathComponent
         }
+    }
+
+    private func draftDefinitionForAttachments() -> VMDefinition {
+        VMDefinition(
+            name: name,
+            guest: GuestProfile(kind: guestKind, label: guestLabel),
+            cpuCount: cpuCount,
+            memoryBytes: UInt64(memoryGB) * 1024 * 1024 * 1024,
+            adapters: [NetworkAdapter(mode: networkMode, networkID: networkID)]
+        )
     }
 
     private func presets(for kind: GuestKind) -> [String] {
@@ -443,7 +480,8 @@ struct CreationWizardView: View {
             return
         }
         isValidating = true
-        issues = await coordinator.validate(request: request)
+        let attachments = environment.networkAttachments(for: draftDefinitionForAttachments())
+        issues = await coordinator.validate(request: request, networkAttachments: attachments ?? NetworkAttachmentSet())
         isValidating = false
     }
 
@@ -454,10 +492,12 @@ struct CreationWizardView: View {
         creationProgress = 0
         cancelFlag.reset()
         do {
+            let attachments = environment.networkAttachments(for: draftDefinitionForAttachments())
             let created = try await coordinator.create(
                 request,
                 progress: { value in Task { @MainActor in creationProgress = value } },
-                isCancelled: { cancelFlag.isCancelled }
+                isCancelled: { cancelFlag.isCancelled },
+                networkAttachments: attachments ?? NetworkAttachmentSet()
             )
             try environment.refresh()
             createdName = created.definition.name

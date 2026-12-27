@@ -25,5 +25,15 @@
     "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Storage/.build/out/Intermediates.noindex/Storage.build/Debug/StorageTests-p.build/Objects-normal/arm64/ArtifactStoreTests.o",
     "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Storage/.build/out/Intermediates.noindex/Storage.build/Debug/StorageTests-p.build/Objects-normal/arm64/ArtifactStoreTests.swiftdeps",
     "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Storage/.build/out/Intermediates.noindex/Storage.build/Debug/StorageTests-p.build/Objects-normal/arm64/ArtifactStoreTests~partial.swiftmodule"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Storage/Tests/StorageTests/CopyAndTransferTests.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Storage/.build/out/Intermediates.noindex/Storage.build/Debug/StorageTests-p.build/Objects-normal/arm64/CopyAndTransferTests.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Storage/.build/out/Intermediates.noindex/Storage.build/Debug/StorageTests-p.build/Objects-normal/arm64/CopyAndTransferTests.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Storage/.build/out/Intermediates.noindex/Storage.build/Debug/StorageTests-p.build/Objects-normal/arm64/CopyAndTransferTests.dia",
+    "index-unit-output-path" : "/Storage.build/Debug/StorageTests-p.build/Objects-normal/arm64/CopyAndTransferTests.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Storage/.build/out/Intermediates.noindex/Storage.build/Debug/StorageTests-p.build/Objects-normal/arm64/CopyAndTransferTests.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Storage/.build/out/Intermediates.noindex/Storage.build/Debug/StorageTests-p.build/Objects-normal/arm64/CopyAndTransferTests.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Storage/.build/out/Intermediates.noindex/Storage.build/Debug/StorageTests-p.build/Objects-normal/arm64/CopyAndTransferTests.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Storage/.build/out/Intermediates.noindex/Storage.build/Debug/StorageTests-p.build/Objects-normal/arm64/CopyAndTransferTests~partial.swiftmodule"
   }
 }

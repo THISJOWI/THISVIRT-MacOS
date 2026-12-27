@@ -9,8 +9,18 @@ let package = Package(
     products: [
         .library(name: "Storage", targets: ["Storage"])
     ],
+    dependencies: [
+        .package(path: "../Domain"),
+        .package(path: "../Persistence")
+    ],
     targets: [
-        .target(name: "Storage"),
+        .target(
+            name: "Storage",
+            dependencies: [
+                .product(name: "Domain", package: "Domain"),
+                .product(name: "Persistence", package: "Persistence")
+            ]
+        ),
         .testTarget(
             name: "StorageTests",
             dependencies: ["Storage"]

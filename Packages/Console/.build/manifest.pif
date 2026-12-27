@@ -5,14 +5,15 @@
       "name" : "Console",
       "path" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console",
       "projects" : [
-        "0348c0382167201e7d5816779bca46c37aded0b8ba6375e1a130a49df076579a",
+        "fda55cc7626e08b33ac8cee15f81083983eeecf91b97ce20369a9f34f378f990",
         "4a0cacf6361631b0c24421cafb4af5236b14fd3a4a9b626411db5ed3e8c470ce",
         "b347a9166dfa87e08d220bf7c49b11b0e0f289ffb7b55e429df80b446ded4bb8",
-        "485c5848a4b65788b3c36ea04587dbca2bc80b0f6f36d81078057ef00016e90c",
+        "3553da39df694703d1df9b5f88bcb3861565af8bd62335dd5afb54ce522ab65f",
+        "e768c5a0ecfc865a10c7fe59b9d17e9fb07502360e1c80ecbb280d704695ba4d",
         "35d4c9bcdfce5db5fa0a184f0d2bf7cbf98fe7fda95b2885558c751e70412067"
       ]
     },
-    "signature" : "eeb8cf512d6a93d854106a9b03178c37e70417f9601e5acbb9f9731a240faf88",
+    "signature" : "23d83a413428bde42b9feee352932aeca8c3238f3d6a72aa48e08fe923ad40e3",
     "type" : "workspace"
   },
   {
@@ -237,6 +238,14 @@
               {
                 "fileType" : "sourcecode.swift",
                 "guid" : "PACKAGE:applebackend::MAINGROUP::REF_3::REF_1",
+                "name" : "DeviceRuntime.swift",
+                "path" : "DeviceRuntime.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_3::REF_2",
                 "name" : "VZArtifactFactories.swift",
                 "path" : "VZArtifactFactories.swift",
                 "sourceTree" : "<group>",
@@ -244,7 +253,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_3::REF_2",
+                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_3::REF_3",
                 "name" : "VZCapabilityProvider.swift",
                 "path" : "VZCapabilityProvider.swift",
                 "sourceTree" : "<group>",
@@ -252,7 +261,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_3::REF_3",
+                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_3::REF_4",
                 "name" : "VZConfigurationBuilder.swift",
                 "path" : "VZConfigurationBuilder.swift",
                 "sourceTree" : "<group>",
@@ -260,7 +269,15 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_3::REF_4",
+                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_3::REF_5",
+                "name" : "VZMachine+Devices.swift",
+                "path" : "VZMachine+Devices.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_3::REF_6",
                 "name" : "VZRuntime.swift",
                 "path" : "VZRuntime.swift",
                 "sourceTree" : "<group>",
@@ -286,6 +303,14 @@
               {
                 "fileType" : "sourcecode.swift",
                 "guid" : "PACKAGE:applebackend::MAINGROUP::REF_4::REF_1",
+                "name" : "DeviceRuntime.swift",
+                "path" : "DeviceRuntime.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_4::REF_2",
                 "name" : "VZArtifactFactories.swift",
                 "path" : "VZArtifactFactories.swift",
                 "sourceTree" : "<group>",
@@ -293,7 +318,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_4::REF_2",
+                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_4::REF_3",
                 "name" : "VZCapabilityProvider.swift",
                 "path" : "VZCapabilityProvider.swift",
                 "sourceTree" : "<group>",
@@ -301,7 +326,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_4::REF_3",
+                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_4::REF_4",
                 "name" : "VZConfigurationBuilder.swift",
                 "path" : "VZConfigurationBuilder.swift",
                 "sourceTree" : "<group>",
@@ -309,7 +334,15 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_4::REF_4",
+                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_4::REF_5",
+                "name" : "VZMachine+Devices.swift",
+                "path" : "VZMachine+Devices.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_4::REF_6",
                 "name" : "VZRuntime.swift",
                 "path" : "VZRuntime.swift",
                 "sourceTree" : "<group>",
@@ -355,13 +388,13 @@
         "f76f85891b2ca6908446d6e941ccefee929fd44e3c2ea38a3633b2f187a5813c",
         "9831bbd771b7db039a64d4da91f78f62ade1bf5a5fb8a2029c189e387187588a",
         "a1771faaf2e76203e10da14020089f9561afb4a9ef0bdffedae1736c72360de6",
-        "1626ff7389013948309ad84380236624f589bae767ae740936dbc8459e9fdb65",
-        "d8042fe24eff169dec307059fa312c4b301a83fed84b5214bd897b02ebfd5ac2",
+        "17166c7af7eacec18af43b20acab887dcb3f1af6add7a7d976881c275f48a7c6",
+        "19120b655e85de2ad43ce3c60c82a9aae2244159f1addcef4d47e9eb4bb06a0d",
         "0170cfc5b8e5bdfa1fd8c7935c68bda4af85421a13266bc89e64c45d5d6346f1",
         "1bc2c35f2cacc64668ceac1eceb7e275efa2605e15bb8a9b6e4ad2a1b20dbab1"
       ]
     },
-    "signature" : "0348c0382167201e7d5816779bca46c37aded0b8ba6375e1a130a49df076579a",
+    "signature" : "fda55cc7626e08b33ac8cee15f81083983eeecf91b97ce20369a9f34f378f990",
     "type" : "project"
   },
   {
@@ -800,6 +833,24 @@
 
               ],
               "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:applebackend::MAINGROUP::REF_3::REF_5",
+              "guid" : "PACKAGE-TARGET:AppleBackend::BUILDPHASE_0::5",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:applebackend::MAINGROUP::REF_3::REF_6",
+              "guid" : "PACKAGE-TARGET:AppleBackend::BUILDPHASE_0::6",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-TARGET:AppleBackend::BUILDPHASE_0",
@@ -837,7 +888,7 @@
       "productTypeIdentifier" : "org.swift.product-type.library.static",
       "type" : "standard"
     },
-    "signature" : "1626ff7389013948309ad84380236624f589bae767ae740936dbc8459e9fdb65",
+    "signature" : "17166c7af7eacec18af43b20acab887dcb3f1af6add7a7d976881c275f48a7c6",
     "type" : "target"
   },
   {
@@ -1352,6 +1403,24 @@
 
               ],
               "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:applebackend::MAINGROUP::REF_4::REF_5",
+              "guid" : "PACKAGE-TARGET:AppleBackend--44BFF05ACA24575A-dynamic::BUILDPHASE_0::5",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:applebackend::MAINGROUP::REF_4::REF_6",
+              "guid" : "PACKAGE-TARGET:AppleBackend--44BFF05ACA24575A-dynamic::BUILDPHASE_0::6",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-TARGET:AppleBackend--44BFF05ACA24575A-dynamic::BUILDPHASE_0",
@@ -1408,7 +1477,7 @@
       "productTypeIdentifier" : "com.apple.product-type.library.dynamic",
       "type" : "standard"
     },
-    "signature" : "d8042fe24eff169dec307059fa312c4b301a83fed84b5214bd897b02ebfd5ac2",
+    "signature" : "19120b655e85de2ad43ce3c60c82a9aae2244159f1addcef4d47e9eb4bb06a0d",
     "type" : "target"
   },
   {
@@ -3699,6 +3768,985 @@
             "WATCHOS_DEPLOYMENT_TARGET" : "9.0",
             "XROS_DEPLOYMENT_TARGET" : "1.0"
           },
+          "guid" : "PACKAGE:persistence::BUILDCONFIG_0",
+          "impartedBuildProperties" : {
+            "buildSettings" : {
+
+            }
+          },
+          "name" : "Debug"
+        },
+        {
+          "buildSettings" : {
+            "BUILD_SERVER_PROTOCOL_TARGET_TAGS" : [
+              "$(inherited)",
+              "dependency"
+            ],
+            "CLANG_ENABLE_MODULES[__platform_filter=driverkit]" : "YES",
+            "CLANG_ENABLE_MODULES[__platform_filter=ios-maccatalyst]" : "YES",
+            "CLANG_ENABLE_MODULES[__platform_filter=ios;ios-simulator]" : "YES",
+            "CLANG_ENABLE_MODULES[__platform_filter=macos]" : "YES",
+            "CLANG_ENABLE_MODULES[__platform_filter=tvos;tvos-simulator]" : "YES",
+            "CLANG_ENABLE_MODULES[__platform_filter=watchos;watchos-simulator]" : "YES",
+            "CLANG_ENABLE_MODULES[__platform_filter=xros;xros-simulator]" : "YES",
+            "CODE_SIGNING_REQUIRED" : "NO",
+            "CODE_SIGN_IDENTITY" : "",
+            "COMPILER_WORKING_DIRECTORY" : "$(WORKSPACE_DIR)",
+            "COPY_PHASE_STRIP" : "YES",
+            "DEBUG_INFORMATION_FORMAT" : "dwarf-with-dsym",
+            "DEPLOYMENT_POSTPROCESSING" : "YES",
+            "DRIVERKIT_DEPLOYMENT_TARGET" : "21.0",
+            "DYLIB_INSTALL_NAME_BASE[__platform_filter=driverkit]" : "@rpath",
+            "DYLIB_INSTALL_NAME_BASE[__platform_filter=ios-maccatalyst]" : "@rpath",
+            "DYLIB_INSTALL_NAME_BASE[__platform_filter=ios;ios-simulator]" : "@rpath",
+            "DYLIB_INSTALL_NAME_BASE[__platform_filter=macos]" : "@rpath",
+            "DYLIB_INSTALL_NAME_BASE[__platform_filter=tvos;tvos-simulator]" : "@rpath",
+            "DYLIB_INSTALL_NAME_BASE[__platform_filter=watchos;watchos-simulator]" : "@rpath",
+            "DYLIB_INSTALL_NAME_BASE[__platform_filter=xros;xros-simulator]" : "@rpath",
+            "ENABLE_TESTING_SEARCH_PATHS" : "YES",
+            "ENTITLEMENTS_REQUIRED" : "NO",
+            "GCC_OPTIMIZATION_LEVEL" : "s",
+            "GCC_PREPROCESSOR_DEFINITIONS" : [
+              "$(inherited)",
+              "SWIFT_PACKAGE"
+            ],
+            "IPHONEOS_DEPLOYMENT_TARGET" : "15.0",
+            "IPHONEOS_DEPLOYMENT_TARGET[__platform_filter=ios-maccatalyst]" : "15.0",
+            "KEEP_PRIVATE_EXTERNS" : "NO",
+            "LIBTOOL_NO_WARNING_FOR_NO_SYMBOLS" : "YES",
+            "LINKER_DRIVER" : "auto",
+            "MACOSX_DEPLOYMENT_TARGET" : "26.0",
+            "OTHER_CFLAGS" : [
+              "$(inherited)",
+              "-DXcode"
+            ],
+            "OTHER_LDRFLAGS" : [
+
+            ],
+            "OTHER_SWIFT_FLAGS" : [
+              "$(inherited)",
+              "-DXcode"
+            ],
+            "PRODUCT_NAME" : "$(TARGET_NAME)",
+            "SKIP_INSTALL" : "YES",
+            "SPECIALIZATION_SDK_OPTIONS[__platform_filter=macos]" : [
+
+            ],
+            "SUPPORTED_PLATFORMS" : [
+              "$(AVAILABLE_PLATFORMS)"
+            ],
+            "SWIFT_ACTIVE_COMPILATION_CONDITIONS" : [
+              "$(inherited)",
+              "SWIFT_PACKAGE"
+            ],
+            "SWIFT_INSTALL_OBJC_HEADER" : "NO",
+            "SWIFT_OBJC_INTERFACE_HEADER_NAME" : "",
+            "SWIFT_OPTIMIZATION_LEVEL" : "-Owholemodule",
+            "TARGETED_DEVICE_FAMILY" : "",
+            "TVOS_DEPLOYMENT_TARGET" : "15.0",
+            "USE_HEADERMAP" : "NO",
+            "WATCHOS_DEPLOYMENT_TARGET" : "9.0",
+            "XROS_DEPLOYMENT_TARGET" : "1.0"
+          },
+          "guid" : "PACKAGE:persistence::BUILDCONFIG_1",
+          "impartedBuildProperties" : {
+            "buildSettings" : {
+
+            }
+          },
+          "name" : "Release"
+        }
+      ],
+      "defaultConfigurationName" : "Release",
+      "groupTree" : {
+        "children" : [
+          {
+            "children" : [
+
+            ],
+            "guid" : "PACKAGE:persistence::MAINGROUP::REF_0",
+            "name" : "AdditionalFiles",
+            "path" : "/",
+            "sourceTree" : "<absolute>",
+            "type" : "group"
+          },
+          {
+            "children" : [
+
+            ],
+            "guid" : "PACKAGE:persistence::MAINGROUP::REF_1",
+            "name" : "Binaries",
+            "path" : "/",
+            "sourceTree" : "<absolute>",
+            "type" : "group"
+          },
+          {
+            "children" : [
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:persistence::MAINGROUP::REF_2::REF_0",
+                "name" : "CatalogStore.swift",
+                "path" : "CatalogStore.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:persistence::MAINGROUP::REF_2::REF_1",
+                "name" : "ManifestMigrator.swift",
+                "path" : "ManifestMigrator.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:persistence::MAINGROUP::REF_2::REF_2",
+                "name" : "Persistence.swift",
+                "path" : "Persistence.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:persistence::MAINGROUP::REF_2::REF_3",
+                "name" : "SQLDatabase.swift",
+                "path" : "SQLDatabase.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:persistence::MAINGROUP::REF_2::REF_4",
+                "name" : "VMRepository.swift",
+                "path" : "VMRepository.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              }
+            ],
+            "guid" : "PACKAGE:persistence::MAINGROUP::REF_2",
+            "name" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence/Sources/Persistence",
+            "path" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence/Sources/Persistence",
+            "sourceTree" : "<absolute>",
+            "type" : "group"
+          },
+          {
+            "children" : [
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:persistence::MAINGROUP::REF_3::REF_0",
+                "name" : "CatalogStore.swift",
+                "path" : "CatalogStore.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:persistence::MAINGROUP::REF_3::REF_1",
+                "name" : "ManifestMigrator.swift",
+                "path" : "ManifestMigrator.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:persistence::MAINGROUP::REF_3::REF_2",
+                "name" : "Persistence.swift",
+                "path" : "Persistence.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:persistence::MAINGROUP::REF_3::REF_3",
+                "name" : "SQLDatabase.swift",
+                "path" : "SQLDatabase.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:persistence::MAINGROUP::REF_3::REF_4",
+                "name" : "VMRepository.swift",
+                "path" : "VMRepository.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              }
+            ],
+            "guid" : "PACKAGE:persistence::MAINGROUP::REF_3",
+            "name" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence/Sources/Persistence",
+            "path" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence/Sources/Persistence",
+            "sourceTree" : "<absolute>",
+            "type" : "group"
+          }
+        ],
+        "guid" : "PACKAGE:persistence::MAINGROUP",
+        "name" : "",
+        "path" : "",
+        "sourceTree" : "<group>",
+        "type" : "group"
+      },
+      "guid" : "PACKAGE:persistence",
+      "path" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence/Package.swift",
+      "projectDirectory" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence",
+      "projectIsPackage" : "true",
+      "projectName" : "Persistence",
+      "targets" : [
+        "28eabe3535b6b4c411bb1289e70ecbd5e890ea0dcdcedb606df0d5153caa1a42",
+        "a6be811af3c892fd6afd4dd8a1088215d30be046252fb4d06fee395a35a9a614",
+        "e8122b395640122ef5a136bc42693a5a12af5f4beaf5c69f7fc0a45fd4fa3200",
+        "4fa5968f65d2b5f77c869f32f42b266a16fa800bc8d31bb6c285932f7aa21c04",
+        "f588be2b3b78028cea19396b5bb71c0790cbd342ae16363fd1df1521f3522722"
+      ]
+    },
+    "signature" : "3553da39df694703d1df9b5f88bcb3861565af8bd62335dd5afb54ce522ab65f",
+    "type" : "project"
+  },
+  {
+    "contents" : {
+      "approvedByUser" : "true",
+      "buildConfigurations" : [
+        {
+          "buildSettings" : {
+            "SDKROOT" : "auto",
+            "SDK_VARIANT" : "auto",
+            "USES_SWIFTPM_UNSAFE_FLAGS" : "NO"
+          },
+          "guid" : "PACKAGE-PRODUCT:persistence_Persistence.Persistence::BUILDCONFIG_0",
+          "impartedBuildProperties" : {
+            "buildSettings" : {
+
+            }
+          },
+          "name" : "Debug"
+        },
+        {
+          "buildSettings" : {
+            "SDKROOT" : "auto",
+            "SDK_VARIANT" : "auto",
+            "USES_SWIFTPM_UNSAFE_FLAGS" : "NO"
+          },
+          "guid" : "PACKAGE-PRODUCT:persistence_Persistence.Persistence::BUILDCONFIG_1",
+          "impartedBuildProperties" : {
+            "buildSettings" : {
+
+            }
+          },
+          "name" : "Release"
+        }
+      ],
+      "customTasks" : [
+
+      ],
+      "dependencies" : [
+        {
+          "guid" : "PACKAGE-TARGET:Persistence",
+          "platformFilters" : [
+
+          ]
+        },
+        {
+          "guid" : "PACKAGE-PRODUCT:domain_Domain.Domain",
+          "platformFilters" : [
+
+          ]
+        }
+      ],
+      "dynamicTargetVariantGuid" : "PACKAGE-PRODUCT:persistence_Persistence.Persistence--33D7F72AAD2AD70-dynamic",
+      "frameworksBuildPhase" : {
+        "buildFiles" : [
+          {
+            "guid" : "PACKAGE-PRODUCT:persistence_Persistence.Persistence::BUILDPHASE_0::0",
+            "platformFilters" : [
+
+            ],
+            "targetReference" : "PACKAGE-TARGET:Persistence"
+          },
+          {
+            "guid" : "PACKAGE-PRODUCT:persistence_Persistence.Persistence::BUILDPHASE_0::1",
+            "platformFilters" : [
+
+            ],
+            "targetReference" : "PACKAGE-PRODUCT:domain_Domain.Domain"
+          }
+        ],
+        "guid" : "PACKAGE-PRODUCT:persistence_Persistence.Persistence::BUILDPHASE_0",
+        "type" : "com.apple.buildphase.frameworks"
+      },
+      "guid" : "PACKAGE-PRODUCT:persistence_Persistence.Persistence",
+      "name" : "Persistence-product",
+      "type" : "packageProduct"
+    },
+    "signature" : "28eabe3535b6b4c411bb1289e70ecbd5e890ea0dcdcedb606df0d5153caa1a42",
+    "type" : "target"
+  },
+  {
+    "contents" : {
+      "approvedByUser" : "true",
+      "buildConfigurations" : [
+        {
+          "buildSettings" : {
+            "DEFINES_MODULE" : "YES",
+            "DOCC_EXTRACT_PROJECT_HEADERS_DOCUMENTATION" : "YES",
+            "GENERATE_PRELINK_OBJECT_FILE" : "NO",
+            "MODULEMAP_FILE_CONTENTS" : "module Persistence {\nheader \"Persistence-Swift.h\"\nexport *\n}",
+            "MODULEMAP_PATH" : "$(GENERATED_MODULEMAP_DIR)/Persistence.modulemap",
+            "OTHER_LDFLAGS" : [
+              "$(inherited)",
+              "-lsqlite3"
+            ],
+            "PACKAGE_RESOURCE_TARGET_KIND" : "regular",
+            "PRODUCT_BUNDLE_IDENTIFIER" : "persistence.Persistence",
+            "PRODUCT_MODULE_NAME" : "Persistence",
+            "PRODUCT_NAME" : "$(TARGET_NAME)",
+            "SDKROOT" : "auto",
+            "SDK_VARIANT" : "auto",
+            "STRIP_INSTALLED_PRODUCT" : "NO",
+            "SUPPORTS_TEXT_BASED_API" : "NO",
+            "SWIFT_ACTIVE_COMPILATION_CONDITIONS" : [
+              "$(inherited)",
+              "SWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE"
+            ],
+            "SWIFT_DISABLE_COMPILATION_FOR_STATIC_LINKING_WHEN_ANY_TARGET_IS_PROMOTED_TO_DYNAMIC[__platform_filter=windows-msvc]" : [
+              "PACKAGE-PRODUCT:persistence_Persistence.Persistence"
+            ],
+            "SWIFT_DISABLE_PARSE_AS_LIBRARY" : "NO",
+            "SWIFT_ENABLE_BARE_SLASH_REGEX" : "NO",
+            "SWIFT_LIBRARIES_ONLY" : "YES",
+            "SWIFT_OBJC_INTERFACE_HEADER_DIR" : "$(GENERATED_MODULEMAP_DIR)",
+            "SWIFT_OBJC_INTERFACE_HEADER_NAME" : "Persistence-Swift.h",
+            "SWIFT_PACKAGE_NAME" : "persistence",
+            "SWIFT_VERSION" : "6",
+            "SYMBOL_GRAPH_EXTRACTOR_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/Persistence.symbolgraphs",
+            "TAPI_DYLIB_INSTALL_NAME" : "Persistence",
+            "TAPI_EXTRACT_API_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/Persistence.symbolgraphs",
+            "TARGET_NAME" : "Persistence",
+            "TARGET_TEMP_DIR_SUFFIX" : "-t"
+          },
+          "guid" : "PACKAGE-TARGET:Persistence::BUILDCONFIG_0",
+          "impartedBuildProperties" : {
+            "buildSettings" : {
+              "FRAMEWORK_SEARCH_PATHS" : [
+                "$(BUILT_PRODUCTS_DIR)/PackageFrameworks",
+                "$(inherited)"
+              ],
+              "LD_RUNPATH_SEARCH_PATHS" : [
+                "$(RPATH_ORIGIN)",
+                "$(BUILT_PRODUCTS_DIR)/PackageFrameworks",
+                "$(inherited)"
+              ],
+              "LD_WARN_DUPLICATE_LIBRARIES" : "NO",
+              "OTHER_CFLAGS" : [
+                "-fmodule-map-file=$(GENERATED_MODULEMAP_DIR)/Persistence.modulemap",
+                "$(inherited)"
+              ],
+              "OTHER_LDFLAGS" : [
+                "$(inherited)",
+                "-lsqlite3"
+              ]
+            }
+          },
+          "name" : "Debug"
+        },
+        {
+          "buildSettings" : {
+            "DEFINES_MODULE" : "YES",
+            "DOCC_EXTRACT_PROJECT_HEADERS_DOCUMENTATION" : "YES",
+            "GENERATE_PRELINK_OBJECT_FILE" : "NO",
+            "MODULEMAP_FILE_CONTENTS" : "module Persistence {\nheader \"Persistence-Swift.h\"\nexport *\n}",
+            "MODULEMAP_PATH" : "$(GENERATED_MODULEMAP_DIR)/Persistence.modulemap",
+            "OTHER_LDFLAGS" : [
+              "$(inherited)",
+              "-lsqlite3"
+            ],
+            "PACKAGE_RESOURCE_TARGET_KIND" : "regular",
+            "PRODUCT_BUNDLE_IDENTIFIER" : "persistence.Persistence",
+            "PRODUCT_MODULE_NAME" : "Persistence",
+            "PRODUCT_NAME" : "$(TARGET_NAME)",
+            "SDKROOT" : "auto",
+            "SDK_VARIANT" : "auto",
+            "STRIP_INSTALLED_PRODUCT" : "NO",
+            "SUPPORTS_TEXT_BASED_API" : "NO",
+            "SWIFT_ACTIVE_COMPILATION_CONDITIONS" : [
+              "$(inherited)",
+              "SWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE"
+            ],
+            "SWIFT_DISABLE_COMPILATION_FOR_STATIC_LINKING_WHEN_ANY_TARGET_IS_PROMOTED_TO_DYNAMIC[__platform_filter=windows-msvc]" : [
+              "PACKAGE-PRODUCT:persistence_Persistence.Persistence"
+            ],
+            "SWIFT_DISABLE_PARSE_AS_LIBRARY" : "NO",
+            "SWIFT_ENABLE_BARE_SLASH_REGEX" : "NO",
+            "SWIFT_LIBRARIES_ONLY" : "YES",
+            "SWIFT_OBJC_INTERFACE_HEADER_DIR" : "$(GENERATED_MODULEMAP_DIR)",
+            "SWIFT_OBJC_INTERFACE_HEADER_NAME" : "Persistence-Swift.h",
+            "SWIFT_PACKAGE_NAME" : "persistence",
+            "SWIFT_VERSION" : "6",
+            "SYMBOL_GRAPH_EXTRACTOR_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/Persistence.symbolgraphs",
+            "TAPI_DYLIB_INSTALL_NAME" : "Persistence",
+            "TAPI_EXTRACT_API_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/Persistence.symbolgraphs",
+            "TARGET_NAME" : "Persistence",
+            "TARGET_TEMP_DIR_SUFFIX" : "-t"
+          },
+          "guid" : "PACKAGE-TARGET:Persistence::BUILDCONFIG_1",
+          "impartedBuildProperties" : {
+            "buildSettings" : {
+              "FRAMEWORK_SEARCH_PATHS" : [
+                "$(BUILT_PRODUCTS_DIR)/PackageFrameworks",
+                "$(inherited)"
+              ],
+              "LD_RUNPATH_SEARCH_PATHS" : [
+                "$(RPATH_ORIGIN)",
+                "$(inherited)"
+              ],
+              "LD_WARN_DUPLICATE_LIBRARIES" : "NO",
+              "OTHER_CFLAGS" : [
+                "-fmodule-map-file=$(GENERATED_MODULEMAP_DIR)/Persistence.modulemap",
+                "$(inherited)"
+              ],
+              "OTHER_LDFLAGS" : [
+                "$(inherited)",
+                "-lsqlite3"
+              ]
+            }
+          },
+          "name" : "Release"
+        }
+      ],
+      "buildPhases" : [
+        {
+          "buildFiles" : [
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:persistence::MAINGROUP::REF_2::REF_0",
+              "guid" : "PACKAGE-TARGET:Persistence::BUILDPHASE_0::0",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:persistence::MAINGROUP::REF_2::REF_1",
+              "guid" : "PACKAGE-TARGET:Persistence::BUILDPHASE_0::1",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:persistence::MAINGROUP::REF_2::REF_2",
+              "guid" : "PACKAGE-TARGET:Persistence::BUILDPHASE_0::2",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:persistence::MAINGROUP::REF_2::REF_3",
+              "guid" : "PACKAGE-TARGET:Persistence::BUILDPHASE_0::3",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:persistence::MAINGROUP::REF_2::REF_4",
+              "guid" : "PACKAGE-TARGET:Persistence::BUILDPHASE_0::4",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            }
+          ],
+          "guid" : "PACKAGE-TARGET:Persistence::BUILDPHASE_0",
+          "type" : "com.apple.buildphase.sources"
+        }
+      ],
+      "buildRules" : [
+
+      ],
+      "customTasks" : [
+
+      ],
+      "dependencies" : [
+        {
+          "guid" : "PACKAGE-PRODUCT:domain_Domain.Domain",
+          "platformFilters" : [
+
+          ]
+        }
+      ],
+      "dynamicTargetVariantGuid" : "PACKAGE-TARGET:Persistence--33D7F72AAD2AD70-dynamic",
+      "guid" : "PACKAGE-TARGET:Persistence",
+      "name" : "Persistence",
+      "productReference" : {
+        "guid" : "PRODUCTREF-PACKAGE-TARGET:Persistence",
+        "name" : "$(EXECUTABLE_NAME)",
+        "type" : "file"
+      },
+      "productTypeIdentifier" : "org.swift.product-type.library.static",
+      "type" : "standard"
+    },
+    "signature" : "e8122b395640122ef5a136bc42693a5a12af5f4beaf5c69f7fc0a45fd4fa3200",
+    "type" : "target"
+  },
+  {
+    "contents" : {
+      "buildConfigurations" : [
+        {
+          "buildSettings" : {
+
+          },
+          "guid" : "PACKAGE-PRODUCT:persistence-PersistencePackageTests.PersistencePackageTests::BUILDCONFIG_0",
+          "impartedBuildProperties" : {
+            "buildSettings" : {
+
+            }
+          },
+          "name" : "Debug"
+        },
+        {
+          "buildSettings" : {
+
+          },
+          "guid" : "PACKAGE-PRODUCT:persistence-PersistencePackageTests.PersistencePackageTests::BUILDCONFIG_1",
+          "impartedBuildProperties" : {
+            "buildSettings" : {
+
+            }
+          },
+          "name" : "Release"
+        }
+      ],
+      "buildPhases" : [
+
+      ],
+      "buildRules" : [
+
+      ],
+      "customTasks" : [
+
+      ],
+      "dependencies" : [
+
+      ],
+      "guid" : "PACKAGE-PRODUCT:persistence-PersistencePackageTests.PersistencePackageTests",
+      "name" : "PersistencePackageTests-product",
+      "type" : "aggregate"
+    },
+    "signature" : "f588be2b3b78028cea19396b5bb71c0790cbd342ae16363fd1df1521f3522722",
+    "type" : "target"
+  },
+  {
+    "contents" : {
+      "approvedByUser" : "true",
+      "buildConfigurations" : [
+        {
+          "buildSettings" : {
+            "EXECUTABLE_PREFIX" : "lib",
+            "EXECUTABLE_PREFIX[__platform_filter=windows-msvc]" : "",
+            "PRODUCT_BUNDLE_IDENTIFIER" : "persistence.Persistence",
+            "PRODUCT_MODULE_NAME" : "Persistence",
+            "PRODUCT_NAME" : "Persistence",
+            "SDKROOT" : "auto",
+            "SDK_VARIANT" : "auto",
+            "SWIFT_PACKAGE_NAME" : "persistence",
+            "TARGET_NAME" : "Persistence-product",
+            "TARGET_TEMP_DIR_SUFFIX" : "-t",
+            "USES_SWIFTPM_UNSAFE_FLAGS" : "NO"
+          },
+          "guid" : "PACKAGE-PRODUCT:persistence_Persistence.Persistence--33D7F72AAD2AD70-dynamic::BUILDCONFIG_0",
+          "impartedBuildProperties" : {
+            "buildSettings" : {
+
+            }
+          },
+          "name" : "Debug"
+        },
+        {
+          "buildSettings" : {
+            "EXECUTABLE_PREFIX" : "lib",
+            "EXECUTABLE_PREFIX[__platform_filter=windows-msvc]" : "",
+            "PRODUCT_BUNDLE_IDENTIFIER" : "persistence.Persistence",
+            "PRODUCT_MODULE_NAME" : "Persistence",
+            "PRODUCT_NAME" : "Persistence",
+            "SDKROOT" : "auto",
+            "SDK_VARIANT" : "auto",
+            "SWIFT_PACKAGE_NAME" : "persistence",
+            "TARGET_NAME" : "Persistence-product",
+            "TARGET_TEMP_DIR_SUFFIX" : "-t",
+            "USES_SWIFTPM_UNSAFE_FLAGS" : "NO"
+          },
+          "guid" : "PACKAGE-PRODUCT:persistence_Persistence.Persistence--33D7F72AAD2AD70-dynamic::BUILDCONFIG_1",
+          "impartedBuildProperties" : {
+            "buildSettings" : {
+
+            }
+          },
+          "name" : "Release"
+        }
+      ],
+      "buildPhases" : [
+        {
+          "buildFiles" : [
+            {
+              "guid" : "PACKAGE-PRODUCT:persistence_Persistence.Persistence--33D7F72AAD2AD70-dynamic::BUILDPHASE_0::0",
+              "platformFilters" : [
+
+              ],
+              "targetReference" : "PACKAGE-TARGET:Persistence"
+            },
+            {
+              "guid" : "PACKAGE-PRODUCT:persistence_Persistence.Persistence--33D7F72AAD2AD70-dynamic::BUILDPHASE_0::1",
+              "platformFilters" : [
+
+              ],
+              "targetReference" : "PACKAGE-PRODUCT:domain_Domain.Domain"
+            }
+          ],
+          "guid" : "PACKAGE-PRODUCT:persistence_Persistence.Persistence--33D7F72AAD2AD70-dynamic::BUILDPHASE_0",
+          "type" : "com.apple.buildphase.frameworks"
+        },
+        {
+          "buildFiles" : [
+
+          ],
+          "guid" : "PACKAGE-PRODUCT:persistence_Persistence.Persistence--33D7F72AAD2AD70-dynamic::BUILDPHASE_1",
+          "type" : "com.apple.buildphase.sources"
+        }
+      ],
+      "buildRules" : [
+
+      ],
+      "customTasks" : [
+
+      ],
+      "dependencies" : [
+        {
+          "guid" : "PACKAGE-TARGET:Persistence",
+          "platformFilters" : [
+
+          ]
+        },
+        {
+          "guid" : "PACKAGE-PRODUCT:domain_Domain.Domain",
+          "platformFilters" : [
+
+          ]
+        }
+      ],
+      "guid" : "PACKAGE-PRODUCT:persistence_Persistence.Persistence--33D7F72AAD2AD70-dynamic",
+      "name" : "Persistencedynamic-product",
+      "productReference" : {
+        "guid" : "PRODUCTREF-PACKAGE-PRODUCT:persistence_Persistence.Persistence--33D7F72AAD2AD70-dynamic",
+        "name" : "$(EXECUTABLE_NAME)",
+        "type" : "file"
+      },
+      "productTypeIdentifier" : "com.apple.product-type.library.dynamic",
+      "type" : "standard"
+    },
+    "signature" : "a6be811af3c892fd6afd4dd8a1088215d30be046252fb4d06fee395a35a9a614",
+    "type" : "target"
+  },
+  {
+    "contents" : {
+      "approvedByUser" : "true",
+      "buildConfigurations" : [
+        {
+          "buildSettings" : {
+            "DEFINES_MODULE" : "YES",
+            "DOCC_EXTRACT_PROJECT_HEADERS_DOCUMENTATION" : "YES",
+            "EXECUTABLE_PREFIX" : "lib",
+            "EXECUTABLE_PREFIX[__platform_filter=windows-msvc]" : "",
+            "MODULEMAP_FILE_CONTENTS" : "module Persistence {\nheader \"Persistence-Swift.h\"\nexport *\n}",
+            "MODULEMAP_PATH" : "$(GENERATED_MODULEMAP_DIR)/Persistence.modulemap",
+            "OTHER_LDFLAGS" : [
+              "$(inherited)",
+              "-lsqlite3"
+            ],
+            "PACKAGE_RESOURCE_TARGET_KIND" : "regular",
+            "PRODUCT_BUNDLE_IDENTIFIER" : "persistence.Persistence",
+            "PRODUCT_MODULE_NAME" : "Persistence",
+            "PRODUCT_NAME" : "Persistence",
+            "SDKROOT" : "auto",
+            "SDK_VARIANT" : "auto",
+            "SUPPORTS_TEXT_BASED_API" : "NO",
+            "SWIFT_ACTIVE_COMPILATION_CONDITIONS" : [
+              "$(inherited)",
+              "SWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE"
+            ],
+            "SWIFT_DISABLE_PARSE_AS_LIBRARY" : "NO",
+            "SWIFT_ENABLE_BARE_SLASH_REGEX" : "NO",
+            "SWIFT_LIBRARIES_ONLY" : "YES",
+            "SWIFT_OBJC_INTERFACE_HEADER_DIR" : "$(GENERATED_MODULEMAP_DIR)",
+            "SWIFT_OBJC_INTERFACE_HEADER_NAME" : "Persistence-Swift.h",
+            "SWIFT_PACKAGE_NAME" : "persistence",
+            "SWIFT_VERSION" : "6",
+            "SYMBOL_GRAPH_EXTRACTOR_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/Persistence.symbolgraphs",
+            "TAPI_EXTRACT_API_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/Persistence.symbolgraphs",
+            "TARGET_NAME" : "Persistence",
+            "TARGET_TEMP_DIR_SUFFIX" : "-t"
+          },
+          "guid" : "PACKAGE-TARGET:Persistence--33D7F72AAD2AD70-dynamic::BUILDCONFIG_0",
+          "impartedBuildProperties" : {
+            "buildSettings" : {
+              "FRAMEWORK_SEARCH_PATHS" : [
+                "$(BUILT_PRODUCTS_DIR)/PackageFrameworks",
+                "$(inherited)"
+              ],
+              "LD_RUNPATH_SEARCH_PATHS" : [
+                "$(RPATH_ORIGIN)",
+                "$(BUILT_PRODUCTS_DIR)/PackageFrameworks",
+                "$(inherited)"
+              ],
+              "LD_WARN_DUPLICATE_LIBRARIES" : "NO",
+              "OTHER_CFLAGS" : [
+                "-fmodule-map-file=$(GENERATED_MODULEMAP_DIR)/Persistence.modulemap",
+                "$(inherited)"
+              ],
+              "OTHER_LDFLAGS" : [
+                "$(inherited)",
+                "-lsqlite3"
+              ]
+            }
+          },
+          "name" : "Debug"
+        },
+        {
+          "buildSettings" : {
+            "DEFINES_MODULE" : "YES",
+            "DOCC_EXTRACT_PROJECT_HEADERS_DOCUMENTATION" : "YES",
+            "EXECUTABLE_PREFIX" : "lib",
+            "EXECUTABLE_PREFIX[__platform_filter=windows-msvc]" : "",
+            "MODULEMAP_FILE_CONTENTS" : "module Persistence {\nheader \"Persistence-Swift.h\"\nexport *\n}",
+            "MODULEMAP_PATH" : "$(GENERATED_MODULEMAP_DIR)/Persistence.modulemap",
+            "OTHER_LDFLAGS" : [
+              "$(inherited)",
+              "-lsqlite3"
+            ],
+            "PACKAGE_RESOURCE_TARGET_KIND" : "regular",
+            "PRODUCT_BUNDLE_IDENTIFIER" : "persistence.Persistence",
+            "PRODUCT_MODULE_NAME" : "Persistence",
+            "PRODUCT_NAME" : "Persistence",
+            "SDKROOT" : "auto",
+            "SDK_VARIANT" : "auto",
+            "SUPPORTS_TEXT_BASED_API" : "NO",
+            "SWIFT_ACTIVE_COMPILATION_CONDITIONS" : [
+              "$(inherited)",
+              "SWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE"
+            ],
+            "SWIFT_DISABLE_PARSE_AS_LIBRARY" : "NO",
+            "SWIFT_ENABLE_BARE_SLASH_REGEX" : "NO",
+            "SWIFT_LIBRARIES_ONLY" : "YES",
+            "SWIFT_OBJC_INTERFACE_HEADER_DIR" : "$(GENERATED_MODULEMAP_DIR)",
+            "SWIFT_OBJC_INTERFACE_HEADER_NAME" : "Persistence-Swift.h",
+            "SWIFT_PACKAGE_NAME" : "persistence",
+            "SWIFT_VERSION" : "6",
+            "SYMBOL_GRAPH_EXTRACTOR_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/Persistence.symbolgraphs",
+            "TAPI_EXTRACT_API_OUTPUT_DIR" : "$(TARGET_BUILD_DIR)/$(CURRENT_ARCH)/Persistence.symbolgraphs",
+            "TARGET_NAME" : "Persistence",
+            "TARGET_TEMP_DIR_SUFFIX" : "-t"
+          },
+          "guid" : "PACKAGE-TARGET:Persistence--33D7F72AAD2AD70-dynamic::BUILDCONFIG_1",
+          "impartedBuildProperties" : {
+            "buildSettings" : {
+              "FRAMEWORK_SEARCH_PATHS" : [
+                "$(BUILT_PRODUCTS_DIR)/PackageFrameworks",
+                "$(inherited)"
+              ],
+              "LD_RUNPATH_SEARCH_PATHS" : [
+                "$(RPATH_ORIGIN)",
+                "$(inherited)"
+              ],
+              "LD_WARN_DUPLICATE_LIBRARIES" : "NO",
+              "OTHER_CFLAGS" : [
+                "-fmodule-map-file=$(GENERATED_MODULEMAP_DIR)/Persistence.modulemap",
+                "$(inherited)"
+              ],
+              "OTHER_LDFLAGS" : [
+                "$(inherited)",
+                "-lsqlite3"
+              ]
+            }
+          },
+          "name" : "Release"
+        }
+      ],
+      "buildPhases" : [
+        {
+          "buildFiles" : [
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:persistence::MAINGROUP::REF_3::REF_0",
+              "guid" : "PACKAGE-TARGET:Persistence--33D7F72AAD2AD70-dynamic::BUILDPHASE_0::0",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:persistence::MAINGROUP::REF_3::REF_1",
+              "guid" : "PACKAGE-TARGET:Persistence--33D7F72AAD2AD70-dynamic::BUILDPHASE_0::1",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:persistence::MAINGROUP::REF_3::REF_2",
+              "guid" : "PACKAGE-TARGET:Persistence--33D7F72AAD2AD70-dynamic::BUILDPHASE_0::2",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:persistence::MAINGROUP::REF_3::REF_3",
+              "guid" : "PACKAGE-TARGET:Persistence--33D7F72AAD2AD70-dynamic::BUILDPHASE_0::3",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:persistence::MAINGROUP::REF_3::REF_4",
+              "guid" : "PACKAGE-TARGET:Persistence--33D7F72AAD2AD70-dynamic::BUILDPHASE_0::4",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            }
+          ],
+          "guid" : "PACKAGE-TARGET:Persistence--33D7F72AAD2AD70-dynamic::BUILDPHASE_0",
+          "type" : "com.apple.buildphase.sources"
+        },
+        {
+          "buildFiles" : [
+            {
+              "guid" : "PACKAGE-TARGET:Persistence--33D7F72AAD2AD70-dynamic::BUILDPHASE_1::0",
+              "platformFilters" : [
+
+              ],
+              "targetReference" : "PACKAGE-PRODUCT:domain_Domain.Domain"
+            }
+          ],
+          "guid" : "PACKAGE-TARGET:Persistence--33D7F72AAD2AD70-dynamic::BUILDPHASE_1",
+          "type" : "com.apple.buildphase.frameworks"
+        }
+      ],
+      "buildRules" : [
+
+      ],
+      "customTasks" : [
+
+      ],
+      "dependencies" : [
+        {
+          "guid" : "PACKAGE-PRODUCT:domain_Domain.Domain",
+          "platformFilters" : [
+
+          ]
+        }
+      ],
+      "guid" : "PACKAGE-TARGET:Persistence--33D7F72AAD2AD70-dynamic",
+      "name" : "Persistence",
+      "productReference" : {
+        "guid" : "PRODUCTREF-PACKAGE-TARGET:Persistence--33D7F72AAD2AD70-dynamic",
+        "name" : "$(EXECUTABLE_NAME)",
+        "type" : "file"
+      },
+      "productTypeIdentifier" : "com.apple.product-type.library.dynamic",
+      "type" : "standard"
+    },
+    "signature" : "4fa5968f65d2b5f77c869f32f42b266a16fa800bc8d31bb6c285932f7aa21c04",
+    "type" : "target"
+  },
+  {
+    "contents" : {
+      "buildConfigurations" : [
+        {
+          "buildSettings" : {
+            "BUILD_SERVER_PROTOCOL_TARGET_TAGS" : [
+              "$(inherited)",
+              "dependency"
+            ],
+            "CLANG_ENABLE_MODULES[__platform_filter=driverkit]" : "YES",
+            "CLANG_ENABLE_MODULES[__platform_filter=ios-maccatalyst]" : "YES",
+            "CLANG_ENABLE_MODULES[__platform_filter=ios;ios-simulator]" : "YES",
+            "CLANG_ENABLE_MODULES[__platform_filter=macos]" : "YES",
+            "CLANG_ENABLE_MODULES[__platform_filter=tvos;tvos-simulator]" : "YES",
+            "CLANG_ENABLE_MODULES[__platform_filter=watchos;watchos-simulator]" : "YES",
+            "CLANG_ENABLE_MODULES[__platform_filter=xros;xros-simulator]" : "YES",
+            "CODE_SIGNING_REQUIRED" : "NO",
+            "CODE_SIGN_IDENTITY" : "",
+            "COMPILER_WORKING_DIRECTORY" : "$(WORKSPACE_DIR)",
+            "COPY_PHASE_STRIP" : "NO",
+            "DEBUG_INFORMATION_FORMAT" : "dwarf",
+            "DRIVERKIT_DEPLOYMENT_TARGET" : "21.0",
+            "DYLIB_INSTALL_NAME_BASE[__platform_filter=driverkit]" : "@rpath",
+            "DYLIB_INSTALL_NAME_BASE[__platform_filter=ios-maccatalyst]" : "@rpath",
+            "DYLIB_INSTALL_NAME_BASE[__platform_filter=ios;ios-simulator]" : "@rpath",
+            "DYLIB_INSTALL_NAME_BASE[__platform_filter=macos]" : "@rpath",
+            "DYLIB_INSTALL_NAME_BASE[__platform_filter=tvos;tvos-simulator]" : "@rpath",
+            "DYLIB_INSTALL_NAME_BASE[__platform_filter=watchos;watchos-simulator]" : "@rpath",
+            "DYLIB_INSTALL_NAME_BASE[__platform_filter=xros;xros-simulator]" : "@rpath",
+            "ENABLE_NS_ASSERTIONS" : "YES",
+            "ENABLE_TESTABILITY" : "YES",
+            "ENABLE_TESTING_SEARCH_PATHS" : "YES",
+            "ENTITLEMENTS_REQUIRED" : "NO",
+            "GCC_OPTIMIZATION_LEVEL" : "0",
+            "GCC_PREPROCESSOR_DEFINITIONS" : [
+              "$(inherited)",
+              "SWIFT_PACKAGE",
+              "DEBUG=1"
+            ],
+            "INDEX_ENABLE_DATA_STORE" : "YES",
+            "IPHONEOS_DEPLOYMENT_TARGET" : "15.0",
+            "IPHONEOS_DEPLOYMENT_TARGET[__platform_filter=ios-maccatalyst]" : "15.0",
+            "KEEP_PRIVATE_EXTERNS" : "NO",
+            "LIBTOOL_NO_WARNING_FOR_NO_SYMBOLS" : "YES",
+            "LINKER_DRIVER" : "auto",
+            "MACOSX_DEPLOYMENT_TARGET" : "26.0",
+            "ONLY_ACTIVE_ARCH" : "YES",
+            "OTHER_CFLAGS" : [
+              "$(inherited)",
+              "-DXcode"
+            ],
+            "OTHER_LDRFLAGS" : [
+
+            ],
+            "OTHER_SWIFT_FLAGS" : [
+              "$(inherited)",
+              "-DXcode"
+            ],
+            "PRODUCT_NAME" : "$(TARGET_NAME)",
+            "SKIP_INSTALL" : "YES",
+            "SPECIALIZATION_SDK_OPTIONS[__platform_filter=macos]" : [
+
+            ],
+            "SUPPORTED_PLATFORMS" : [
+              "$(AVAILABLE_PLATFORMS)"
+            ],
+            "SWIFT_ACTIVE_COMPILATION_CONDITIONS" : [
+              "$(inherited)",
+              "SWIFT_PACKAGE",
+              "DEBUG"
+            ],
+            "SWIFT_INSTALL_OBJC_HEADER" : "NO",
+            "SWIFT_OBJC_INTERFACE_HEADER_NAME" : "",
+            "SWIFT_OPTIMIZATION_LEVEL" : "-Onone",
+            "TARGETED_DEVICE_FAMILY" : "",
+            "TVOS_DEPLOYMENT_TARGET" : "15.0",
+            "USE_HEADERMAP" : "NO",
+            "WATCHOS_DEPLOYMENT_TARGET" : "9.0",
+            "XROS_DEPLOYMENT_TARGET" : "1.0"
+          },
           "guid" : "PACKAGE:storage::BUILDCONFIG_0",
           "impartedBuildProperties" : {
             "buildSettings" : {
@@ -3832,6 +4880,22 @@
               {
                 "fileType" : "sourcecode.swift",
                 "guid" : "PACKAGE:storage::MAINGROUP::REF_2::REF_2",
+                "name" : "BundleTransfer.swift",
+                "path" : "BundleTransfer.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:storage::MAINGROUP::REF_2::REF_3",
+                "name" : "CopyJob.swift",
+                "path" : "CopyJob.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:storage::MAINGROUP::REF_2::REF_4",
                 "name" : "Storage.swift",
                 "path" : "Storage.swift",
                 "sourceTree" : "<group>",
@@ -3865,6 +4929,22 @@
               {
                 "fileType" : "sourcecode.swift",
                 "guid" : "PACKAGE:storage::MAINGROUP::REF_3::REF_2",
+                "name" : "BundleTransfer.swift",
+                "path" : "BundleTransfer.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:storage::MAINGROUP::REF_3::REF_3",
+                "name" : "CopyJob.swift",
+                "path" : "CopyJob.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:storage::MAINGROUP::REF_3::REF_4",
                 "name" : "Storage.swift",
                 "path" : "Storage.swift",
                 "sourceTree" : "<group>",
@@ -3890,14 +4970,14 @@
       "projectIsPackage" : "true",
       "projectName" : "Storage",
       "targets" : [
-        "a94fe54c1196d80896b9ad6d07e733543d23ff2dd4f50ea82c67865597d56b88",
-        "8c0d9ddea46e1c226466ed816381593f9ca5525a9124fedf6247fff4d52fd657",
-        "86b653a1f7c9cc442f1efb62e46d8da0459e548e70856e902e685511816cae39",
-        "009e5f7b0bc2c2269dd85a2bd42fb440cff4e6f9fd83503a4784032197bc7224",
+        "1bef9b6e73c236b967ea9f08523cc25eb20b5b555de4714104d3021ee2f17455",
+        "ba8409fc7459ad745eb1a420ae1bc2a93a048051512efe562bc4cfd3314af436",
+        "15ecc9dc01cc73554bea3dad122cd684a1c6b81e9b10668442f6a263a915e429",
+        "04b079de7e7d8adb11497f9560e372986233226233e7d724ea380e70762078a9",
         "dce123b4a5c3c735012663c9955016da96776b3ff7eefaffcdd99ecdc9baa8bb"
       ]
     },
-    "signature" : "485c5848a4b65788b3c36ea04587dbca2bc80b0f6f36d81078057ef00016e90c",
+    "signature" : "e768c5a0ecfc865a10c7fe59b9d17e9fb07502360e1c80ecbb280d704695ba4d",
     "type" : "project"
   },
   {
@@ -3942,6 +5022,18 @@
           "platformFilters" : [
 
           ]
+        },
+        {
+          "guid" : "PACKAGE-PRODUCT:domain_Domain.Domain",
+          "platformFilters" : [
+
+          ]
+        },
+        {
+          "guid" : "PACKAGE-PRODUCT:persistence_Persistence.Persistence",
+          "platformFilters" : [
+
+          ]
         }
       ],
       "dynamicTargetVariantGuid" : "PACKAGE-PRODUCT:storage_Storage.Storage-396832A6DE2412DC-dynamic",
@@ -3953,6 +5045,20 @@
 
             ],
             "targetReference" : "PACKAGE-TARGET:Storage"
+          },
+          {
+            "guid" : "PACKAGE-PRODUCT:storage_Storage.Storage::BUILDPHASE_0::1",
+            "platformFilters" : [
+
+            ],
+            "targetReference" : "PACKAGE-PRODUCT:domain_Domain.Domain"
+          },
+          {
+            "guid" : "PACKAGE-PRODUCT:storage_Storage.Storage::BUILDPHASE_0::2",
+            "platformFilters" : [
+
+            ],
+            "targetReference" : "PACKAGE-PRODUCT:persistence_Persistence.Persistence"
           }
         ],
         "guid" : "PACKAGE-PRODUCT:storage_Storage.Storage::BUILDPHASE_0",
@@ -3962,7 +5068,7 @@
       "name" : "Storage-product",
       "type" : "packageProduct"
     },
-    "signature" : "a94fe54c1196d80896b9ad6d07e733543d23ff2dd4f50ea82c67865597d56b88",
+    "signature" : "1bef9b6e73c236b967ea9f08523cc25eb20b5b555de4714104d3021ee2f17455",
     "type" : "target"
   },
   {
@@ -4110,6 +5216,24 @@
 
               ],
               "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:storage::MAINGROUP::REF_2::REF_3",
+              "guid" : "PACKAGE-TARGET:Storage::BUILDPHASE_0::3",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:storage::MAINGROUP::REF_2::REF_4",
+              "guid" : "PACKAGE-TARGET:Storage::BUILDPHASE_0::4",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-TARGET:Storage::BUILDPHASE_0",
@@ -4123,7 +5247,18 @@
 
       ],
       "dependencies" : [
+        {
+          "guid" : "PACKAGE-PRODUCT:domain_Domain.Domain",
+          "platformFilters" : [
 
+          ]
+        },
+        {
+          "guid" : "PACKAGE-PRODUCT:persistence_Persistence.Persistence",
+          "platformFilters" : [
+
+          ]
+        }
       ],
       "dynamicTargetVariantGuid" : "PACKAGE-TARGET:Storage-396832A6DE2412DC-dynamic",
       "guid" : "PACKAGE-TARGET:Storage",
@@ -4136,7 +5271,7 @@
       "productTypeIdentifier" : "org.swift.product-type.library.static",
       "type" : "standard"
     },
-    "signature" : "86b653a1f7c9cc442f1efb62e46d8da0459e548e70856e902e685511816cae39",
+    "signature" : "15ecc9dc01cc73554bea3dad122cd684a1c6b81e9b10668442f6a263a915e429",
     "type" : "target"
   },
   {
@@ -4244,6 +5379,20 @@
 
               ],
               "targetReference" : "PACKAGE-TARGET:Storage"
+            },
+            {
+              "guid" : "PACKAGE-PRODUCT:storage_Storage.Storage-396832A6DE2412DC-dynamic::BUILDPHASE_0::1",
+              "platformFilters" : [
+
+              ],
+              "targetReference" : "PACKAGE-PRODUCT:domain_Domain.Domain"
+            },
+            {
+              "guid" : "PACKAGE-PRODUCT:storage_Storage.Storage-396832A6DE2412DC-dynamic::BUILDPHASE_0::2",
+              "platformFilters" : [
+
+              ],
+              "targetReference" : "PACKAGE-PRODUCT:persistence_Persistence.Persistence"
             }
           ],
           "guid" : "PACKAGE-PRODUCT:storage_Storage.Storage-396832A6DE2412DC-dynamic::BUILDPHASE_0",
@@ -4269,6 +5418,18 @@
           "platformFilters" : [
 
           ]
+        },
+        {
+          "guid" : "PACKAGE-PRODUCT:domain_Domain.Domain",
+          "platformFilters" : [
+
+          ]
+        },
+        {
+          "guid" : "PACKAGE-PRODUCT:persistence_Persistence.Persistence",
+          "platformFilters" : [
+
+          ]
         }
       ],
       "guid" : "PACKAGE-PRODUCT:storage_Storage.Storage-396832A6DE2412DC-dynamic",
@@ -4281,7 +5442,7 @@
       "productTypeIdentifier" : "com.apple.product-type.library.dynamic",
       "type" : "standard"
     },
-    "signature" : "8c0d9ddea46e1c226466ed816381593f9ca5525a9124fedf6247fff4d52fd657",
+    "signature" : "ba8409fc7459ad745eb1a420ae1bc2a93a048051512efe562bc4cfd3314af436",
     "type" : "target"
   },
   {
@@ -4421,10 +5582,48 @@
 
               ],
               "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:storage::MAINGROUP::REF_3::REF_3",
+              "guid" : "PACKAGE-TARGET:Storage-396832A6DE2412DC-dynamic::BUILDPHASE_0::3",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:storage::MAINGROUP::REF_3::REF_4",
+              "guid" : "PACKAGE-TARGET:Storage-396832A6DE2412DC-dynamic::BUILDPHASE_0::4",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-TARGET:Storage-396832A6DE2412DC-dynamic::BUILDPHASE_0",
           "type" : "com.apple.buildphase.sources"
+        },
+        {
+          "buildFiles" : [
+            {
+              "guid" : "PACKAGE-TARGET:Storage-396832A6DE2412DC-dynamic::BUILDPHASE_1::0",
+              "platformFilters" : [
+
+              ],
+              "targetReference" : "PACKAGE-PRODUCT:domain_Domain.Domain"
+            },
+            {
+              "guid" : "PACKAGE-TARGET:Storage-396832A6DE2412DC-dynamic::BUILDPHASE_1::1",
+              "platformFilters" : [
+
+              ],
+              "targetReference" : "PACKAGE-PRODUCT:persistence_Persistence.Persistence"
+            }
+          ],
+          "guid" : "PACKAGE-TARGET:Storage-396832A6DE2412DC-dynamic::BUILDPHASE_1",
+          "type" : "com.apple.buildphase.frameworks"
         }
       ],
       "buildRules" : [
@@ -4434,7 +5633,18 @@
 
       ],
       "dependencies" : [
+        {
+          "guid" : "PACKAGE-PRODUCT:domain_Domain.Domain",
+          "platformFilters" : [
 
+          ]
+        },
+        {
+          "guid" : "PACKAGE-PRODUCT:persistence_Persistence.Persistence",
+          "platformFilters" : [
+
+          ]
+        }
       ],
       "guid" : "PACKAGE-TARGET:Storage-396832A6DE2412DC-dynamic",
       "name" : "Storage",
@@ -4446,7 +5656,7 @@
       "productTypeIdentifier" : "com.apple.product-type.library.dynamic",
       "type" : "standard"
     },
-    "signature" : "009e5f7b0bc2c2269dd85a2bd42fb440cff4e6f9fd83503a4784032197bc7224",
+    "signature" : "04b079de7e7d8adb11497f9560e372986233226233e7d724ea380e70762078a9",
     "type" : "target"
   },
   {

@@ -8,7 +8,8 @@ import AppleBackend
 public func resolveVMArtifacts(
     definition: VMDefinition,
     layout: BundleLayout,
-    isoURL: URL?
+    isoURL: URL?,
+    networkAttachments: NetworkAttachmentSet = NetworkAttachmentSet()
 ) -> ResolvedArtifacts {
     var diskURLs: [UUID: URL] = [:]
     for disk in definition.disks {
@@ -25,6 +26,7 @@ public func resolveVMArtifacts(
         consoleLogURL: layout.root.appendingPathComponent("console.log"),
         macHardwareModel: hardwareData,
         macMachineIdentifier: identifierData,
-        auxiliaryStorageURL: layout.auxiliaryStorageURL
+        auxiliaryStorageURL: layout.auxiliaryStorageURL,
+        networkAttachments: networkAttachments
     )
 }
