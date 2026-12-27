@@ -1,0 +1,36 @@
+{
+  "" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Storage.build/Release/Storage-t.build/Objects-normal/arm64/Storage-primary.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Storage.build/Release/Storage-t.build/Objects-normal/arm64/Storage-primary.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Storage.build/Release/Storage-t.build/Objects-normal/arm64/Storage-primary.dia",
+    "emit-module-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Storage.build/Release/Storage-t.build/Objects-normal/arm64/Storage-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Storage.build/Release/Storage-t.build/Objects-normal/arm64/Storage-primary-emit-module.dia",
+    "pch" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Storage.build/Release/Storage-t.build/Objects-normal/arm64/Storage-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Storage.build/Release/Storage-t.build/Objects-normal/arm64/Storage-primary.swiftdeps"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Storage/Sources/Storage/ArtifactStore.swift" : {
+    "index-unit-output-path" : "/Storage.build/Release/Storage-t.build/Objects-normal/arm64/ArtifactStore.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Storage.build/Release/Storage-t.build/Objects-normal/arm64/ArtifactStore.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Storage.build/Release/Storage-t.build/Objects-normal/arm64/ArtifactStore.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Storage/Sources/Storage/BundleLayout.swift" : {
+    "index-unit-output-path" : "/Storage.build/Release/Storage-t.build/Objects-normal/arm64/BundleLayout.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Storage.build/Release/Storage-t.build/Objects-normal/arm64/BundleLayout.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Storage.build/Release/Storage-t.build/Objects-normal/arm64/BundleLayout.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Storage/Sources/Storage/BundleTransfer.swift" : {
+    "index-unit-output-path" : "/Storage.build/Release/Storage-t.build/Objects-normal/arm64/BundleTransfer.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Storage.build/Release/Storage-t.build/Objects-normal/arm64/BundleTransfer.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Storage.build/Release/Storage-t.build/Objects-normal/arm64/BundleTransfer.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Storage/Sources/Storage/CopyJob.swift" : {
+    "index-unit-output-path" : "/Storage.build/Release/Storage-t.build/Objects-normal/arm64/CopyJob.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Storage.build/Release/Storage-t.build/Objects-normal/arm64/CopyJob.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Storage.build/Release/Storage-t.build/Objects-normal/arm64/CopyJob.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Storage/Sources/Storage/Storage.swift" : {
+    "index-unit-output-path" : "/Storage.build/Release/Storage-t.build/Objects-normal/arm64/Storage.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Storage.build/Release/Storage-t.build/Objects-normal/arm64/Storage.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Storage.build/Release/Storage-t.build/Objects-normal/arm64/Storage.o"
+  }
+}

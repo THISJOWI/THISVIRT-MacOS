@@ -1,4 +1,6 @@
 import Foundation
+import AppKit
+import UniformTypeIdentifiers
 import Observation
 import Domain
 import Persistence
@@ -8,6 +10,7 @@ import AppleBackend
 import Installation
 import Networking
 import Devices
+import Monitoring
 import Application
 
 /// MainActor-observed lifecycle snapshots (plan §9: observed state comes from
@@ -69,6 +72,7 @@ final class AppEnvironment {
     let devicePlanner = DevicePlanner()
     let deviceCoordinator: DeviceChangeCoordinator?
     let checkpointCoordinator: CheckpointCoordinator?
+    let hostSampler = HostSampler()
     let lifecycleStore = LifecycleStore()
     let installation: MacOSInstallationCoordinator
     let capabilityProvider = VZCapabilityProvider()
@@ -84,9 +88,17 @@ final class AppEnvironment {
     var networkMessage: String?
     var deviceMessage: String?
     var attachedUSBDevices: [UUID] = []
+    var checkpoints: [CheckpointManifest] = []
+    var checkpointCompatibility: [UUID: CheckpointCompatibility] = [:]
+    var checkpointMessage: String?
     var capabilityReports: [CapabilityReport] = []
     var lifecycleMessage: String?
+    var presets: [VMPreset] = []
+    var selectedPreset: VMPreset?
+    var hostSample: HostSample?
+    var hostMessage: String?
     var showCreationWizard = false
+    var navigateToSection: String?
 
     private init(supportRoot: URL) {
         self.supportRoot = supportRoot
@@ -96,7 +108,7 @@ final class AppEnvironment {
         self.installation = installation
         let lifecycleStore = self.lifecycleStore
 
-        let setup: Result<(CatalogStore, VMCreationCoordinator, VMLifecycleCoordinator, StorageService, NetworkRegistry, DeviceChangeCoordinator), any Error>
+        let setup: Result<(CatalogStore, VMCreationCoordinator, VMLifecycleCoordinator, StorageService, NetworkRegistry, DeviceChangeCoordinator, CheckpointCoordinator), any Error>
         do {
             let catalog = try CatalogStore(
                 directory: supportRoot.appendingPathComponent("Catalog", isDirectory: true)
@@ -122,19 +134,21 @@ final class AppEnvironment {
             let storage = StorageService(catalog: catalog, libraryRoot: libraryRoot)
             let networking = NetworkRegistry(store: catalog)
             let devices = DeviceChangeCoordinator(catalog: catalog)
-            setup = .success((catalog, coordinator, lifecycle, storage, networking, devices))
+            let checkpoints = CheckpointCoordinator(catalog: catalog)
+            setup = .success((catalog, coordinator, lifecycle, storage, networking, devices, checkpoints))
         } catch {
             setup = .failure(error)
         }
 
         switch setup {
-        case .success(let (catalog, coordinator, lifecycle, storage, networking, devices)):
+        case .success(let (catalog, coordinator, lifecycle, storage, networking, devices, checkpoints)):
             self.catalog = catalog
             self.creationCoordinator = coordinator
             self.lifecycle = lifecycle
             self.storageService = storage
             self.networkRegistry = networking
             self.deviceCoordinator = devices
+            self.checkpointCoordinator = checkpoints
             self.setupError = nil
             for interface in networking.bridgedInterfaces() {
                 try? catalog.upsertNetwork(NetworkCatalogRecord(
@@ -143,6 +157,7 @@ final class AppEnvironment {
                     interfaceName: interface.identifier
                 ))
             }
+            try? catalog.seedBuiltInPresetsIfEmpty()
             try? refresh()
         case .failure(let error):
             self.catalog = nil
@@ -151,6 +166,7 @@ final class AppEnvironment {
             self.storageService = nil
             self.networkRegistry = nil
             self.deviceCoordinator = nil
+            self.checkpointCoordinator = nil
             self.setupError = error.localizedDescription
         }
         capabilityReports = capabilityProvider.reports()
@@ -162,6 +178,7 @@ final class AppEnvironment {
         isos = try catalog.isos()
         disks = try catalog.disks()
         networks = try catalog.networks()
+        presets = try catalog.presets()
     }
 
     @discardableResult
@@ -371,6 +388,128 @@ final class AppEnvironment {
         } catch {
             deviceMessage = String(describing: error)
         }
+    }
+
+    func refreshCheckpoints(for record: CatalogVMRecord) {
+        guard let checkpointCoordinator, let definition = definition(for: record) else {
+            checkpoints = []
+            checkpointCompatibility = [:]
+            return
+        }
+        let layout = BundleLayout(root: bundleRoot(for: record))
+        checkpoints = checkpointCoordinator.list(in: layout)
+        var compatibility: [UUID: CheckpointCompatibility] = [:]
+        for manifest in checkpoints {
+            compatibility[manifest.id] = checkpointCoordinator.validate(
+                manifest,
+                definition: definition,
+                layout: layout
+            )
+        }
+        checkpointCompatibility = compatibility
+    }
+
+    func saveCheckpoint(vmID: UUID, bundleRoot: URL) async {
+        guard let checkpointCoordinator,
+              let runtime = await lifecycle?.checkpointRuntime(vmID: vmID) else { return }
+        do {
+            _ = try await checkpointCoordinator.create(
+                vmID: vmID,
+                bundleRoot: bundleRoot,
+                runtime: runtime
+            )
+            checkpointMessage = "Session saved and bound to the current disk generation."
+            if let record = vms.first(where: { $0.id == vmID }) { refreshCheckpoints(for: record) }
+        } catch {
+            checkpointMessage = String(describing: error)
+        }
+    }
+
+    func restoreCheckpoint(_ manifest: CheckpointManifest, bundleRoot: URL, vmID: UUID) async {
+        guard let checkpointCoordinator,
+              let runtime = await lifecycle?.checkpointRuntime(vmID: vmID) else { return }
+        do {
+            _ = try await checkpointCoordinator.restore(
+                manifest,
+                bundleRoot: bundleRoot,
+                runtime: runtime
+            )
+            _ = try await lifecycle?.execute(.resume, vmID: vmID)
+            checkpointMessage = "Saved session restored and resumed."
+        } catch {
+            checkpointMessage = String(describing: error)
+        }
+    }
+
+    func sampleHost() async {
+        let allocations = vms.map { record in
+            AllocatedVM(
+                id: record.id,
+                cpuCount: record.cpuCount,
+                memoryBytes: record.memoryBytes,
+                state: lifecycleStore.snapshots[record.id]?.state ?? .stopped
+            )
+        }
+        do {
+            hostSample = try await hostSampler.sample(allocatedVMs: allocations)
+            hostMessage = nil
+        } catch {
+            hostMessage = error.localizedDescription
+        }
+    }
+
+    func operations(status: OperationStatus? = nil, limit: Int = 100) -> [OperationRecord] {
+        guard let catalog else { return [] }
+        return (try? OperationJournal(catalog: catalog).records(status: status, limit: limit)) ?? []
+    }
+
+    func interruptedOperations() -> [OperationRecord] {
+        guard let catalog else { return [] }
+        return (try? OperationJournal(catalog: catalog).interruptedOperations()) ?? []
+    }
+
+    func recoverInterruptedOperation(id: UUID) {
+        guard let catalog else { return }
+        do {
+            try OperationJournal(catalog: catalog).finish(
+                id: id,
+                outcome: .cancelled,
+                errorCategory: "hostRestart",
+                errorDetail: "Recovered as cancelled after relaunch; artifacts remain intact."
+            )
+        } catch {
+            hostMessage = error.localizedDescription
+        }
+    }
+
+    func addISOFromPanel() {
+        let panel = NSOpenPanel()
+        panel.title = "Add Installation ISO"
+        panel.allowsMultipleSelection = true
+        panel.canChooseDirectories = false
+        panel.allowedContentTypes = [UTType(filenameExtension: "iso") ?? .data]
+        guard panel.runModal() == .OK else { return }
+        for url in panel.urls { _ = try? addISO(at: url) }
+    }
+
+    func importBundleFromPanel() {
+        let panel = NSOpenPanel()
+        panel.title = "Import Virtual Machine Bundle"
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        importVM(from: url)
+    }
+
+    func usePreset(_ preset: VMPreset) {
+        selectedPreset = preset
+        showCreationWizard = true
+    }
+
+    func savePreset(_ preset: VMPreset) {
+        guard let catalog else { return }
+        _ = try? catalog.upsertPreset(preset)
+        try? refresh()
     }
 
     var runningVMCount: Int {

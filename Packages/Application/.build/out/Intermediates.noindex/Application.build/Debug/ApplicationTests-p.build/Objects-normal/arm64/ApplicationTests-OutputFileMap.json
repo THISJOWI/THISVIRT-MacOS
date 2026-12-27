@@ -36,6 +36,16 @@
     "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Application.build/Debug/ApplicationTests-p.build/Objects-normal/arm64/DeviceChangeCoordinatorTests.swiftdeps",
     "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Application.build/Debug/ApplicationTests-p.build/Objects-normal/arm64/DeviceChangeCoordinatorTests~partial.swiftmodule"
   },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/Tests/ApplicationTests/FaultInjectionRecoveryTests.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Application.build/Debug/ApplicationTests-p.build/Objects-normal/arm64/FaultInjectionRecoveryTests.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Application.build/Debug/ApplicationTests-p.build/Objects-normal/arm64/FaultInjectionRecoveryTests.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Application.build/Debug/ApplicationTests-p.build/Objects-normal/arm64/FaultInjectionRecoveryTests.dia",
+    "index-unit-output-path" : "/Application.build/Debug/ApplicationTests-p.build/Objects-normal/arm64/FaultInjectionRecoveryTests.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Application.build/Debug/ApplicationTests-p.build/Objects-normal/arm64/FaultInjectionRecoveryTests.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Application.build/Debug/ApplicationTests-p.build/Objects-normal/arm64/FaultInjectionRecoveryTests.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Application.build/Debug/ApplicationTests-p.build/Objects-normal/arm64/FaultInjectionRecoveryTests.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Application.build/Debug/ApplicationTests-p.build/Objects-normal/arm64/FaultInjectionRecoveryTests~partial.swiftmodule"
+  },
   "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/Tests/ApplicationTests/StorageServiceTests.swift" : {
     "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Application.build/Debug/ApplicationTests-p.build/Objects-normal/arm64/StorageServiceTests.swiftconstvalues",
     "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Application.build/Debug/ApplicationTests-p.build/Objects-normal/arm64/StorageServiceTests.d",

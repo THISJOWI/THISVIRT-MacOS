@@ -1,0 +1,64 @@
+{
+  "buildCommand" : {
+    "command" : "build",
+    "skipDependencies" : false,
+    "style" : "buildOnly"
+  },
+  "configuredTargets" : [
+    {
+      "guid" : "c23005dc0d8d7bb273696a447287d5b1af5be98d166f29d9c6c5056d9b8de90a"
+    }
+  ],
+  "containerPath" : "/Users/joel/Workspace/projects/thisvirt/macos/ThisVirt.xcodeproj",
+  "continueBuildingAfterErrors" : false,
+  "dependencyScope" : "workspace",
+  "enableIndexBuildArena" : false,
+  "hideShellScriptEnvironment" : false,
+  "parameters" : {
+    "action" : "build",
+    "activeArchitecture" : "arm64",
+    "activeRunDestination" : {
+      "disableOnlyActiveArch" : false,
+      "hostTargetedPlatform" : null,
+      "platform" : "macosx",
+      "sdk" : "macosx27.3",
+      "sdkVariant" : "macos",
+      "supportedArchitectures" : [
+        "arm64e",
+        "arm64",
+        "x86_64"
+      ],
+      "targetArchitecture" : "arm64"
+    },
+    "arenaInfo" : {
+      "buildIntermediatesPath" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex",
+      "buildProductsPath" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Products",
+      "derivedDataPath" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData",
+      "indexDataStoreFolderPath" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Index.noindex/DataStore",
+      "indexEnableDataStore" : true,
+      "indexPCHPath" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Index.noindex/PrecompiledHeaders",
+      "pchPath" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/PrecompiledHeaders"
+    },
+    "configurationName" : "Release",
+    "overrides" : {
+      "commandLine" : {
+        "table" : {
+          "ARCHS" : "arm64"
+        }
+      },
+      "synthesized" : {
+        "table" : {
+          "ACTION" : "build",
+          "ENABLE_PREVIEWS" : "NO",
+          "ENABLE_XOJIT_PREVIEWS" : "YES"
+        }
+      }
+    }
+  },
+  "schemeCommand" : "launch",
+  "showNonLoggedProgress" : true,
+  "useDryRun" : false,
+  "useImplicitDependencies" : true,
+  "useLegacyBuildLocations" : false,
+  "useParallelTargets" : true
+}

@@ -36,6 +36,9 @@ struct VMCreationSmoke {
     }
 
     private static func run(_ options: Options) async throws -> Int32 {
+        if let rows = options.perfRows {
+            return try runPerf(rows: rows, library: options.library)
+        }
         let fileManager = FileManager.default
         try fileManager.createDirectory(at: options.library, withIntermediateDirectories: true)
         let catalogDir = options.library.appendingPathComponent(".catalog")
@@ -174,6 +177,29 @@ struct VMCreationSmoke {
 
         let paused = try await lifecycle.execute(.pause, vmID: created.definition.id)
         log("after pause: \(paused.state.rawValue)")
+
+        // Phase 9 checkpoint evidence: validate save/restore support and bind
+        // a saved session to the current configuration revision and disks.
+        if let checkpoints = await lifecycle.checkpointRuntime(vmID: created.definition.id) {
+            do {
+                try await checkpoints.validateSaveRestoreSupport()
+                log("checkpoint save/restore support: OK")
+                let coordinator = CheckpointCoordinator(catalog: catalog)
+                let manifest = try await coordinator.create(
+                    vmID: created.definition.id,
+                    bundleRoot: created.layout.root,
+                    runtime: checkpoints
+                )
+                log("checkpoint created: \(manifest.id.uuidString.prefix(8)) rev \(manifest.configurationRevision) disks \(manifest.diskGenerations.count)")
+                let layout = BundleLayout(root: created.layout.root)
+                let current = try VMRepository().load(bundleRoot: created.layout.root)
+                let compatibility = coordinator.validate(manifest, definition: current, layout: layout)
+                log("checkpoint compatibility (matching): \(compatibility == .compatible ? "compatible" : "incompatible")")
+            } catch {
+                log("checkpoint save/restore: not available for this configuration — \(error)")
+            }
+        }
+
         let resumed = try await lifecycle.execute(.resume, vmID: created.definition.id)
         log("after resume: \(resumed.state.rawValue)")
 
@@ -215,6 +241,19 @@ struct VMCreationSmoke {
             _ = try await lifecycle.execute(.forceStop, vmID: created.definition.id)
         }
         log("disk boot: stopped")
+
+        // Checkpoint revision binding: boot source changed to disk (rev 2), so
+        // the rev 1 checkpoint must be rejected as incompatible.
+        let checkpointStore = CheckpointCoordinator(catalog: catalog)
+        if let saved = checkpointStore.list(in: created.layout).first {
+            let current = try VMRepository().load(bundleRoot: created.layout.root)
+            let compatibility = checkpointStore.validate(
+                saved,
+                definition: current,
+                layout: created.layout
+            )
+            log("checkpoint compatibility after revision change: \(compatibility == .compatible ? "compatible" : "incompatible (correctly rejected)")")
+        }
 
         // Phase 6 storage evidence: COW clone, offline growth, export/import.
         let storage = StorageService(catalog: catalog, libraryRoot: options.library)
@@ -279,6 +318,53 @@ struct VMCreationSmoke {
         return 0
     }
 
+    /// Performance baseline measurements (plan §12, §18 Phase 12).
+    private static func runPerf(rows: Int, library: URL) throws -> Int32 {
+        let perfRoot = library.appendingPathComponent(".perf-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: perfRoot) }
+        let catalog = try CatalogStore(directory: perfRoot)
+        let startInsert = Date()
+        for index in 0..<rows {
+            try catalog.upsert(CatalogVMRecord(
+                id: UUID(),
+                name: index % 5 == 0 ? "Ubuntu-\(index)" : "Fedora-\(index)",
+                guestKind: .linux,
+                guestLabel: index % 5 == 0 ? "Ubuntu 24.04 LTS (ARM64)" : "Fedora 41 (ARM64)",
+                architecture: .arm64,
+                cpuCount: 2,
+                memoryBytes: 4 * 1024 * 1024 * 1024,
+                revision: 1,
+                schemaVersion: 1,
+                bundlePath: "VM-\(index).thisvirt"
+            ))
+        }
+        let insertMs = Date().timeIntervalSince(startInsert) * 1000
+        let startSearch = Date()
+        let matches = try catalog.vms(matching: "ubuntu")
+        let searchMs = Date().timeIntervalSince(startSearch) * 1000
+
+        let repo = VMRepository()
+        let definition = VMDefinition(
+            name: "Manifest Benchmark",
+            guest: GuestProfile(kind: .linux, label: "Linux"),
+            cpuCount: 2, memoryBytes: 4 * 1024 * 1024 * 1024,
+            boot: BootSpec(source: .disk, efiVariablesPath: "efi/variables"),
+            disks: [DiskAttachment(diskID: UUID())],
+            adapters: [NetworkAdapter(mode: .nat)]
+        )
+        let startManifest = Date()
+        for _ in 0..<100 {
+            try repo.save(definition, bundleRoot: perfRoot)
+            _ = try repo.load(bundleRoot: perfRoot)
+        }
+        let manifestMs = Date().timeIntervalSince(startManifest) * 1000
+
+        log(String(format: "perf rows=\(rows) catalogInsert=%.1fms search='ubuntu'=%d in %.2fms manifestRoundTrip100=%.1fms",
+                   insertMs, matches.count, searchMs, manifestMs))
+        log("result: PERF_OK")
+        return 0
+    }
+
     private static func describe(_ event: RuntimeEvent) -> String {
         switch event {
         case .state(let state, let error):
@@ -303,6 +389,7 @@ private struct Options {
     var diskGB = 4
     var name = "Smoke-Linux"
     var validateOnly = false
+    var perfRows: Int?
 
     static let usage = """
     usage: vm-creation-smoke --library <dir> --iso <path> [--seconds <n>]
@@ -328,15 +415,19 @@ private struct Options {
             case "--disk-gb": options.diskGB = Int(try value(for: argument)) ?? options.diskGB
             case "--name": options.name = try value(for: argument)
             case "--validate-only": options.validateOnly = true
+            case "--perf": options.perfRows = Int(try value(for: argument))
             default: throw SmokeError.message("unknown argument: \(argument)\n\(usage)")
             }
             index += 1
         }
-        guard let library, let iso else {
-            throw SmokeError.message("--library and --iso are required\n\(usage)")
+        guard let library else {
+            throw SmokeError.message("--library is required\n\(usage)")
+        }
+        if options.perfRows == nil && iso == nil {
+            throw SmokeError.message("--iso is required unless --perf is used\n\(usage)")
         }
         options.library = library
-        options.iso = iso
+        options.iso = iso ?? ""
         return options
     }
 }

@@ -1,0 +1,12 @@
+{
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Sources/AppleBackend/AppleBackend.swift" : {
+    "abi-baseline-json" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/x86_64/AppleBackend.abi.json",
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/x86_64/AppleBackend-primary.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/x86_64/AppleBackend-primary.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/x86_64/AppleBackend-primary.dia",
+    "objc-header" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/x86_64/AppleBackend-Swift.h",
+    "swiftdoc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/x86_64/AppleBackend.swiftdoc",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/x86_64/AppleBackend.swiftmodule",
+    "swiftsourceinfo" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/x86_64/AppleBackend.swiftsourceinfo"
+  }
+}

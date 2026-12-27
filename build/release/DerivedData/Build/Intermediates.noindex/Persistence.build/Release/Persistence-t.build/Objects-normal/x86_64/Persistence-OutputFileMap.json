@@ -1,0 +1,36 @@
+{
+  "" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/Persistence-primary.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/Persistence-primary.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/Persistence-primary.dia",
+    "emit-module-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/Persistence-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/Persistence-primary-emit-module.dia",
+    "pch" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/Persistence-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/Persistence-primary.swiftdeps"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence/Sources/Persistence/CatalogStore.swift" : {
+    "index-unit-output-path" : "/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/CatalogStore.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/CatalogStore.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/CatalogStore.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence/Sources/Persistence/ManifestMigrator.swift" : {
+    "index-unit-output-path" : "/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/ManifestMigrator.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/ManifestMigrator.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/ManifestMigrator.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence/Sources/Persistence/Persistence.swift" : {
+    "index-unit-output-path" : "/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/Persistence.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/Persistence.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/Persistence.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence/Sources/Persistence/SQLDatabase.swift" : {
+    "index-unit-output-path" : "/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/SQLDatabase.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/SQLDatabase.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/SQLDatabase.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence/Sources/Persistence/VMRepository.swift" : {
+    "index-unit-output-path" : "/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/VMRepository.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/VMRepository.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/VMRepository.o"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Application.build/Release/Application-t.build/Objects-normal/x86_64/Application-primary.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Application.build/Release/Application-t.build/Objects-normal/x86_64/Application-primary.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Application.build/Release/Application-t.build/Objects-normal/x86_64/Application-primary.dia",
+    "emit-module-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Application.build/Release/Application-t.build/Objects-normal/x86_64/Application-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Application.build/Release/Application-t.build/Objects-normal/x86_64/Application-primary-emit-module.dia",
+    "pch" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Application.build/Release/Application-t.build/Objects-normal/x86_64/Application-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Application.build/Release/Application-t.build/Objects-normal/x86_64/Application-primary.swiftdeps"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/Sources/Application/Application.swift" : {
+    "index-unit-output-path" : "/Application.build/Release/Application-t.build/Objects-normal/x86_64/Application.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Application.build/Release/Application-t.build/Objects-normal/x86_64/Application.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Application.build/Release/Application-t.build/Objects-normal/x86_64/Application.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/Sources/Application/ArtifactResolution.swift" : {
+    "index-unit-output-path" : "/Application.build/Release/Application-t.build/Objects-normal/x86_64/ArtifactResolution.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Application.build/Release/Application-t.build/Objects-normal/x86_64/ArtifactResolution.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Application.build/Release/Application-t.build/Objects-normal/x86_64/ArtifactResolution.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/Sources/Application/CheckpointCoordinator.swift" : {
+    "index-unit-output-path" : "/Application.build/Release/Application-t.build/Objects-normal/x86_64/CheckpointCoordinator.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Application.build/Release/Application-t.build/Objects-normal/x86_64/CheckpointCoordinator.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Application.build/Release/Application-t.build/Objects-normal/x86_64/CheckpointCoordinator.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/Sources/Application/DeviceChangeCoordinator.swift" : {
+    "index-unit-output-path" : "/Application.build/Release/Application-t.build/Objects-normal/x86_64/DeviceChangeCoordinator.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Application.build/Release/Application-t.build/Objects-normal/x86_64/DeviceChangeCoordinator.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Application.build/Release/Application-t.build/Objects-normal/x86_64/DeviceChangeCoordinator.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/Sources/Application/StorageService.swift" : {
+    "index-unit-output-path" : "/Application.build/Release/Application-t.build/Objects-normal/x86_64/StorageService.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Application.build/Release/Application-t.build/Objects-normal/x86_64/StorageService.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Application.build/Release/Application-t.build/Objects-normal/x86_64/StorageService.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/Sources/Application/VMCreationCoordinator.swift" : {
+    "index-unit-output-path" : "/Application.build/Release/Application-t.build/Objects-normal/x86_64/VMCreationCoordinator.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Application.build/Release/Application-t.build/Objects-normal/x86_64/VMCreationCoordinator.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Application.build/Release/Application-t.build/Objects-normal/x86_64/VMCreationCoordinator.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/Sources/Application/VMLifecycleCoordinator.swift" : {
+    "index-unit-output-path" : "/Application.build/Release/Application-t.build/Objects-normal/x86_64/VMLifecycleCoordinator.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Application.build/Release/Application-t.build/Objects-normal/x86_64/VMLifecycleCoordinator.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Application.build/Release/Application-t.build/Objects-normal/x86_64/VMLifecycleCoordinator.o"
+  }
+}

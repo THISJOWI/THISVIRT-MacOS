@@ -7,7 +7,7 @@
       "projects" : [
         "5d8d11ffa84bab4803f3f590f31704b717d35f96e0bac51cf5f8005959a59214",
         "24e98966d06e6aff210e0c55463c5550cfd2b46184459ba59473f79f4a84b363",
-        "f33607bc7cb0f7f58c14dc9b5a91a76bde67482f3e820688dfc78e34e34fb950",
+        "76357f635c711308d7d2e4a21ad8a8afb5ac31874aac590f67e57e7c58227a59",
         "9be50c9af5667e14423049944b52165eddf2f8ff7c2c86543b285576fcf0b7b0",
         "aaafa5600cb42f25669fe0d41a9408f064ce9cc7c1cd1b9bbb095dd5c565a38b",
         "b347a9166dfa87e08d220bf7c49b11b0e0f289ffb7b55e429df80b446ded4bb8",
@@ -18,7 +18,7 @@
         "b637cf549004ecfbcb2f42ff7b9a391c22096a0dda6e382f9e5fa0da97a3378b"
       ]
     },
-    "signature" : "d058677bff327b68313ec6cd3de83bc6dbf183df9975284cbe86c929bdb1a14a",
+    "signature" : "e079148805b3d740a64340661295d46c6b3ec12e47c1c294d580b9ac0e63b6be",
     "type" : "workspace"
   },
   {
@@ -2614,6 +2614,14 @@
               {
                 "fileType" : "sourcecode.swift",
                 "guid" : "PACKAGE:application::MAINGROUP::REF_2::REF_2",
+                "name" : "FaultInjectionRecoveryTests.swift",
+                "path" : "FaultInjectionRecoveryTests.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:application::MAINGROUP::REF_2::REF_3",
                 "name" : "StorageServiceTests.swift",
                 "path" : "StorageServiceTests.swift",
                 "sourceTree" : "<group>",
@@ -2621,7 +2629,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:application::MAINGROUP::REF_2::REF_3",
+                "guid" : "PACKAGE:application::MAINGROUP::REF_2::REF_4",
                 "name" : "VMCreationCoordinatorTests.swift",
                 "path" : "VMCreationCoordinatorTests.swift",
                 "sourceTree" : "<group>",
@@ -2629,7 +2637,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:application::MAINGROUP::REF_2::REF_4",
+                "guid" : "PACKAGE:application::MAINGROUP::REF_2::REF_5",
                 "name" : "VMLifecycleCoordinatorTests.swift",
                 "path" : "VMLifecycleCoordinatorTests.swift",
                 "sourceTree" : "<group>",
@@ -2819,7 +2827,7 @@
       "projectIsPackage" : "true",
       "projectName" : "Application",
       "targets" : [
-        "b849a04e34384e60408f824e259f1e98c915462fbf4e5b5500fc13a09701139b",
+        "3efde7bd1eeb24c3d119f13a77b651993bde9ecb39a46bc0b51f940c02d041a5",
         "bfb8648bc971a6bb795ee0ecc41c2e0d79ae217eb0704c82f98537399242905f",
         "8d76ff8fbb5a2ed94b200ff9a2007ddcd2b6405091edefbe7945a698a2ce36ec",
         "0f03fcdd8f84d1dc589b8c654cfd93a0000aab6680c0e8bda6e0acc669161172",
@@ -2830,7 +2838,7 @@
         "13a4eafbb3441e669a26cfd7ad7d37babaf700ebce3712d29991f7db275730c9"
       ]
     },
-    "signature" : "f33607bc7cb0f7f58c14dc9b5a91a76bde67482f3e820688dfc78e34e34fb950",
+    "signature" : "76357f635c711308d7d2e4a21ad8a8afb5ac31874aac590f67e57e7c58227a59",
     "type" : "project"
   },
   {
@@ -3049,6 +3057,15 @@
 
               ],
               "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:application::MAINGROUP::REF_2::REF_5",
+              "guid" : "PACKAGE-PRODUCT:application_ApplicationTests.ApplicationTests::BUILDPHASE_0::5",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-PRODUCT:application_ApplicationTests.ApplicationTests::BUILDPHASE_0",
@@ -3196,7 +3213,7 @@
       "productTypeIdentifier" : "com.apple.product-type.bundle.unit-test",
       "type" : "standard"
     },
-    "signature" : "b849a04e34384e60408f824e259f1e98c915462fbf4e5b5500fc13a09701139b",
+    "signature" : "3efde7bd1eeb24c3d119f13a77b651993bde9ecb39a46bc0b51f940c02d041a5",
     "type" : "target"
   },
   {

@@ -1,0 +1,21 @@
+{
+  "" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Monitoring.build/Release/Monitoring-t.build/Objects-normal/x86_64/Monitoring-primary.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Monitoring.build/Release/Monitoring-t.build/Objects-normal/x86_64/Monitoring-primary.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Monitoring.build/Release/Monitoring-t.build/Objects-normal/x86_64/Monitoring-primary.dia",
+    "emit-module-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Monitoring.build/Release/Monitoring-t.build/Objects-normal/x86_64/Monitoring-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Monitoring.build/Release/Monitoring-t.build/Objects-normal/x86_64/Monitoring-primary-emit-module.dia",
+    "pch" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Monitoring.build/Release/Monitoring-t.build/Objects-normal/x86_64/Monitoring-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Monitoring.build/Release/Monitoring-t.build/Objects-normal/x86_64/Monitoring-primary.swiftdeps"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/Sources/Monitoring/HostSampler.swift" : {
+    "index-unit-output-path" : "/Monitoring.build/Release/Monitoring-t.build/Objects-normal/x86_64/HostSampler.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Monitoring.build/Release/Monitoring-t.build/Objects-normal/x86_64/HostSampler.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Monitoring.build/Release/Monitoring-t.build/Objects-normal/x86_64/HostSampler.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/Sources/Monitoring/Monitoring.swift" : {
+    "index-unit-output-path" : "/Monitoring.build/Release/Monitoring-t.build/Objects-normal/x86_64/Monitoring.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Monitoring.build/Release/Monitoring-t.build/Objects-normal/x86_64/Monitoring.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Monitoring.build/Release/Monitoring-t.build/Objects-normal/x86_64/Monitoring.o"
+  }
+}

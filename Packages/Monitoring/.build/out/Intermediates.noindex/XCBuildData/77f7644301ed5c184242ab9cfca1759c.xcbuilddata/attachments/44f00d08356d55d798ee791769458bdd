@@ -1,0 +1,29 @@
+{
+  "" : {
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/Monitoring-t.build/Objects-normal/arm64/Monitoring-primary.dia",
+    "emit-module-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/Monitoring-t.build/Objects-normal/arm64/Monitoring-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/Monitoring-t.build/Objects-normal/arm64/Monitoring-primary-emit-module.dia",
+    "pch" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/Monitoring-t.build/Objects-normal/arm64/Monitoring-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/Monitoring-t.build/Objects-normal/arm64/Monitoring-primary.swiftdeps"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/Sources/Monitoring/HostSampler.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/Monitoring-t.build/Objects-normal/arm64/HostSampler.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/Monitoring-t.build/Objects-normal/arm64/HostSampler.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/Monitoring-t.build/Objects-normal/arm64/HostSampler.dia",
+    "index-unit-output-path" : "/Monitoring.build/Debug/Monitoring-t.build/Objects-normal/arm64/HostSampler.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/Monitoring-t.build/Objects-normal/arm64/HostSampler.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/Monitoring-t.build/Objects-normal/arm64/HostSampler.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/Monitoring-t.build/Objects-normal/arm64/HostSampler.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/Monitoring-t.build/Objects-normal/arm64/HostSampler~partial.swiftmodule"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/Sources/Monitoring/Monitoring.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/Monitoring-t.build/Objects-normal/arm64/Monitoring.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/Monitoring-t.build/Objects-normal/arm64/Monitoring.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/Monitoring-t.build/Objects-normal/arm64/Monitoring.dia",
+    "index-unit-output-path" : "/Monitoring.build/Debug/Monitoring-t.build/Objects-normal/arm64/Monitoring.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/Monitoring-t.build/Objects-normal/arm64/Monitoring.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/Monitoring-t.build/Objects-normal/arm64/Monitoring.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/Monitoring-t.build/Objects-normal/arm64/Monitoring.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/Monitoring-t.build/Objects-normal/arm64/Monitoring~partial.swiftmodule"
+  }
+}

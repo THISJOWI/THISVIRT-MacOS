@@ -17,6 +17,8 @@ settings:
     SWIFT_STRICT_CONCURRENCY: complete
     ENABLE_HARDENED_RUNTIME: YES
     CODE_SIGN_STYLE: Automatic
+    # Apple Silicon only: Virtualization guest APIs are arm64-only in the SDK.
+    ARCHS: arm64
     # Phase 1: no App Sandbox / distribution entitlements yet (plan §16 — release channel review in Phase 11/12).
 
 packages:

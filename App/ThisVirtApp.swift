@@ -25,6 +25,20 @@ struct ThisVirtApp: App {
                     environment.showCreationWizard = true
                 }
                 .keyboardShortcut("n")
+                Button("Import Virtual Machine Bundle…") {
+                    environment.importBundleFromPanel()
+                }
+                Button("Add ISO Image…") {
+                    environment.addISOFromPanel()
+                }
+            }
+            CommandMenu("Navigate") {
+                Button("Overview") { environment.navigateToSection = "Overview" }
+                    .keyboardShortcut("1")
+                Button("Virtual Machines") { environment.navigateToSection = "Virtual Machines" }
+                    .keyboardShortcut("2")
+                Button("Activity") { environment.navigateToSection = "Activity" }
+                    .keyboardShortcut("3")
             }
         }
 

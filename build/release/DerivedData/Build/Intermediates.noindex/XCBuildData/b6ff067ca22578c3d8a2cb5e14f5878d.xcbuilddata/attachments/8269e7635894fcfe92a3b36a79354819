@@ -1,0 +1,26 @@
+{
+  "" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Networking.build/Release/Networking-t.build/Objects-normal/x86_64/Networking-primary.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Networking.build/Release/Networking-t.build/Objects-normal/x86_64/Networking-primary.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Networking.build/Release/Networking-t.build/Objects-normal/x86_64/Networking-primary.dia",
+    "emit-module-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Networking.build/Release/Networking-t.build/Objects-normal/x86_64/Networking-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Networking.build/Release/Networking-t.build/Objects-normal/x86_64/Networking-primary-emit-module.dia",
+    "pch" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Networking.build/Release/Networking-t.build/Objects-normal/x86_64/Networking-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Networking.build/Release/Networking-t.build/Objects-normal/x86_64/Networking-primary.swiftdeps"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking/Sources/Networking/NetworkRegistry.swift" : {
+    "index-unit-output-path" : "/Networking.build/Release/Networking-t.build/Objects-normal/x86_64/NetworkRegistry.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Networking.build/Release/Networking-t.build/Objects-normal/x86_64/NetworkRegistry.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Networking.build/Release/Networking-t.build/Objects-normal/x86_64/NetworkRegistry.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking/Sources/Networking/Networking.swift" : {
+    "index-unit-output-path" : "/Networking.build/Release/Networking-t.build/Objects-normal/x86_64/Networking.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Networking.build/Release/Networking-t.build/Objects-normal/x86_64/Networking.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Networking.build/Release/Networking-t.build/Objects-normal/x86_64/Networking.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking/Sources/Networking/VmnetCoordinator.swift" : {
+    "index-unit-output-path" : "/Networking.build/Release/Networking-t.build/Objects-normal/x86_64/VmnetCoordinator.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Networking.build/Release/Networking-t.build/Objects-normal/x86_64/VmnetCoordinator.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Networking.build/Release/Networking-t.build/Objects-normal/x86_64/VmnetCoordinator.o"
+  }
+}

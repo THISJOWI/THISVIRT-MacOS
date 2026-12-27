@@ -117,7 +117,7 @@ struct CatalogStoreTests {
     func networkInventory() throws {
         let (store, directory) = try makeStore()
         defer { try? FileManager.default.removeItem(at: directory) }
-        #expect(try store.schemaVersion() == 3)
+        #expect(try store.schemaVersion() >= 3)
         let network = NetworkCatalogRecord(name: "Lab LAN", mode: "hostOnly", subnetCIDR: "192.168.100.0/24")
         try store.upsertNetwork(network)
 
@@ -126,6 +126,29 @@ struct CatalogStoreTests {
         #expect(try reopened.networks().first?.subnetCIDR == "192.168.100.0/24")
         try reopened.removeNetwork(id: network.id)
         #expect(try reopened.networks().isEmpty)
+    }
+
+    @Test("Built-in presets seed once and custom presets round-trip")
+    func presetsRoundTrip() throws {
+        let (store, directory) = try makeStore()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        #expect(try store.schemaVersion() == 4)
+
+        try store.seedBuiltInPresetsIfEmpty()
+        #expect(try store.presets().count == VMPreset.builtIns.count)
+        try store.seedBuiltInPresetsIfEmpty()
+        #expect(try store.presets().count == VMPreset.builtIns.count)
+
+        let custom = VMPreset(
+            name: "Lab VM",
+            guest: GuestProfile(kind: .linux, label: "Rocky 10 (ARM64)"),
+            cpuCount: 2, memoryBytes: 4 * 1024 * 1024 * 1024,
+            diskSizeBytes: 16 * 1024 * 1024 * 1024
+        )
+        try store.upsertPreset(custom)
+        #expect(try store.presets().contains { $0.name == "Lab VM" })
+        try store.removePreset(id: custom.id)
+        #expect(!(try store.presets().contains { $0.id == custom.id }))
     }
 
     @Test("ISO records can be listed and removed without touching files")

@@ -1,0 +1,26 @@
+{
+  "" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Console.build/Release/Console-t.build/Objects-normal/arm64/Console-primary.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Console.build/Release/Console-t.build/Objects-normal/arm64/Console-primary.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Console.build/Release/Console-t.build/Objects-normal/arm64/Console-primary.dia",
+    "emit-module-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Console.build/Release/Console-t.build/Objects-normal/arm64/Console-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Console.build/Release/Console-t.build/Objects-normal/arm64/Console-primary-emit-module.dia",
+    "pch" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Console.build/Release/Console-t.build/Objects-normal/arm64/Console-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Console.build/Release/Console-t.build/Objects-normal/arm64/Console-primary.swiftdeps"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/Sources/Console/Console.swift" : {
+    "index-unit-output-path" : "/Console.build/Release/Console-t.build/Objects-normal/arm64/Console.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Console.build/Release/Console-t.build/Objects-normal/arm64/Console.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Console.build/Release/Console-t.build/Objects-normal/arm64/Console.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/Sources/Console/ConsoleDisplaySizing.swift" : {
+    "index-unit-output-path" : "/Console.build/Release/Console-t.build/Objects-normal/arm64/ConsoleDisplaySizing.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Console.build/Release/Console-t.build/Objects-normal/arm64/ConsoleDisplaySizing.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Console.build/Release/Console-t.build/Objects-normal/arm64/ConsoleDisplaySizing.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/Sources/Console/ConsoleHostView.swift" : {
+    "index-unit-output-path" : "/Console.build/Release/Console-t.build/Objects-normal/arm64/ConsoleHostView.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Console.build/Release/Console-t.build/Objects-normal/arm64/ConsoleHostView.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Console.build/Release/Console-t.build/Objects-normal/arm64/ConsoleHostView.o"
+  }
+}

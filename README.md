@@ -45,6 +45,12 @@ swift test --package-path Packages/Domain
 # Phase 3 creation smoke (signs with the virtualization entitlement)
 ./Scripts/run-creation-smoke.sh --library /tmp/thisvirt-smoke --iso /path/to/arm64.iso
 ./Scripts/run-creation-smoke.sh --library /tmp/thisvirt-smoke --iso /path/to/arm64.iso --validate-only
+
+# Phase 7 vmnet/bridged gate, full CI, performance baseline and packaging
+./Scripts/run-vmnet-spike.sh
+./Scripts/ci.sh
+./Scripts/perf-baseline.sh /tmp/thisvirt-perf
+./Scripts/package-release.sh 0.1.0-dev
 ```
 
 ## Status
@@ -102,4 +108,26 @@ swift test --package-path Packages/Domain
   and deferred staging, and Devices sheet with preview and safe-eject guidance.
   74 package tests + 3 app fixture tests green; signed smoke verified live
   share update/removal, tag-mismatch refusal and USB attach/detach on host.
-- **Next: Phase 9 (Checkpoints)** — offline copies and saved-state validation.
+- **Phase 9 (Checkpoints)** — done: `VZMachine` save/restore support,
+  `CheckpointCoordinator` with disk-generation fingerprints (size, mtime,
+  head/tail SHA-256) and configuration-revision binding, mismatch rejection,
+  offline copies including checkpoint files, and Checkpoint UI. 79 package
+  tests + 3 app fixture tests green; signed smoke saved a real paused session
+  and correctly rejected it after the boot-source revision changed.
+- **Phase 10 (Product refinement)** — done: `Monitoring` host sampler (counter
+  reset handling, allocation summaries), Overview, Activity with interrupted
+  operation recovery, Templates/presets (catalog schema v4), Settings capability
+  report, native File/Navigate commands and accessibility labels. 85 package
+  tests + 3 app fixture tests green.
+- **Phase 11 (Reliability)** — done: fault-injection and restart-replay tests,
+  migration chain tests (catalog v0→4, future-version rejection), systematic
+  review (`REVIEW-NOTES.md`) and release-channel entitlement review
+  (`RELEASE-CHANNEL-REVIEW.md`). 90 package tests + 3 app fixture tests green.
+- **Phase 12 (Release)** — done: `Scripts/ci.sh` + `.github/workflows/ci.yml`,
+  `Scripts/package-release.sh` (Release, arm64-only, signing/notarization hook),
+  `Scripts/perf-baseline.sh`, `COMPATIBILITY-REPORT.md`,
+  `PERFORMANCE-BASELINE.md`, `RELEASE-CHECKLIST.md`. Full CI green; ad-hoc
+  release ZIP packaged with `com.apple.security.virtualization`.
+  Public distribution still requires Developer ID signing/notarization, a host
+  IPSW for macOS guest verification, and a two-guest vmnet connectivity run
+  (documented in `RELEASE-CHECKLIST.md`).

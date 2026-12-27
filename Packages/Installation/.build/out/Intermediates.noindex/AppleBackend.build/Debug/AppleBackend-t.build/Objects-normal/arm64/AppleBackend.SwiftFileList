@@ -3,5 +3,6 @@
 /Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Sources/AppleBackend/VZArtifactFactories.swift
 /Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Sources/AppleBackend/VZCapabilityProvider.swift
 /Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Sources/AppleBackend/VZConfigurationBuilder.swift
+/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Sources/AppleBackend/VZMachine+Checkpoints.swift
 /Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Sources/AppleBackend/VZMachine+Devices.swift
 /Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Sources/AppleBackend/VZRuntime.swift

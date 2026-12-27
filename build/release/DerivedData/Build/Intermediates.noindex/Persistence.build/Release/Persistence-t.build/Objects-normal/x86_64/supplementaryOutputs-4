@@ -1,0 +1,12 @@
+{
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence/Sources/Persistence/CatalogStore.swift" : {
+    "abi-baseline-json" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/Persistence.abi.json",
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/Persistence-primary.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/Persistence-primary.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/Persistence-primary.dia",
+    "objc-header" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/Persistence-Swift.h",
+    "swiftdoc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/Persistence.swiftdoc",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/Persistence.swiftmodule",
+    "swiftsourceinfo" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Persistence.build/Release/Persistence-t.build/Objects-normal/x86_64/Persistence.swiftsourceinfo"
+  }
+}

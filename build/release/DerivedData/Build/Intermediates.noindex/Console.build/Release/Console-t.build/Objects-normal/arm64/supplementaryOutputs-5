@@ -1,0 +1,12 @@
+{
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/Sources/Console/Console.swift" : {
+    "abi-baseline-json" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Console.build/Release/Console-t.build/Objects-normal/arm64/Console.abi.json",
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Console.build/Release/Console-t.build/Objects-normal/arm64/Console-primary.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Console.build/Release/Console-t.build/Objects-normal/arm64/Console-primary.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Console.build/Release/Console-t.build/Objects-normal/arm64/Console-primary.dia",
+    "objc-header" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Console.build/Release/Console-t.build/Objects-normal/arm64/Console-Swift.h",
+    "swiftdoc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Console.build/Release/Console-t.build/Objects-normal/arm64/Console.swiftdoc",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Console.build/Release/Console-t.build/Objects-normal/arm64/Console.swiftmodule",
+    "swiftsourceinfo" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Console.build/Release/Console-t.build/Objects-normal/arm64/Console.swiftsourceinfo"
+  }
+}

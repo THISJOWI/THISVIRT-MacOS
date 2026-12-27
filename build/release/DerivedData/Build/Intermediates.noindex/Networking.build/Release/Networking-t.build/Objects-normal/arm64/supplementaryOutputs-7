@@ -1,0 +1,12 @@
+{
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Networking/Sources/Networking/NetworkRegistry.swift" : {
+    "abi-baseline-json" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Networking.build/Release/Networking-t.build/Objects-normal/arm64/Networking.abi.json",
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Networking.build/Release/Networking-t.build/Objects-normal/arm64/Networking-primary.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Networking.build/Release/Networking-t.build/Objects-normal/arm64/Networking-primary.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Networking.build/Release/Networking-t.build/Objects-normal/arm64/Networking-primary.dia",
+    "objc-header" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Networking.build/Release/Networking-t.build/Objects-normal/arm64/Networking-Swift.h",
+    "swiftdoc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Networking.build/Release/Networking-t.build/Objects-normal/arm64/Networking.swiftdoc",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Networking.build/Release/Networking-t.build/Objects-normal/arm64/Networking.swiftmodule",
+    "swiftsourceinfo" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Networking.build/Release/Networking-t.build/Objects-normal/arm64/Networking.swiftsourceinfo"
+  }
+}

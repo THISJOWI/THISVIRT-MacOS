@@ -1,0 +1,91 @@
+{
+  "" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/ThisVirt-primary.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/ThisVirt-primary.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/ThisVirt-primary.dia",
+    "emit-module-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/ThisVirt-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/ThisVirt-primary-emit-module.dia",
+    "pch" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/ThisVirt-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/ThisVirt-primary.swiftdeps"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/App/ActivityView.swift" : {
+    "index-unit-output-path" : "/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/ActivityView.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/ActivityView.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/ActivityView.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/App/AppQuitGuard.swift" : {
+    "index-unit-output-path" : "/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/AppQuitGuard.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/AppQuitGuard.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/AppQuitGuard.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/App/CheckpointPanel.swift" : {
+    "index-unit-output-path" : "/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/CheckpointPanel.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/CheckpointPanel.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/CheckpointPanel.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/App/Composition.swift" : {
+    "index-unit-output-path" : "/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/Composition.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/Composition.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/Composition.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/App/ContentView.swift" : {
+    "index-unit-output-path" : "/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/ContentView.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/ContentView.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/ContentView.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/App/CreationWizardView.swift" : {
+    "index-unit-output-path" : "/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/CreationWizardView.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/CreationWizardView.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/CreationWizardView.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/App/DevicesView.swift" : {
+    "index-unit-output-path" : "/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/DevicesView.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/DevicesView.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/DevicesView.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/App/ISOImagesView.swift" : {
+    "index-unit-output-path" : "/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/ISOImagesView.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/ISOImagesView.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/ISOImagesView.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/App/NetworksView.swift" : {
+    "index-unit-output-path" : "/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/NetworksView.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/NetworksView.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/NetworksView.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/App/OverviewView.swift" : {
+    "index-unit-output-path" : "/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/OverviewView.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/OverviewView.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/OverviewView.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/App/StorageView.swift" : {
+    "index-unit-output-path" : "/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/StorageView.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/StorageView.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/StorageView.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/App/TemplatesView.swift" : {
+    "index-unit-output-path" : "/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/TemplatesView.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/TemplatesView.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/TemplatesView.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/App/ThisVirtApp.swift" : {
+    "index-unit-output-path" : "/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/ThisVirtApp.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/ThisVirtApp.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/ThisVirtApp.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/App/VMDetailView.swift" : {
+    "index-unit-output-path" : "/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/VMDetailView.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/VMDetailView.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/VMDetailView.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/App/VirtualMachinesView.swift" : {
+    "index-unit-output-path" : "/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/VirtualMachinesView.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/VirtualMachinesView.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/VirtualMachinesView.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/DerivedSources/GeneratedAssetSymbols.swift" : {
+    "index-unit-output-path" : "/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/GeneratedAssetSymbols.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/GeneratedAssetSymbols.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/GeneratedAssetSymbols.o"
+  }
+}

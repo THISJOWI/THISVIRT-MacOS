@@ -1,0 +1,31 @@
+{
+  "" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Domain.build/Release/Domain-t.build/Objects-normal/x86_64/Domain-primary.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Domain.build/Release/Domain-t.build/Objects-normal/x86_64/Domain-primary.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Domain.build/Release/Domain-t.build/Objects-normal/x86_64/Domain-primary.dia",
+    "emit-module-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Domain.build/Release/Domain-t.build/Objects-normal/x86_64/Domain-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Domain.build/Release/Domain-t.build/Objects-normal/x86_64/Domain-primary-emit-module.dia",
+    "pch" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Domain.build/Release/Domain-t.build/Objects-normal/x86_64/Domain-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Domain.build/Release/Domain-t.build/Objects-normal/x86_64/Domain-primary.swiftdeps"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/Sources/Domain/Capability.swift" : {
+    "index-unit-output-path" : "/Domain.build/Release/Domain-t.build/Objects-normal/x86_64/Capability.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Domain.build/Release/Domain-t.build/Objects-normal/x86_64/Capability.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Domain.build/Release/Domain-t.build/Objects-normal/x86_64/Capability.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/Sources/Domain/RuntimeState.swift" : {
+    "index-unit-output-path" : "/Domain.build/Release/Domain-t.build/Objects-normal/x86_64/RuntimeState.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Domain.build/Release/Domain-t.build/Objects-normal/x86_64/RuntimeState.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Domain.build/Release/Domain-t.build/Objects-normal/x86_64/RuntimeState.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/Sources/Domain/VMDefinition.swift" : {
+    "index-unit-output-path" : "/Domain.build/Release/Domain-t.build/Objects-normal/x86_64/VMDefinition.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Domain.build/Release/Domain-t.build/Objects-normal/x86_64/VMDefinition.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Domain.build/Release/Domain-t.build/Objects-normal/x86_64/VMDefinition.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/Sources/Domain/Validation.swift" : {
+    "index-unit-output-path" : "/Domain.build/Release/Domain-t.build/Objects-normal/x86_64/Validation.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Domain.build/Release/Domain-t.build/Objects-normal/x86_64/Validation.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Domain.build/Release/Domain-t.build/Objects-normal/x86_64/Validation.o"
+  }
+}

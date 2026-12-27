@@ -1,0 +1,12 @@
+{
+  "/Users/joel/Workspace/projects/thisvirt/macos/App/ActivityView.swift" : {
+    "abi-baseline-json" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/ThisVirt.abi.json",
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/ThisVirt-primary.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/ThisVirt-primary.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/ThisVirt-primary.dia",
+    "objc-header" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/ThisVirt-Swift.h",
+    "swiftdoc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/ThisVirt.swiftdoc",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/ThisVirt.swiftmodule",
+    "swiftsourceinfo" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/ThisVirt.build/Release/ThisVirt.build/Objects-normal/arm64/ThisVirt.swiftsourceinfo"
+  }
+}

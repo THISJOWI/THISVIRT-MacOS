@@ -1,0 +1,4 @@
+module Monitoring {
+header "Monitoring-Swift.h"
+export *
+}

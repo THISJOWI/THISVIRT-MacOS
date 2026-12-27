@@ -1,0 +1,21 @@
+{
+  "" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Devices.build/Release/Devices-t.build/Objects-normal/x86_64/Devices-primary.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Devices.build/Release/Devices-t.build/Objects-normal/x86_64/Devices-primary.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Devices.build/Release/Devices-t.build/Objects-normal/x86_64/Devices-primary.dia",
+    "emit-module-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Devices.build/Release/Devices-t.build/Objects-normal/x86_64/Devices-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Devices.build/Release/Devices-t.build/Objects-normal/x86_64/Devices-primary-emit-module.dia",
+    "pch" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Devices.build/Release/Devices-t.build/Objects-normal/x86_64/Devices-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Devices.build/Release/Devices-t.build/Objects-normal/x86_64/Devices-primary.swiftdeps"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/Sources/Devices/DevicePlanner.swift" : {
+    "index-unit-output-path" : "/Devices.build/Release/Devices-t.build/Objects-normal/x86_64/DevicePlanner.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Devices.build/Release/Devices-t.build/Objects-normal/x86_64/DevicePlanner.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Devices.build/Release/Devices-t.build/Objects-normal/x86_64/DevicePlanner.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/Sources/Devices/Devices.swift" : {
+    "index-unit-output-path" : "/Devices.build/Release/Devices-t.build/Objects-normal/x86_64/Devices.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Devices.build/Release/Devices-t.build/Objects-normal/x86_64/Devices.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Devices.build/Release/Devices-t.build/Objects-normal/x86_64/Devices.o"
+  }
+}

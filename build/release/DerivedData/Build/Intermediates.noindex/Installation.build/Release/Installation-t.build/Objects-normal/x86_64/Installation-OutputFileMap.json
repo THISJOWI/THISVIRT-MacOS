@@ -1,0 +1,26 @@
+{
+  "" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Installation.build/Release/Installation-t.build/Objects-normal/x86_64/Installation-primary.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Installation.build/Release/Installation-t.build/Objects-normal/x86_64/Installation-primary.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Installation.build/Release/Installation-t.build/Objects-normal/x86_64/Installation-primary.dia",
+    "emit-module-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Installation.build/Release/Installation-t.build/Objects-normal/x86_64/Installation-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Installation.build/Release/Installation-t.build/Objects-normal/x86_64/Installation-primary-emit-module.dia",
+    "pch" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Installation.build/Release/Installation-t.build/Objects-normal/x86_64/Installation-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Installation.build/Release/Installation-t.build/Objects-normal/x86_64/Installation-primary.swiftdeps"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/Sources/Installation/ISOCatalog.swift" : {
+    "index-unit-output-path" : "/Installation.build/Release/Installation-t.build/Objects-normal/x86_64/ISOCatalog.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Installation.build/Release/Installation-t.build/Objects-normal/x86_64/ISOCatalog.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Installation.build/Release/Installation-t.build/Objects-normal/x86_64/ISOCatalog.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/Sources/Installation/Installation.swift" : {
+    "index-unit-output-path" : "/Installation.build/Release/Installation-t.build/Objects-normal/x86_64/Installation.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Installation.build/Release/Installation-t.build/Objects-normal/x86_64/Installation.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Installation.build/Release/Installation-t.build/Objects-normal/x86_64/Installation.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/Sources/Installation/MacOSInstallationCoordinator.swift" : {
+    "index-unit-output-path" : "/Installation.build/Release/Installation-t.build/Objects-normal/x86_64/MacOSInstallationCoordinator.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Installation.build/Release/Installation-t.build/Objects-normal/x86_64/MacOSInstallationCoordinator.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Installation.build/Release/Installation-t.build/Objects-normal/x86_64/MacOSInstallationCoordinator.o"
+  }
+}

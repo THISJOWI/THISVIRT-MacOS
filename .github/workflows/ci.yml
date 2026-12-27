@@ -1,0 +1,20 @@
+name: macOS CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    # Requires a runner image providing Xcode 27.3 / macOS SDK 27.3 (minimum host macOS 26.0).
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode.app
+      - name: Install xcodegen
+        run: brew install xcodegen
+      - name: Run CI suite
+        working-directory: macos
+        run: ./Scripts/ci.sh

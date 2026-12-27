@@ -1,0 +1,17 @@
+Target dependency graph (6 targets)
+Target 'AllIncludingTests' in project 'Aggregate'
+➜ Explicit dependency on target 'MonitoringTests-product' in project 'Monitoring'
+➜ Dependency on target 'MonitoringTests-product' in project 'Monitoring' via transitive dependency through 'MonitoringTests-test-runner'
+➜ Explicit dependency on target 'Monitoring-product' in project 'Monitoring'
+➜ Explicit dependency on target 'Monitoring' in project 'Monitoring'
+Target 'Monitoring-product' in project 'Monitoring'
+➜ Explicit dependency on target 'Monitoring' in project 'Monitoring'
+➜ Explicit dependency on target 'Domain-product' in project 'Domain'
+Target 'MonitoringTests-product' in project 'Monitoring'
+➜ Explicit dependency on target 'Monitoring' in project 'Monitoring'
+➜ Explicit dependency on target 'Domain-product' in project 'Domain'
+Target 'Monitoring' in project 'Monitoring'
+➜ Explicit dependency on target 'Domain-product' in project 'Domain'
+Target 'Domain-product' in project 'Domain'
+➜ Explicit dependency on target 'Domain' in project 'Domain'
+Target 'Domain' in project 'Domain' (no dependencies)

@@ -1,0 +1,4 @@
+module Installation {
+header "Installation-Swift.h"
+export *
+}

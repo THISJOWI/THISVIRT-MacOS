@@ -48,6 +48,8 @@ struct VMDetailView: View {
                 }
                 summary
                 Divider()
+                CheckpointPanel(record: record, state: state)
+                Divider()
                 history
             }
             .padding(20)

@@ -58,6 +58,9 @@ struct ContentView: View {
         } message: {
             Text(errorMessage ?? "")
         }
+        .onChange(of: environment.navigateToSection) { _, value in
+            if let value, let target = Section(rawValue: value) { section = target }
+        }
         .task {
             if let error = environment.setupError {
                 errorMessage = error
@@ -78,7 +81,13 @@ struct ContentView: View {
             StorageView()
         case .networks:
             NetworksView()
-        case .overview, .templates, .activity, .settings:
+        case .overview:
+            OverviewView()
+        case .templates:
+            TemplatesView()
+        case .activity:
+            ActivityView()
+        case .settings:
             ContentUnavailableView(
                 section?.rawValue ?? "Select a section",
                 systemImage: section?.systemImage ?? "square.grid.2x2",
@@ -98,12 +107,17 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section("General") {
-                Text("Library location, appearance and resource defaults arrive with Phase 10.")
-                    .foregroundStyle(.secondary)
+                LabeledContent("Library", value: environment.libraryRoot.path)
+                LabeledContent("Host", value: environment.hostSummary)
+            }
+            Section("Backend Capabilities") {
+                ForEach(environment.capabilityReports) { report in
+                    LabeledContent(report.id, value: report.level.rawValue)
+                }
             }
         }
         .formStyle(.grouped)
-        .frame(width: 480, height: 240)
+        .frame(width: 520, height: 420)
     }
 }
 

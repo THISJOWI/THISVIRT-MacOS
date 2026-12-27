@@ -1,0 +1,21 @@
+{
+  "" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Activity.build/Release/Activity-t.build/Objects-normal/x86_64/Activity-primary.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Activity.build/Release/Activity-t.build/Objects-normal/x86_64/Activity-primary.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Activity.build/Release/Activity-t.build/Objects-normal/x86_64/Activity-primary.dia",
+    "emit-module-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Activity.build/Release/Activity-t.build/Objects-normal/x86_64/Activity-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Activity.build/Release/Activity-t.build/Objects-normal/x86_64/Activity-primary-emit-module.dia",
+    "pch" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Activity.build/Release/Activity-t.build/Objects-normal/x86_64/Activity-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Activity.build/Release/Activity-t.build/Objects-normal/x86_64/Activity-primary.swiftdeps"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Activity/Sources/Activity/Activity.swift" : {
+    "index-unit-output-path" : "/Activity.build/Release/Activity-t.build/Objects-normal/x86_64/Activity.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Activity.build/Release/Activity-t.build/Objects-normal/x86_64/Activity.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Activity.build/Release/Activity-t.build/Objects-normal/x86_64/Activity.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Activity/Sources/Activity/OperationJournal.swift" : {
+    "index-unit-output-path" : "/Activity.build/Release/Activity-t.build/Objects-normal/x86_64/OperationJournal.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Activity.build/Release/Activity-t.build/Objects-normal/x86_64/OperationJournal.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Activity.build/Release/Activity-t.build/Objects-normal/x86_64/OperationJournal.o"
+  }
+}

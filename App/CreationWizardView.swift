@@ -165,6 +165,17 @@ struct CreationWizardView: View {
             .frame(minWidth: 460)
         }
         .frame(width: 760, height: 560)
+        .task(id: environment.selectedPreset?.id) {
+            guard let preset = environment.selectedPreset else { return }
+            guestKind = preset.guest.kind
+            guestLabel = preset.guest.label
+            name = preset.name
+            notes = preset.notes
+            cpuCount = preset.cpuCount
+            memoryGB = Int(preset.memoryBytes / (1024 * 1024 * 1024))
+            diskSizeGB = Int(preset.diskSizeBytes / (1024 * 1024 * 1024))
+            bootMode = preset.guest.kind == .macos ? .restoreImage : .iso
+        }
         .task(id: step) {
             if step == .review { await runValidation() }
         }

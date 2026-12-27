@@ -1,0 +1,12 @@
+{
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/Sources/Installation/ISOCatalog.swift" : {
+    "abi-baseline-json" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Installation.build/Release/Installation-t.build/Objects-normal/arm64/Installation.abi.json",
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Installation.build/Release/Installation-t.build/Objects-normal/arm64/Installation-primary.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Installation.build/Release/Installation-t.build/Objects-normal/arm64/Installation-primary.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Installation.build/Release/Installation-t.build/Objects-normal/arm64/Installation-primary.dia",
+    "objc-header" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Installation.build/Release/Installation-t.build/Objects-normal/arm64/Installation-Swift.h",
+    "swiftdoc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Installation.build/Release/Installation-t.build/Objects-normal/arm64/Installation.swiftdoc",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Installation.build/Release/Installation-t.build/Objects-normal/arm64/Installation.swiftmodule",
+    "swiftsourceinfo" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Installation.build/Release/Installation-t.build/Objects-normal/arm64/Installation.swiftsourceinfo"
+  }
+}

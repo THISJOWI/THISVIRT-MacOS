@@ -93,6 +93,66 @@ public struct ISOCatalogRecord: Equatable, Sendable, Identifiable {
 
 /// A cataloged disk image. Format, size and ownership live with the disk,
 /// while `DiskAttachment` in the manifest only references `id` (plan §9, §11).
+/// Versioned creation preset (plan §8: "Templates are versioned creation
+/// presets"; §15 Templates).
+public struct VMPreset: Codable, Equatable, Sendable, Identifiable {
+    public var id: UUID
+    public var name: String
+    public var guest: GuestProfile
+    public var cpuCount: Int
+    public var memoryBytes: UInt64
+    public var diskSizeBytes: UInt64
+    public var notes: String
+    public var isBuiltIn: Bool
+
+    public init(
+        id: UUID = UUID(),
+        name: String,
+        guest: GuestProfile,
+        cpuCount: Int,
+        memoryBytes: UInt64,
+        diskSizeBytes: UInt64,
+        notes: String = "",
+        isBuiltIn: Bool = false
+    ) {
+        self.id = id
+        self.name = name
+        self.guest = guest
+        self.cpuCount = cpuCount
+        self.memoryBytes = memoryBytes
+        self.diskSizeBytes = diskSizeBytes
+        self.notes = notes
+        self.isBuiltIn = isBuiltIn
+    }
+
+    public static let builtIns: [VMPreset] = [
+        VMPreset(
+            id: UUID(uuidString: "A0000000-0000-4000-8000-000000000001")!,
+            name: "Ubuntu Server (ARM64)",
+            guest: GuestProfile(kind: .linux, label: "Ubuntu 24.04 LTS (ARM64)"),
+            cpuCount: 2, memoryBytes: 4 * 1024 * 1024 * 1024,
+            diskSizeBytes: 32 * 1024 * 1024 * 1024,
+            notes: "EFI ISO install with NAT and virtio block storage.", isBuiltIn: true
+        ),
+        VMPreset(
+            id: UUID(uuidString: "A0000000-0000-4000-8000-000000000002")!,
+            name: "Fedora Workstation (ARM64)",
+            guest: GuestProfile(kind: .linux, label: "Fedora 41 (ARM64)"),
+            cpuCount: 4, memoryBytes: 8 * 1024 * 1024 * 1024,
+            diskSizeBytes: 64 * 1024 * 1024 * 1024,
+            notes: "EFI ISO install with more RAM for desktop workloads.", isBuiltIn: true
+        ),
+        VMPreset(
+            id: UUID(uuidString: "A0000000-0000-4000-8000-000000000003")!,
+            name: "macOS Restore Image",
+            guest: GuestProfile(kind: .macos, label: "macOS 26"),
+            cpuCount: 4, memoryBytes: 8 * 1024 * 1024 * 1024,
+            diskSizeBytes: 128 * 1024 * 1024 * 1024,
+            notes: "Requires a host-compatible local IPSW restore image.", isBuiltIn: true
+        )
+    ]
+}
+
 /// A cataloged virtual network (plan §10, §15 Networks).
 public struct NetworkCatalogRecord: Equatable, Sendable, Identifiable {
     public var id: UUID
@@ -154,7 +214,7 @@ public struct DiskCatalogRecord: Equatable, Sendable, Identifiable {
 /// `schema_version` row — never `CREATE TABLE IF NOT EXISTS` drift (plan §7).
 public final class CatalogStore: @unchecked Sendable {
     public static let databaseFileName = "thisvirt.sqlite"
-    public static let currentSchemaVersion = 3
+    public static let currentSchemaVersion = 4
 
     public let database: SQLDatabase
     public let databaseURL: URL
@@ -219,6 +279,15 @@ public final class CatalogStore: @unchecked Sendable {
             mode TEXT NOT NULL,
             interface_name TEXT,
             subnet_cidr TEXT,
+            created_at REAL NOT NULL
+        );
+        """),
+        (version: 4, script: """
+        CREATE TABLE presets (
+            id TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            payload BLOB NOT NULL,
+            is_built_in INTEGER NOT NULL,
             created_at REAL NOT NULL
         );
         """)
@@ -460,6 +529,50 @@ public final class CatalogStore: @unchecked Sendable {
 
     public func removeNetwork(id: UUID) throws {
         try database.execute("DELETE FROM networks WHERE id = ?", arguments: [.text(id.uuidString)])
+    }
+
+    // MARK: - Presets
+
+    @discardableResult
+    public func upsertPreset(_ preset: VMPreset) throws -> VMPreset {
+        let payload = try JSONEncoder().encode(preset)
+        try database.execute(
+            """
+            INSERT INTO presets (id, name, payload, is_built_in, created_at)
+            VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+                name = excluded.name,
+                payload = excluded.payload
+            """,
+            arguments: [
+                .text(preset.id.uuidString),
+                .text(preset.name),
+                .blob(payload),
+                .integer(preset.isBuiltIn ? 1 : 0),
+                .real(Date().timeIntervalSince1970)
+            ]
+        )
+        return preset
+    }
+
+    public func presets() throws -> [VMPreset] {
+        try database.query("SELECT payload FROM presets ORDER BY name").compactMap { row in
+            guard let data = row["payload"]?.data else { return nil }
+            return try? JSONDecoder().decode(VMPreset.self, from: data)
+        }
+    }
+
+    public func removePreset(id: UUID) throws {
+        try database.execute("DELETE FROM presets WHERE id = ? AND is_built_in = 0", arguments: [.text(id.uuidString)])
+    }
+
+    /// Seeds built-in presets once so the Templates screen is useful on first
+    /// launch without overwriting user customizations.
+    public func seedBuiltInPresetsIfEmpty() throws {
+        guard try presets().isEmpty else { return }
+        for preset in VMPreset.builtIns {
+            try upsertPreset(preset)
+        }
     }
 
     // MARK: - Row mapping

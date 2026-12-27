@@ -113,7 +113,7 @@ public final class OperationJournal: @unchecked Sendable {
         case .failed: status = .failed
         case .cancelled: status = .cancelled
         }
-        let changes = try database.execute(
+        try database.execute(
             """
             UPDATE operations
             SET status = ?, finished_at = ?, error_category = ?, error_detail = ?
@@ -127,7 +127,6 @@ public final class OperationJournal: @unchecked Sendable {
                 .text(id.uuidString)
             ]
         )
-        _ = changes
         if try record(id: id) == nil {
             throw OperationJournalError.unknownOperation(id)
         }    }

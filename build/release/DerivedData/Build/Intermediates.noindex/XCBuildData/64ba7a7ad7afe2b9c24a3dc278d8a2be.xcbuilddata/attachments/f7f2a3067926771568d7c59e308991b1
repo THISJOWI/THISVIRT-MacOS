@@ -1,0 +1,51 @@
+{
+  "" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/AppleBackend-primary.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/AppleBackend-primary.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/AppleBackend-primary.dia",
+    "emit-module-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/AppleBackend-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/AppleBackend-primary-emit-module.dia",
+    "pch" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/AppleBackend-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/AppleBackend-primary.swiftdeps"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Sources/AppleBackend/AppleBackend.swift" : {
+    "index-unit-output-path" : "/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/AppleBackend.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/AppleBackend.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/AppleBackend.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Sources/AppleBackend/DeviceRuntime.swift" : {
+    "index-unit-output-path" : "/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/DeviceRuntime.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/DeviceRuntime.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/DeviceRuntime.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Sources/AppleBackend/VZArtifactFactories.swift" : {
+    "index-unit-output-path" : "/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/VZArtifactFactories.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/VZArtifactFactories.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/VZArtifactFactories.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Sources/AppleBackend/VZCapabilityProvider.swift" : {
+    "index-unit-output-path" : "/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/VZCapabilityProvider.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/VZCapabilityProvider.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/VZCapabilityProvider.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Sources/AppleBackend/VZConfigurationBuilder.swift" : {
+    "index-unit-output-path" : "/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/VZConfigurationBuilder.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/VZConfigurationBuilder.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/VZConfigurationBuilder.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Sources/AppleBackend/VZMachine+Checkpoints.swift" : {
+    "index-unit-output-path" : "/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/VZMachine+Checkpoints.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/VZMachine+Checkpoints.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/VZMachine+Checkpoints.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Sources/AppleBackend/VZMachine+Devices.swift" : {
+    "index-unit-output-path" : "/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/VZMachine+Devices.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/VZMachine+Devices.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/VZMachine+Devices.o"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Sources/AppleBackend/VZRuntime.swift" : {
+    "index-unit-output-path" : "/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/VZRuntime.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/VZRuntime.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/AppleBackend.build/Release/AppleBackend-t.build/Objects-normal/arm64/VZRuntime.o"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Storage/Sources/Storage/ArtifactStore.swift" : {
+    "abi-baseline-json" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Storage.build/Release/Storage-t.build/Objects-normal/x86_64/Storage.abi.json",
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Storage.build/Release/Storage-t.build/Objects-normal/x86_64/Storage-primary.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Storage.build/Release/Storage-t.build/Objects-normal/x86_64/Storage-primary.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Storage.build/Release/Storage-t.build/Objects-normal/x86_64/Storage-primary.dia",
+    "objc-header" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Storage.build/Release/Storage-t.build/Objects-normal/x86_64/Storage-Swift.h",
+    "swiftdoc" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Storage.build/Release/Storage-t.build/Objects-normal/x86_64/Storage.swiftdoc",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Storage.build/Release/Storage-t.build/Objects-normal/x86_64/Storage.swiftmodule",
+    "swiftsourceinfo" : "/Users/joel/Workspace/projects/thisvirt/macos/build/release/DerivedData/Build/Intermediates.noindex/Storage.build/Release/Storage-t.build/Objects-normal/x86_64/Storage.swiftsourceinfo"
+  }
+}
