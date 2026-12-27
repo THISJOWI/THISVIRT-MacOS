@@ -131,6 +131,7 @@ public actor VMLifecycleCoordinator {
     private let builder: VZConfigurationBuilder
     private let makeRuntime: RuntimeFactory
     private let onUpdate: @Sendable (LifecycleSnapshot, RuntimeEvent?) -> Void
+    private let leaseCoordinator: OfflineLeaseCoordinator
     private var runners: [UUID: VMRunner] = [:]
 
     public init(
@@ -138,13 +139,15 @@ public actor VMLifecycleCoordinator {
         journal: OperationJournal,
         builder: VZConfigurationBuilder = VZConfigurationBuilder(),
         makeRuntime: @escaping RuntimeFactory,
-        onUpdate: @escaping @Sendable (LifecycleSnapshot, RuntimeEvent?) -> Void
+        onUpdate: @escaping @Sendable (LifecycleSnapshot, RuntimeEvent?) -> Void,
+        leaseCoordinator: OfflineLeaseCoordinator
     ) {
         self.repository = repository
         self.journal = journal
         self.builder = builder
         self.makeRuntime = makeRuntime
         self.onUpdate = onUpdate
+        self.leaseCoordinator = leaseCoordinator
     }
 
     /// Validates a manifest against its artifacts and constructs a VM runtime.
@@ -169,9 +172,23 @@ public actor VMLifecycleCoordinator {
         guard issues.isEmpty else {
             throw LifecycleError.validationFailed(issues)
         }
+        // Idempotent load (finding F01): never replace a runner for a VM that is
+        // already loaded unless the manifest revision changed. Repeated loads
+        // return the same active runtime so the quit guard and controls always
+        // observe the real guest handle.
+        if let existing = runners[vmID] {
+            if existing.manifestRevision != definition.revision {
+                // A next-boot device change staged a new revision (finding F04):
+                // replace the loaded runner so start uses the staged hardware.
+                runners.removeValue(forKey: vmID)
+            } else {
+                return await existing.snapshot()
+            }
+        }
         let bridge = LifecycleEventBridge()
         let runner = try await VMRunner.make(
             vmID: vmID,
+            manifestRevision: definition.revision,
             makeRuntime: { _ in try self.makeRuntime(definition, resolved, bridge.emit) },
             bridge: bridge,
             journal: journal,
@@ -202,9 +219,30 @@ public actor VMLifecycleCoordinator {
 
     /// Executes a command on one VM's serial actor: overlapping commands queue
     /// behind it rather than racing on VZ state transitions.
+    ///
+    /// Commands that mutate guest/disk state are rejected while an offline
+    /// storage lease is held, so a competing start cannot race a granted lease
+    /// (findings F07, F10).
     public func execute(_ command: LifecycleCommand, vmID: UUID) async throws -> LifecycleSnapshot {
         guard let runner = runners[vmID] else { throw LifecycleError.vmNotLoaded(vmID) }
-        return try await runner.execute(command)
+
+        switch command {
+        case .start, .pause, .resume, .requestStop, .forceStop, .restart:
+            guard await leaseCoordinator.willTransition(vmID: vmID) else {
+                throw LifecycleError.backend(
+                    "Cannot \(command.journalKind) while an offline storage operation is in progress."
+                )
+            }
+            do {
+                let result = try await runner.execute(command)
+                await leaseCoordinator.didTransition(vmID: vmID)
+                return result
+            } catch {
+                await leaseCoordinator.didTransition(vmID: vmID)
+                throw error
+            }
+        }
+
     }
 
     /// Console attachment for a loaded VM, if its backend supports a view.
@@ -231,6 +269,9 @@ private actor VMRunner {
     let consoleAttachment: (any ConsoleAttachable)?
     let deviceRuntime: (any DeviceRuntime)?
     let checkpointRuntime: (any CheckpointRuntime)?
+    /// Revision of the manifest that built this runtime, used to detect staged
+    /// next-boot changes (finding F04).
+    let manifestRevision: Int
     private let journal: OperationJournal
     private let onUpdate: @Sendable (LifecycleSnapshot, RuntimeEvent?) -> Void
     private var state: RuntimeState = .stopped
@@ -240,6 +281,7 @@ private actor VMRunner {
 
     static func make(
         vmID: UUID,
+        manifestRevision: Int,
         makeRuntime: @Sendable (@escaping @Sendable (RuntimeEvent) -> Void) throws -> any VMRuntime,
         bridge: LifecycleEventBridge,
         journal: OperationJournal,
@@ -248,6 +290,7 @@ private actor VMRunner {
         let runtime = try makeRuntime { event in bridge.emit(event) }
         let runner = VMRunner(
             vmID: vmID,
+            manifestRevision: manifestRevision,
             runtime: runtime,
             consoleAttachment: runtime as? any ConsoleAttachable,
             deviceRuntime: runtime as? any DeviceRuntime,
@@ -262,6 +305,7 @@ private actor VMRunner {
 
     private init(
         vmID: UUID,
+        manifestRevision: Int,
         runtime: any VMRuntime,
         consoleAttachment: (any ConsoleAttachable)?,
         deviceRuntime: (any DeviceRuntime)?,
@@ -270,6 +314,7 @@ private actor VMRunner {
         onUpdate: @escaping @Sendable (LifecycleSnapshot, RuntimeEvent?) -> Void
     ) {
         self.vmID = vmID
+        self.manifestRevision = manifestRevision
         self.runtime = runtime
         self.consoleAttachment = consoleAttachment
         self.deviceRuntime = deviceRuntime
@@ -324,12 +369,24 @@ private actor VMRunner {
     private var mailbox: [PendingCommand] = []
     private var isDraining = false
     private var cancelledIDs: Set<UUID> = []
+    /// The command currently being drained, so force-stop can interrupt it.
+    private var currentCommandId: UUID?
 
     func execute(_ command: LifecycleCommand) async throws -> LifecycleSnapshot {
         let id = UUID()
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
-                mailbox.append(PendingCommand(id: id, command: command, continuation: continuation))
+                // Force stop interrupts any in-flight shutdown/restart (finding F03).
+                // It jumps the queue and cancels the current requestStop so the
+                // user gets a bounded response instead of waiting for the deadline.
+                if command == .forceStop {
+                    if let current = currentCommandId {
+                        cancelledIDs.insert(current)
+                    }
+                    mailbox.insert(PendingCommand(id: id, command: command, continuation: continuation), at: 0)
+                } else {
+                    mailbox.append(PendingCommand(id: id, command: command, continuation: continuation))
+                }
                 if !isDraining {
                     isDraining = true
                     Task { await drain() }
@@ -347,16 +404,19 @@ private actor VMRunner {
     private func drain() async {
         while true {
             guard let pending = mailbox.first else {
+                currentCommandId = nil
                 isDraining = false
                 return
             }
             mailbox.removeFirst()
+            currentCommandId = pending.id
             do {
                 let current = try await performJournaled(pending)
                 pending.continuation.resume(returning: current)
             } catch {
                 pending.continuation.resume(throwing: error)
             }
+            currentCommandId = nil
         }
     }
 

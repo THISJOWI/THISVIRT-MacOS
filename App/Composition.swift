@@ -107,6 +107,7 @@ final class AppEnvironment {
         let installation = MacOSInstallationCoordinator()
         self.installation = installation
         let lifecycleStore = self.lifecycleStore
+        let leaseCoordinator = OfflineLeaseCoordinator()
 
         let setup: Result<(CatalogStore, VMCreationCoordinator, VMLifecycleCoordinator, StorageService, NetworkRegistry, DeviceChangeCoordinator, CheckpointCoordinator), any Error>
         do {
@@ -129,9 +130,23 @@ final class AppEnvironment {
                 },
                 onUpdate: { snapshot, event in
                     Task { @MainActor in lifecycleStore.apply(snapshot, event: event) }
+                },
+                leaseCoordinator: leaseCoordinator
+            )
+            let storage = StorageService(
+                catalog: catalog,
+                libraryRoot: libraryRoot,
+                leaseCoordinator: leaseCoordinator,
+                vmIsBusy: { vmID in
+                    await MainActor.run {
+                        guard let snapshot = lifecycleStore.snapshots[vmID] else { return false }
+                        switch snapshot.state {
+                        case .stopped, .failed: return false
+                        default: return true
+                        }
+                    }
                 }
             )
-            let storage = StorageService(catalog: catalog, libraryRoot: libraryRoot)
             let networking = NetworkRegistry(store: catalog)
             let devices = DeviceChangeCoordinator(catalog: catalog)
             let checkpoints = CheckpointCoordinator(catalog: catalog)
@@ -150,12 +165,24 @@ final class AppEnvironment {
             self.deviceCoordinator = devices
             self.checkpointCoordinator = checkpoints
             self.setupError = nil
+            // Reconcile bridged interfaces by stable interface identifier so a
+            // relaunch does not create duplicate rows (finding F20).
+            let existingInterfaces = try? catalog.networks().filter { $0.mode == NetworkMode.bridged.rawValue }
+            let existingInterfaceNames = Set(existingInterfaces?.compactMap { $0.interfaceName } ?? [])
             for interface in networking.bridgedInterfaces() {
+                guard !existingInterfaceNames.contains(interface.identifier) else { continue }
                 try? catalog.upsertNetwork(NetworkCatalogRecord(
                     name: interface.localizedDisplayName ?? interface.identifier,
                     mode: NetworkMode.bridged.rawValue,
                     interfaceName: interface.identifier
                 ))
+            }
+            // Recreate process-local vmnet handles for cataloged logical
+            // networks so they can be attached after relaunch (finding F19).
+            do {
+                vmnetHandles = try networking.recreateHandlesForCatalogNetworks()
+            } catch {
+                networkMessage = "Could not restore logical networks: \(error.localizedDescription)"
             }
             try? catalog.seedBuiltInPresetsIfEmpty()
             try? refresh()
@@ -244,9 +271,19 @@ final class AppEnvironment {
     }
 
     /// Prepares bridged/vmnet attachments in the VM-owning process.
+    ///
+    /// Resolution errors are surfaced as a typed result instead of being
+    /// masked to nil (finding F21). Returns nil only when there is no
+    /// definition or registry; otherwise the error is stored in
+    /// `networkMessage`.
     func networkAttachments(for definition: VMDefinition?) -> NetworkAttachmentSet? {
         guard let networkRegistry, let definition else { return nil }
-        return try? networkRegistry.attachments(for: definition, handles: vmnetHandles)
+        do {
+            return try networkRegistry.attachments(for: definition, handles: vmnetHandles)
+        } catch {
+            networkMessage = String(describing: error)
+            return nil
+        }
     }
 
     @discardableResult
@@ -295,10 +332,10 @@ final class AppEnvironment {
     }
 
     /// Copies an owned disk to an independent file chosen by the user.
-    func copyDisk(diskID: UUID, to destination: URL) {
+    func copyDisk(diskID: UUID, to destination: URL) async {
         guard let storageService else { return }
         do {
-            _ = try storageService.copyDisk(diskID: diskID, to: destination)
+            _ = try await storageService.copyDisk(diskID: diskID, to: destination)
             try refresh()
             storageMessage = "Independent disk copy created."
         } catch {
@@ -306,10 +343,10 @@ final class AppEnvironment {
         }
     }
 
-    func growDisk(diskID: UUID, toBytes target: UInt64) {
+    func growDisk(diskID: UUID, toBytes target: UInt64) async {
         guard let storageService else { return }
         do {
-            _ = try storageService.growDisk(diskID: diskID, toBytes: target)
+            _ = try await storageService.growDisk(diskID: diskID, toBytes: target)
             try refresh()
             storageMessage = "Disk grown to \(target / (1024 * 1024 * 1024)) GB. Guest partitions must be extended inside the OS."
         } catch {
@@ -317,10 +354,10 @@ final class AppEnvironment {
         }
     }
 
-    func exportVM(vmID: UUID, to destination: URL) {
+    func exportVM(vmID: UUID, to destination: URL) async {
         guard let storageService else { return }
         do {
-            _ = try storageService.exportVM(vmID: vmID, to: destination)
+            _ = try await storageService.exportVM(vmID: vmID, to: destination)
             storageMessage = "Bundle exported to \(destination.lastPathComponent)."
         } catch {
             storageMessage = String(describing: error)

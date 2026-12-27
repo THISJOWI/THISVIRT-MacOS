@@ -42,7 +42,8 @@ struct VMCreationCoordinatorTests {
 
         func request(name: String = "Ubuntu Server") throws -> CreationRequest {
             let iso = root.appendingPathComponent("ubuntu-arm64.iso")
-            try Data("iso-content".utf8).write(to: iso)
+            // A 512-byte RAW image is the smallest image VZ accepts as a disk.
+            try Data(repeating: 0, count: 512).write(to: iso)
             let isoRecord = try isoCatalog.addISO(at: iso)
             return CreationRequest(
                 name: name,

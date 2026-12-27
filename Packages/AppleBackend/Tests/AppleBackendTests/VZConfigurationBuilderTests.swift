@@ -29,7 +29,8 @@ struct VZConfigurationBuilderTests {
             efi = layout.efiVariablesURL
             share = root.appendingPathComponent("shared")
             try FileManager.default.createDirectory(at: share, withIntermediateDirectories: true)
-            FileManager.default.createFile(atPath: iso.path, contents: Data([0x01, 0x02]))
+            // VZ requires a disk image with a sector-aligned length.
+            FileManager.default.createFile(atPath: iso.path, contents: Data(count: 2048 * 32))
             try ArtifactStore().createSparseRawImage(at: disk, sizeBytes: 4 * 1024 * 1024)
             try VZEFIVariableStoreFactory().createEFIVariableStore(at: efi)
         }

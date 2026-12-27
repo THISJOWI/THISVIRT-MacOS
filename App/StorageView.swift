@@ -46,10 +46,12 @@ struct StorageView: View {
                             Button("Copy Disk…") { chooseCopyDestination(disk) }
                             Stepper("Grow to \(growTargetGB) GB", value: $growTargetGB, in: 1...4096, step: 8)
                             Button("Grow Offline") {
-                                environment.growDisk(
-                                    diskID: disk.id,
-                                    toBytes: UInt64(growTargetGB) * 1024 * 1024 * 1024
-                                )
+                                Task {
+                                    await environment.growDisk(
+                                        diskID: disk.id,
+                                        toBytes: UInt64(growTargetGB) * 1024 * 1024 * 1024
+                                    )
+                                }
                             }
                             .disabled(growTargetGB * 1024 * 1024 * 1024 <= disk.sizeBytes)
                         }
@@ -87,7 +89,9 @@ struct StorageView: View {
         panel.nameFieldStringValue = "\(disk.id.uuidString.prefix(8))-copy.raw"
         panel.allowedContentTypes = [.data]
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        environment.copyDisk(diskID: disk.id, to: url)
+        Task {
+            await environment.copyDisk(diskID: disk.id, to: url)
+        }
     }
 
     private func chooseImport() {

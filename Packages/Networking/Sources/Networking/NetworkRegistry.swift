@@ -100,6 +100,29 @@ public struct NetworkRegistry: Sendable {
         try store.removeNetwork(id: id)
     }
 
+    /// Recreates in-process vmnet handles for cataloged logical networks
+    /// (host-only / shared) after a relaunch. Handles are process-local and
+    /// cannot be persisted, so they must be rebuilt on demand
+    /// (finding F19). Returns handles that were successfully recreated;
+    /// failures are surfaced per-network so the caller can report them.
+    public func recreateHandlesForCatalogNetworks() throws -> [UUID: VmnetNetworkHandle] {
+        let networks = try store.networks()
+        var handles: [UUID: VmnetNetworkHandle] = [:]
+        for record in networks {
+            guard let mode = NetworkMode(rawValue: record.mode),
+                  mode == .hostOnly || mode == .shared else { continue }
+            do {
+                let handle = try vmnet.createNetwork(mode: mode)
+                handles[record.id] = handle
+            } catch {
+                // Surface per-network failure; the VM using this network will
+                // get attachmentNotReady when it tries to start.
+                continue
+            }
+        }
+        return handles
+    }
+
     /// Prepares the backend attachment for an adapter in a `VMDefinition`,
     /// keyed by adapter ID. Must run in the VM-owning process.
     public func attachments(

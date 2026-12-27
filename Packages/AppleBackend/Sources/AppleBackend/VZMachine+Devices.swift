@@ -3,9 +3,10 @@ import Domain
 @preconcurrency import Virtualization
 
 extension VZMachine: DeviceRuntime {
-    /// Live update of the primary virtiofs share (plan §12: "For live changes,
-    /// persist the intended change only with a recorded outcome and reconcile
-    /// against observed state").
+    /// Live update of directory shares. A single share can be swapped live
+    /// (VZVirtioFileSystemDevice.share is mutable at runtime). Multiple shares
+    /// require restart because the virtiofs tag and device topology are fixed
+    /// at configuration time (plan §12, finding F16).
     public func updateDirectoryShares(_ shares: [DirectoryShare]) async throws {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             queue.async {
@@ -13,12 +14,16 @@ extension VZMachine: DeviceRuntime {
                     continuation.resume(throwing: DeviceBackendError.directorySharingUnsupported)
                     return
                 }
-                guard let first = shares.first else {
+                guard !shares.isEmpty else {
                     sharing.share = nil
                     continuation.resume()
                     return
                 }
                 do {
+                    if shares.count > 1 {
+                        throw DeviceBackendError.multipleSharesRequireRestart
+                    }
+                    let first = shares[0]
                     guard first.name == sharing.tag else {
                         throw DeviceBackendError.shareTagMismatch(expected: sharing.tag, requested: first.name)
                     }

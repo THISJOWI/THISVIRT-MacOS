@@ -98,6 +98,7 @@ struct VMCreationSmoke {
 
         // Phase 4 real-host lifecycle evidence through the serialized
         // coordinator (start → pause → resume → requestStop → forceStop).
+        let leaseCoordinator = OfflineLeaseCoordinator()
         let lifecycle = VMLifecycleCoordinator(
             journal: coordinator.journal,
             makeRuntime: { definition, artifacts, onEvent in
@@ -110,7 +111,8 @@ struct VMCreationSmoke {
             onUpdate: { snapshot, event in
                 if let event { log("delegate: \(describe(event))") }
                 log("observed: \(snapshot.state.rawValue) (desired \(snapshot.desiredState.rawValue))")
-            }
+            },
+            leaseCoordinator: leaseCoordinator
         )
         _ = try await lifecycle.load(
             vmID: created.definition.id,
@@ -266,7 +268,7 @@ struct VMCreationSmoke {
 
         let exportURL = options.library.appendingPathComponent("Export")
             .appendingPathComponent("\(created.definition.name).thisvirt")
-        let exported = try storage.exportVM(vmID: created.definition.id, to: exportURL)
+        let exported = try await storage.exportVM(vmID: created.definition.id, to: exportURL)
         log("storage export: \(exported.externalReferences.count) external reference(s)")
         let importedLibrary = options.library.appendingPathComponent("ImportedLibrary")
         let importedCatalog = try CatalogStore(directory: importedLibrary.appendingPathComponent(".catalog"))

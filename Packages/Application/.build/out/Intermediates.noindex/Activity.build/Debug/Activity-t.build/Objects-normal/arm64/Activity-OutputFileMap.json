@@ -16,6 +16,16 @@
     "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Activity.build/Debug/Activity-t.build/Objects-normal/arm64/Activity.swiftdeps",
     "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Activity.build/Debug/Activity-t.build/Objects-normal/arm64/Activity~partial.swiftmodule"
   },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Activity/Sources/Activity/OfflineLeaseCoordinator.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Activity.build/Debug/Activity-t.build/Objects-normal/arm64/OfflineLeaseCoordinator.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Activity.build/Debug/Activity-t.build/Objects-normal/arm64/OfflineLeaseCoordinator.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Activity.build/Debug/Activity-t.build/Objects-normal/arm64/OfflineLeaseCoordinator.dia",
+    "index-unit-output-path" : "/Activity.build/Debug/Activity-t.build/Objects-normal/arm64/OfflineLeaseCoordinator.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Activity.build/Debug/Activity-t.build/Objects-normal/arm64/OfflineLeaseCoordinator.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Activity.build/Debug/Activity-t.build/Objects-normal/arm64/OfflineLeaseCoordinator.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Activity.build/Debug/Activity-t.build/Objects-normal/arm64/OfflineLeaseCoordinator.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Activity.build/Debug/Activity-t.build/Objects-normal/arm64/OfflineLeaseCoordinator~partial.swiftmodule"
+  },
   "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Activity/Sources/Activity/OperationJournal.swift" : {
     "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Activity.build/Debug/Activity-t.build/Objects-normal/arm64/OperationJournal.swiftconstvalues",
     "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Activity.build/Debug/Activity-t.build/Objects-normal/arm64/OperationJournal.d",

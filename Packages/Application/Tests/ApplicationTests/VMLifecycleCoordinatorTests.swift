@@ -197,6 +197,7 @@ struct VMLifecycleCoordinatorTests {
             fake.configure(stopDelay: stopDelay, failsStart: failsStart)
             self.fake = fake
 
+            let leaseCoordinator = OfflineLeaseCoordinator()
             let coordinator = VMLifecycleCoordinator(
                 journal: journal,
                 makeRuntime: { _, _, onEvent in
@@ -208,7 +209,8 @@ struct VMLifecycleCoordinatorTests {
                         await updates.append(snapshot)
                         if let event { await updates.append(event) }
                     }
-                }
+                },
+                leaseCoordinator: leaseCoordinator
             )
             self.coordinator = coordinator
             _ = try await coordinator.load(vmID: vmID, bundleRoot: layout.root, isoURL: nil)

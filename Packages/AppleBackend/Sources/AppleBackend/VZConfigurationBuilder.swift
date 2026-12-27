@@ -244,9 +244,9 @@ public final class VZConfigurationBuilder: Sendable {
         configuration.memorySize = definition.memoryBytes
 
         try configurePlatform(definition: definition, artifacts: artifacts, configuration: configuration)
-        configureStorage(definition: definition, artifacts: artifacts, configuration: configuration)
+        try configureStorage(definition: definition, artifacts: artifacts, configuration: configuration)
         try configureNetwork(definition: definition, artifacts: artifacts, configuration: configuration)
-        configureConsole(artifacts: artifacts, configuration: configuration)
+        try configureConsole(artifacts: artifacts, configuration: configuration)
         configureGraphics(definition: definition, configuration: configuration)
         try configureShares(definition: definition, configuration: configuration)
         configureUSB(configuration: configuration)
@@ -291,29 +291,44 @@ public final class VZConfigurationBuilder: Sendable {
         definition: VMDefinition,
         artifacts: ResolvedArtifacts,
         configuration: VZVirtualMachineConfiguration
-    ) {
+    ) throws {
         var devices: [VZStorageDeviceConfiguration] = []
         // ISO first: EFI firmware selects the installation medium ahead of the
         // blank target disk (plan §12: "Present the installation media and a
         // writable target disk through supported storage devices").
-        if case .iso = definition.boot.source, let isoURL = artifacts.bootISOURL,
-           let attachment = try? VZDiskImageStorageDeviceAttachment(url: isoURL, readOnly: true) {
-            devices.append(VZVirtioBlockDeviceConfiguration(attachment: attachment))
-        }
-        for disk in definition.disks {
-            guard let url = artifacts.diskURLs[disk.diskID],
-                  let attachment = try? VZDiskImageStorageDeviceAttachment(
-                      url: url,
-                      readOnly: disk.readOnly,
-                      cachingMode: .cached,
-                      synchronizationMode: .full
-                  )
-            else { continue }
-            switch disk.controller {
-            case .virtioBlock:
+        if case .iso = definition.boot.source, let isoURL = artifacts.bootISOURL {
+            do {
+                let attachment = try VZDiskImageStorageDeviceAttachment(url: isoURL, readOnly: true)
                 devices.append(VZVirtioBlockDeviceConfiguration(attachment: attachment))
-            case .nvme:
-                devices.append(VZNVMExpressControllerDeviceConfiguration(attachment: attachment))
+            } catch {
+                throw VZConfigurationError.invalidDefinition([
+                    ValidationIssue(field: "boot.source", message: "Cannot attach installation ISO: \(error.localizedDescription)")
+                ])
+            }
+        }
+        for (index, disk) in definition.disks.enumerated() {
+            guard let url = artifacts.diskURLs[disk.diskID] else {
+                throw VZConfigurationError.invalidDefinition([
+                    ValidationIssue(field: "disks[\(index)].diskID", message: "Disk image is missing from the VM bundle.")
+                ])
+            }
+            do {
+                let attachment = try VZDiskImageStorageDeviceAttachment(
+                    url: url,
+                    readOnly: disk.readOnly,
+                    cachingMode: .cached,
+                    synchronizationMode: .full
+                )
+                switch disk.controller {
+                case .virtioBlock:
+                    devices.append(VZVirtioBlockDeviceConfiguration(attachment: attachment))
+                case .nvme:
+                    devices.append(VZNVMExpressControllerDeviceConfiguration(attachment: attachment))
+                }
+            } catch {
+                throw VZConfigurationError.invalidDefinition([
+                    ValidationIssue(field: "disks[\(index)].diskID", message: "Cannot attach disk image: \(error.localizedDescription)")
+                ])
             }
         }
         configuration.storageDevices = devices
@@ -358,11 +373,22 @@ public final class VZConfigurationBuilder: Sendable {
         configuration.networkDevices = devices
     }
 
-    private func configureConsole(artifacts: ResolvedArtifacts, configuration: VZVirtualMachineConfiguration) {
+    /// Opens the console log for append so repeated builds never truncate
+    /// diagnostics (finding F18). Surfaces a warning when logging cannot be
+    /// initialized instead of silently dropping the console device.
+    private func configureConsole(artifacts: ResolvedArtifacts, configuration: VZVirtualMachineConfiguration) throws {
         guard let consoleURL = artifacts.consoleLogURL else { return }
         let fileManager = FileManager.default
-        fileManager.createFile(atPath: consoleURL.path, contents: nil)
-        guard let handle = try? FileHandle(forWritingTo: consoleURL) else { return }
+        if !fileManager.fileExists(atPath: consoleURL.path) {
+            fileManager.createFile(atPath: consoleURL.path, contents: nil)
+        }
+        guard let handle = try? FileHandle(forWritingTo: consoleURL) else {
+            throw VZConfigurationError.invalidDefinition([
+                ValidationIssue(field: "console", message: "Cannot open console log for append: \(consoleURL.path). Console diagnostics will be unavailable.")
+            ])
+        }
+        // Seek to end so each build appends rather than truncates.
+        handle.seekToEndOfFile()
         let console = VZVirtioConsoleDeviceConfiguration()
         let port = VZVirtioConsolePortConfiguration()
         port.isConsole = true

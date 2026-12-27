@@ -88,6 +88,11 @@ struct CheckpointPanel: View {
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        environment.exportVM(vmID: record.id, to: url.appendingPathComponent("\(record.name)-offline.thisvirt"))
+        Task {
+            await environment.exportVM(
+                vmID: record.id,
+                to: url.appendingPathComponent("\(record.name)-offline.thisvirt")
+            )
+        }
     }
 }

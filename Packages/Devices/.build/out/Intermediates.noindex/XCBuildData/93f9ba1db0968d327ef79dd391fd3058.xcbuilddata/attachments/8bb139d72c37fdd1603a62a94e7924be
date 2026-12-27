@@ -1,0 +1,29 @@
+{
+  "" : {
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/Devices.build/Debug/DevicesTests-p.build/Objects-normal/arm64/DevicesTests-primary.dia",
+    "emit-module-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/Devices.build/Debug/DevicesTests-p.build/Objects-normal/arm64/DevicesTests-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/Devices.build/Debug/DevicesTests-p.build/Objects-normal/arm64/DevicesTests-primary-emit-module.dia",
+    "pch" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/Devices.build/Debug/DevicesTests-p.build/Objects-normal/arm64/DevicesTests-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/Devices.build/Debug/DevicesTests-p.build/Objects-normal/arm64/DevicesTests-primary.swiftdeps"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/Devices.build/Debug/DevicesTests-p.build/DerivedSources/test_entry_point.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/Devices.build/Debug/DevicesTests-p.build/Objects-normal/arm64/test_entry_point.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/Devices.build/Debug/DevicesTests-p.build/Objects-normal/arm64/test_entry_point.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/Devices.build/Debug/DevicesTests-p.build/Objects-normal/arm64/test_entry_point.dia",
+    "index-unit-output-path" : "/Devices.build/Debug/DevicesTests-p.build/Objects-normal/arm64/test_entry_point.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/Devices.build/Debug/DevicesTests-p.build/Objects-normal/arm64/test_entry_point.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/Devices.build/Debug/DevicesTests-p.build/Objects-normal/arm64/test_entry_point.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/Devices.build/Debug/DevicesTests-p.build/Objects-normal/arm64/test_entry_point.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/Devices.build/Debug/DevicesTests-p.build/Objects-normal/arm64/test_entry_point~partial.swiftmodule"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/Tests/DevicesTests/DevicePlannerTests.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/Devices.build/Debug/DevicesTests-p.build/Objects-normal/arm64/DevicePlannerTests.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/Devices.build/Debug/DevicesTests-p.build/Objects-normal/arm64/DevicePlannerTests.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/Devices.build/Debug/DevicesTests-p.build/Objects-normal/arm64/DevicePlannerTests.dia",
+    "index-unit-output-path" : "/Devices.build/Debug/DevicesTests-p.build/Objects-normal/arm64/DevicePlannerTests.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/Devices.build/Debug/DevicesTests-p.build/Objects-normal/arm64/DevicePlannerTests.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/Devices.build/Debug/DevicesTests-p.build/Objects-normal/arm64/DevicePlannerTests.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/Devices.build/Debug/DevicesTests-p.build/Objects-normal/arm64/DevicePlannerTests.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/Devices.build/Debug/DevicesTests-p.build/Objects-normal/arm64/DevicePlannerTests~partial.swiftmodule"
+  }
+}

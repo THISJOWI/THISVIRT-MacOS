@@ -64,7 +64,8 @@ public typealias SQLRow = [String: SQLValue]
 
 public final class SQLDatabase: @unchecked Sendable {
     private let handle: OpaquePointer
-    private let lock = NSLock()
+    // Transactions call public query/execute methods while holding the lock.
+    private let lock = NSRecursiveLock()
 
     // SQLITE_TRANSIENT tells SQLite to copy the bytes we hand it.
     private static let transient = unsafeBitCast(
@@ -94,6 +95,30 @@ public final class SQLDatabase: @unchecked Sendable {
     public func execute(_ sql: String, arguments: [SQLValue] = []) throws {
         lock.lock()
         defer { lock.unlock() }
+        try executeUnlocked(sql, arguments: arguments)
+    }
+
+    /// Runs `work` inside a single SQLite transaction with the internal lock
+    /// held for the whole block, so multiple catalog rows commit atomically.
+    /// If `work` throws, the transaction is rolled back and the error
+    /// rethrown (finding F06: filesystem actions, catalog writes and journal
+    /// transitions must not have separate commit points).
+    public func transaction<T>(_ work: () throws -> T) throws -> T {
+        lock.lock()
+        defer { lock.unlock() }
+        try executeUnlocked("BEGIN")
+        do {
+            let result = try work()
+            try executeUnlocked("COMMIT")
+            return result
+        } catch {
+            try? executeUnlocked("ROLLBACK")
+            throw error
+        }
+    }
+
+    /// Statement execution assumed to be called with the lock already held.
+    private func executeUnlocked(_ sql: String, arguments: [SQLValue] = []) throws {
         let statement = try prepare(sql, arguments: arguments)
         defer { sqlite3_finalize(statement) }
         let result = sqlite3_step(statement)

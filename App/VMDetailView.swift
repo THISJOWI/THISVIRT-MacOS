@@ -68,7 +68,12 @@ struct VMDetailView: View {
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        environment.exportVM(vmID: record.id, to: url.appendingPathComponent("\(record.name).thisvirt"))
+        Task {
+            await environment.exportVM(
+                vmID: record.id,
+                to: url.appendingPathComponent("\(record.name).thisvirt")
+            )
+        }
     }
 
     private var consoleControls: some View {

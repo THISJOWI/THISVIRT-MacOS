@@ -175,8 +175,15 @@ public struct ArtifactStore: Sendable {
 
     /// Conservative available capacity of the volume containing `url`.
     public func availableCapacity(at url: URL) -> UInt64? {
-        let values = try? url.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
-        return (values?.volumeAvailableCapacityForImportantUsage).map(UInt64.init)
+        let values = try? url.resourceValues(forKeys: [
+            .volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey
+        ])
+        // Some volumes and restricted processes report zero for important usage
+        // even when the ordinary capacity is available.
+        if let capacity = values?.volumeAvailableCapacityForImportantUsage, capacity > 0 {
+            return UInt64(capacity)
+        }
+        return values?.volumeAvailableCapacity.flatMap { $0 >= 0 ? UInt64($0) : nil }
     }
 
     /// POSIX rename within the same filesystem (atomic for committed artifacts).

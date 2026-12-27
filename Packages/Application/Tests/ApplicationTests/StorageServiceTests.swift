@@ -56,12 +56,12 @@ struct StorageServiceTests {
     }
 
     @Test("Copying a disk creates an independent registered artifact")
-    func copyDisk() throws {
+    func copyDisk() async throws {
         let context = try Context()
         defer { context.cleanup() }
         let destination = context.library.appendingPathComponent("Independent.raw")
 
-        let copy = try context.service.copyDisk(diskID: context.diskID, to: destination)
+        let copy = try await context.service.copyDisk(diskID: context.diskID, to: destination)
         #expect(copy.id != context.diskID)
         #expect(copy.ownerVMID == nil)
         #expect(copy.sizeBytes == 1024 * 1024)
@@ -77,26 +77,31 @@ struct StorageServiceTests {
     }
 
     @Test("Growing a disk updates catalog size and journals the operation")
-    func growDisk() throws {
+    func growDisk() async throws {
         let context = try Context()
         defer { context.cleanup() }
 
-        let grown = try context.service.growDisk(diskID: context.diskID, toBytes: 4 * 1024 * 1024)
+        let grown = try await context.service.growDisk(diskID: context.diskID, toBytes: 4 * 1024 * 1024)
         #expect(grown.sizeBytes == 4 * 1024 * 1024)
         #expect(try context.catalog.disks().first?.sizeBytes == 4 * 1024 * 1024)
         #expect(try context.service.journal.records().first?.errorCategory == nil)
 
-        #expect(throws: CopyJobError.shrinkNotSupported(current: 4 * 1024 * 1024, requested: 512)) {
-            try context.service.growDisk(diskID: context.diskID, toBytes: 512)
+        do {
+            try await context.service.growDisk(diskID: context.diskID, toBytes: 512)
+            Issue.record("Expected shrink to fail")
+        } catch CopyJobError.shrinkNotSupported {
+            // expected
+        } catch {
+            Issue.record("Wrong error: \(error)")
         }
         #expect(try context.service.journal.records(status: .failed).count == 1)
     }
 
     @Test("Export then import registers a portable bundle with its disk")
-    func exportImport() throws {
+    func exportImport() async throws {
         let context = try Context()
         defer { context.cleanup() }
-        let exported = try context.service.exportVM(
+        let exported = try await context.service.exportVM(
             vmID: context.vmID,
             to: context.root.appendingPathComponent("Export/Test.thisvirt")
         )

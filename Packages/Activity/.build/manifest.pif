@@ -5,13 +5,13 @@
       "name" : "Activity",
       "path" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Activity",
       "projects" : [
-        "efef0a467a22d7819b1c785866912ee57b1f41f276c3b8e5b80637c87d3054b2",
+        "60b4719ecdc33545e7590b0a57436815e44a724b93e451defe15462006d1ac3b",
         "b347a9166dfa87e08d220bf7c49b11b0e0f289ffb7b55e429df80b446ded4bb8",
         "3553da39df694703d1df9b5f88bcb3861565af8bd62335dd5afb54ce522ab65f",
         "0a95462d56bf2a39f540b037a7fe7a552fc5edf6e8b4951ec1a69a2fb29a975f"
       ]
     },
-    "signature" : "3a46522e8849d697f1802afc422d5dff0861828e854e124b1da100f8dc1dcec6",
+    "signature" : "557051585c3a11ba673142f0eb1e2091cee0bf25a68d21f8ef916b9ba861300d",
     "type" : "workspace"
   },
   {
@@ -228,6 +228,14 @@
               {
                 "fileType" : "sourcecode.swift",
                 "guid" : "PACKAGE:activity::MAINGROUP::REF_3::REF_1",
+                "name" : "OfflineLeaseCoordinator.swift",
+                "path" : "OfflineLeaseCoordinator.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:activity::MAINGROUP::REF_3::REF_2",
                 "name" : "OperationJournal.swift",
                 "path" : "OperationJournal.swift",
                 "sourceTree" : "<group>",
@@ -253,6 +261,14 @@
               {
                 "fileType" : "sourcecode.swift",
                 "guid" : "PACKAGE:activity::MAINGROUP::REF_4::REF_1",
+                "name" : "OfflineLeaseCoordinator.swift",
+                "path" : "OfflineLeaseCoordinator.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:activity::MAINGROUP::REF_4::REF_2",
                 "name" : "OperationJournal.swift",
                 "path" : "OperationJournal.swift",
                 "sourceTree" : "<group>",
@@ -282,12 +298,12 @@
         "c652ce99aa6fc64544a989ff6206e952760f683fcc0fafc797d029667c453c1b",
         "53b09a07450f4409bd63a5d3c1780e267a0146ed775f43204358fef7dc6d995e",
         "acc85a517e7231189d4a6482df6015567856f62519df93bb9701191940f709a5",
-        "758f0085716bb8ce5a21d9e3ac41aff02450b3a6d28778537a8abdf675bdfc3f",
-        "b641628b02c2227b199dc0c0d888ba1a4b4ce87e1adfa228ad7e77cb9a07155d",
+        "1a6b657b5c0f5808d4d732805da2597740e52bccc02396c724b8e4a364fa1962",
+        "b8c0ca7356131821d6ae6b251193cfd550f54e7b394a860588e8e8e02440a36b",
         "dd2c3e9435d5c4dfd81fea167a3385f798d34d2e41539eda805657e8738264c6"
       ]
     },
-    "signature" : "efef0a467a22d7819b1c785866912ee57b1f41f276c3b8e5b80637c87d3054b2",
+    "signature" : "60b4719ecdc33545e7590b0a57436815e44a724b93e451defe15462006d1ac3b",
     "type" : "project"
   },
   {
@@ -915,6 +931,15 @@
 
               ],
               "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:activity::MAINGROUP::REF_3::REF_2",
+              "guid" : "PACKAGE-TARGET:Activity::BUILDPHASE_0::2",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-TARGET:Activity::BUILDPHASE_0",
@@ -952,7 +977,7 @@
       "productTypeIdentifier" : "org.swift.product-type.library.static",
       "type" : "standard"
     },
-    "signature" : "758f0085716bb8ce5a21d9e3ac41aff02450b3a6d28778537a8abdf675bdfc3f",
+    "signature" : "1a6b657b5c0f5808d4d732805da2597740e52bccc02396c724b8e4a364fa1962",
     "type" : "target"
   },
   {
@@ -1265,6 +1290,15 @@
 
               ],
               "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:activity::MAINGROUP::REF_4::REF_2",
+              "guid" : "PACKAGE-TARGET:Activity--72C43AD5143DBEAB-dynamic::BUILDPHASE_0::2",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-TARGET:Activity--72C43AD5143DBEAB-dynamic::BUILDPHASE_0",
@@ -1321,7 +1355,7 @@
       "productTypeIdentifier" : "com.apple.product-type.library.dynamic",
       "type" : "standard"
     },
-    "signature" : "b641628b02c2227b199dc0c0d888ba1a4b4ce87e1adfa228ad7e77cb9a07155d",
+    "signature" : "b8c0ca7356131821d6ae6b251193cfd550f54e7b394a860588e8e8e02440a36b",
     "type" : "target"
   },
   {

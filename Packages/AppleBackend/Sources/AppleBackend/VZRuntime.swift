@@ -287,15 +287,19 @@ private final class VZMachineViewBox: @unchecked Sendable {
     init(_ machine: VZVirtualMachine) { self.machine = machine }
 }
 
+/// Delivers backend delegate events in strict FIFO order on a serial queue,
+/// so a delayed `stopped` event can never overwrite a later `running` state
+/// (finding F02: event ordering is not explicitly preserved).
 private final class EventSink: @unchecked Sendable {
     private let emit: @Sendable (RuntimeEvent) -> Void
+    private let queue = DispatchQueue(label: "dev.thisvirt.event-sink")
 
     init(_ emit: @escaping @Sendable (RuntimeEvent) -> Void) {
         self.emit = emit
     }
 
     func send(_ event: RuntimeEvent) {
-        Task { self.emit(event) }
+        queue.async { self.emit(event) }
     }
 }
 

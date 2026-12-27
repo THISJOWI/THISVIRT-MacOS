@@ -7,6 +7,7 @@ public enum DeviceBackendError: Error, CustomStringConvertible, Equatable, Senda
     case usbDeviceNotFound(UUID)
     case guestNotRunning(String)
     case shareTagMismatch(expected: String, requested: String)
+    case multipleSharesRequireRestart
 
     public var description: String {
         switch self {
@@ -20,6 +21,8 @@ public enum DeviceBackendError: Error, CustomStringConvertible, Equatable, Senda
             "Live device changes require a running guest (observed: \(state))."
         case .shareTagMismatch(let expected, let requested):
             "Sharing tag '\(requested)' differs from the boot tag '\(expected)'; restart required."
+        case .multipleSharesRequireRestart:
+            "Multiple directory shares cannot be updated live; apply at next boot."
         }
     }
 }

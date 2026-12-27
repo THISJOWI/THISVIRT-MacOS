@@ -1,0 +1,4 @@
+module Devices {
+header "Devices-Swift.h"
+export *
+}

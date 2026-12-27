@@ -196,6 +196,12 @@ public final class VMCreationCoordinator: Sendable {
             if isCancelled?() == true { throw StorageError.cancelled }
         }
 
+        // `published` becomes true only after manifest + catalog rows commit
+        // atomically. A failure before publication removes the staged bundle;
+        // a failure after publication leaves the bundle intact for recovery
+        // instead of orphaning catalog rows (finding F06).
+        var published = false
+
         do {
             try checkCancellation()
             try layout.makeDirectories()
@@ -239,29 +245,38 @@ public final class VMCreationCoordinator: Sendable {
                 throw CreationError.validationFailed(backendIssues)
             }
 
-            try repository.save(finalDefinition, bundleRoot: layout.root)
-            let relativeRoot = relativeLibraryPath(root: root, libraryRoot: request.libraryRoot)
-            try catalog.upsert(CatalogVMRecord(
-                definition: finalDefinition,
-                bundlePath: relativeRoot
-            ))
-            for disk in finalDefinition.disks {
-                try catalog.upsertDisk(DiskCatalogRecord(
-                    id: disk.diskID,
-                    path: "\(relativeRoot)/disks/\(disk.diskID.uuidString).raw",
-                    sizeBytes: request.diskSizeBytes,
-                    ownerVMID: finalDefinition.id
+            // Commit manifest and catalog rows together in one transaction so
+            // the VM is never visible without its bundle or vice versa.
+            try catalog.database.transaction {
+                try repository.save(finalDefinition, bundleRoot: layout.root)
+                let relativeRoot = relativeLibraryPath(root: root, libraryRoot: request.libraryRoot)
+                try catalog.upsert(CatalogVMRecord(
+                    definition: finalDefinition,
+                    bundlePath: relativeRoot
                 ))
+                for disk in finalDefinition.disks {
+                    try catalog.upsertDisk(DiskCatalogRecord(
+                        id: disk.diskID,
+                        path: "\(relativeRoot)/disks/\(disk.diskID.uuidString).raw",
+                        sizeBytes: request.diskSizeBytes,
+                        ownerVMID: finalDefinition.id
+                    ))
+                }
             }
+            published = true
+
             try journal.finish(id: operation.id, outcome: .succeeded)
             try layout.cleanStaging()
             progress?(1.0)
             return CreatedVM(definition: finalDefinition, layout: layout, operationID: operation.id)
         } catch {
-            // Only remove the bundle we just created; originals (ISOs, restore
-            // images, previous bundles) are never touched (OP-01).
-            try? layout.cleanStaging()
-            try? FileManager.default.removeItem(at: layout.root)
+            // Only remove the bundle if it was never published. Once the
+            // manifest and catalog rows are committed, leave the bundle in
+            // place so a later launch can reconcile it (finding F06).
+            if !published {
+                try? layout.cleanStaging()
+                try? FileManager.default.removeItem(at: layout.root)
+            }
             let isCancel = (error as? CreationError) == .cancelled ||
                            (error as? StorageError) == .cancelled
             do {
