@@ -56,6 +56,9 @@ public struct VmnetCoordinator: Sendable {
         return String(bits)
     }
 
+    /// vmnet imports its handles as `OpaquePointer` (CF_RETURNS_RETAINED),
+    /// so Swift ARC does not manage them. `Unmanaged.release()` performs the
+    /// equivalent of the `CFRelease()` required by Apple's vmnet headers.
     func release(_ object: OpaquePointer) {
         Unmanaged<AnyObject>.fromOpaque(UnsafeRawPointer(object)).release()
     }

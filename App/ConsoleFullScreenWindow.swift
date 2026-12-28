@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import Observation
 import AppleBackend
 import Console
 
@@ -7,16 +8,33 @@ import Console
 /// no sidebar, toolbar or detail panes, and takes keyboard focus immediately
 /// so typing goes straight to the guest.
 ///
-/// Entered from the "Full Screen" button in VMDetailView. `Cmd+W` or the
-/// unobtrusive exit control returns to the main window.
+/// Entered from the "Full Screen" button in VMDetailView. The exit control or
+/// `Cmd+Esc` returns to the main window.
+///
+/// `isOpen` lets `VMDetailView` unmount its embedded console while this window
+/// is active: a `VZVirtualMachine` must never be attached to two
+/// `VZVirtualMachineView` instances at the same time.
 @MainActor
+@Observable
 final class ConsoleFullScreenController: NSObject {
+    private(set) var isOpen = false
     private var window: NSWindow?
     private var presentation: ConsolePresentation?
 
     func open(attachment: any ConsoleAttachable, title: String, capturesSystemKeys: Bool = true) {
         close()
+        // Signal the embedded view to unmount before attaching the new one.
+        isOpen = true
+        Task { @MainActor in
+            // Wait one runloop turn for SwiftUI to dismantle the embedded
+            // ConsoleHostView and release its VZVirtualMachineView.
+            try? await Task.sleep(nanoseconds: 80_000_000)
+            guard self.isOpen else { return }
+            self.present(attachment: attachment, title: title, capturesSystemKeys: capturesSystemKeys)
+        }
+    }
 
+    private func present(attachment: any ConsoleAttachable, title: String, capturesSystemKeys: Bool) {
         let presentation = ConsolePresentation()
         presentation.capturesSystemKeys = capturesSystemKeys
         presentation.automaticallyReconfiguresDisplay = true
@@ -52,22 +70,25 @@ final class ConsoleFullScreenController: NSObject {
         window.makeKeyAndOrderFront(nil)
         window.toggleFullScreen(nil)
         // Take first responder once the full-screen transition settles.
-        Task { @MainActor in
+        Task { @MainActor [weak self] in
             try? await Task.sleep(nanoseconds: 250_000_000)
-            if let consoleView = window.contentView?.firstDescendant(of: ConsoleNSView.self) {
-                window.makeFirstResponder(consoleView)
-            }
+            guard let self, self.isOpen, self.window === window,
+                  let consoleView = window.contentView?.firstDescendant(of: ConsoleNSView.self)
+            else { return }
+            window.makeFirstResponder(consoleView)
         }
     }
 
     func close() {
+        isOpen = false
         guard let window else { return }
         self.window = nil
         presentation = nil
-        if window.styleMask.contains(.fullScreen) {
-            window.toggleFullScreen(nil)
-        }
-        window.orderOut(nil)
+        // Do not call toggleFullScreen(nil) followed immediately by orderOut:
+        // the full-screen transition is asynchronous and can dismantle the
+        // ConsoleHostView while AppKit is still using it. `close()` lets
+        // AppKit exit full screen and tear down the view in order.
+        window.close()
     }
 }
 
@@ -76,6 +97,7 @@ extension ConsoleFullScreenController: NSWindowDelegate {
         if notification.object as? NSWindow === window {
             window = nil
             presentation = nil
+            isOpen = false
         }
     }
 }

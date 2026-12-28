@@ -83,6 +83,20 @@ public final class VZMachine: @unchecked Sendable, VMRuntime, ConsoleAttachable 
         queue.sync { machine.delegate = self.delegate }
     }
 
+    /// `VZVirtualMachine` requires all access — including deallocation — on
+    /// the queue passed at creation (capability register #2). Without this,
+    /// releasing the runner on a Swift concurrency worker thread can cause
+    /// `EXC_BAD_ACCESS` inside the framework. Delegate teardown and the final
+    /// release of the machine are confined to `queue`.
+    deinit {
+        let queue = self.queue
+        let machine = self.machine
+        queue.async {
+            machine.delegate = nil
+            withExtendedLifetime(machine) {}
+        }
+    }
+
     /// Attaches this VM to a `VZVirtualMachineView` on the main thread.
     ///
     /// On macOS 27.0+ the Sendable `VZVirtualMachineViewAdaptor` is used; on

@@ -6,7 +6,7 @@
   },
   "configuredTargets" : [
     {
-      "guid" : "ALL-INCLUDING-TESTS",
+      "guid" : "ALL-EXCLUDING-TESTS",
       "parameters" : {
         "action" : "build",
         "activeRunDestination" : {
@@ -40,7 +40,6 @@
               "COLOR_DIAGNOSTICS" : "NO",
               "DEAD_CODE_STRIPPING" : "YES",
               "DEPLOYMENT_POSTPROCESSING" : "NO",
-              "ENABLE_TESTABILITY" : "YES",
               "GENERATE_TEST_ENTRYPOINTS_FOR_BUNDLES" : "YES",
               "LM_SKIP_METADATA_EXTRACTION" : "YES",
               "ONLY_ACTIVE_ARCH" : "YES",
@@ -101,7 +100,6 @@
           "COLOR_DIAGNOSTICS" : "NO",
           "DEAD_CODE_STRIPPING" : "YES",
           "DEPLOYMENT_POSTPROCESSING" : "NO",
-          "ENABLE_TESTABILITY" : "YES",
           "GENERATE_TEST_ENTRYPOINTS_FOR_BUNDLES" : "YES",
           "LM_SKIP_METADATA_EXTRACTION" : "YES",
           "ONLY_ACTIVE_ARCH" : "YES",

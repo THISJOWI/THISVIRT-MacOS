@@ -170,8 +170,9 @@ public struct ConsoleHostView: NSViewRepresentable {
                 }
             ]
             if presentation.grabFocusOnAttach {
-                Task { @MainActor in
+                Task { @MainActor [weak view] in
                     try? await Task.sleep(nanoseconds: 100_000_000)
+                    guard let view, view.window != nil else { return }
                     view.window?.makeFirstResponder(view)
                 }
             }

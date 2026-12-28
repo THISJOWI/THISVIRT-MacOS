@@ -32,7 +32,10 @@ struct VMDetailView: View {
                 header
                 controls
                 consoleControls
-                if showConsole, let attachment = consoleAttachment {
+                // Only one VZVirtualMachineView may be attached to a VZMachine
+                // at a time; unmount the embedded console while the dedicated
+                // full-screen window is active.
+                if showConsole, !environment.consoleFullScreen.isOpen, let attachment = consoleAttachment {
                     consolePane(attachment)
                 }
                 if let message = environment.lifecycleMessage {
