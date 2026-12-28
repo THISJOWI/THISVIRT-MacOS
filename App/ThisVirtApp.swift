@@ -41,6 +41,19 @@ struct ThisVirtApp: App {
                     .keyboardShortcut("3")
             }
             CommandMenu("Console") {
+                // Menu items remain available in full screen, where the main
+                // window toolbar is hidden.
+                Button("Zoom In") { environment.consoleZoom.zoomIn() }
+                    .keyboardShortcut("+", modifiers: [.command])
+                    .disabled(!environment.consoleZoom.canZoomIn)
+                Button("Zoom Out") { environment.consoleZoom.zoomOut() }
+                    .keyboardShortcut("-", modifiers: [.command])
+                    .disabled(!environment.consoleZoom.canZoomOut)
+                Button("Reset Zoom") { environment.consoleZoom.reset() }
+                    .keyboardShortcut("0", modifiers: [.command])
+
+                Divider()
+
                 // Cmd+Esc is handled by ConsoleNSView.performKeyEquivalent so it
                 // releases guest key capture before the menu can consume it.
                 Button("Exit Full Screen Console") {

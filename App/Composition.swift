@@ -12,6 +12,7 @@ import Networking
 import Devices
 import Monitoring
 import Application
+import Console
 
 /// Thread-safe observed busy states shared with `StorageService`'s
 /// `@Sendable vmIsBusy` predicate. Updated whenever the MainActor lifecycle
@@ -102,6 +103,8 @@ final class AppEnvironment {
     let hostSampler = HostSampler()
     let lifecycleStore = LifecycleStore()
     let consoleFullScreen = ConsoleFullScreenController()
+    let consoleZoom = ConsoleZoom()
+    let leaseCoordinator = OfflineLeaseCoordinator()
     let installation: MacOSInstallationCoordinator
     let capabilityProvider = VZCapabilityProvider()
     let setupError: String?
@@ -137,7 +140,7 @@ final class AppEnvironment {
         let installation = MacOSInstallationCoordinator()
         self.installation = installation
         let lifecycleStore = self.lifecycleStore
-        let leaseCoordinator = OfflineLeaseCoordinator()
+        let leaseCoordinator = self.leaseCoordinator
 
         let setup: Result<(CatalogStore, VMCreationCoordinator, VMLifecycleCoordinator, StorageService, NetworkRegistry, DeviceChangeCoordinator, CheckpointCoordinator), any Error>
         do {
@@ -346,9 +349,62 @@ final class AppEnvironment {
         let name = (try? catalog?.vm(id: vmID))?.name ?? "Virtual Machine"
         consoleFullScreen.open(
             attachment: attachment,
+            vmID: vmID,
             title: name,
+            zoom: consoleZoom,
             capturesSystemKeys: capturesSystemKeys
         )
+    }
+
+    enum VMDeletionError: Error, CustomStringConvertible, Sendable {
+        case vmActive(RuntimeState)
+        case busy(UUID)
+
+        public var description: String {
+            switch self {
+            case .vmActive(let state):
+                "Stop the virtual machine before deleting it (current state: \(state.rawValue))."
+            case .busy(let id):
+                "Virtual machine \(id.uuidString) has an operation in progress; try again shortly."
+            }
+        }
+    }
+
+    /// Deletes a VM from the catalog and optionally removes its library bundle.
+    /// The guest must be stopped first so VZ releases its disk images and EFI
+    /// variable store; the runtime and any full-screen console are detached
+    /// before files are touched.
+    func deleteVM(record: CatalogVMRecord, deleteFiles: Bool) async throws {
+        if consoleFullScreen.openVMID == record.id {
+            consoleFullScreen.close()
+        }
+        let state = lifecycleStore.snapshots[record.id]?.state ?? .stopped
+        guard state == .stopped || state == .failed else {
+            throw VMDeletionError.vmActive(state)
+        }
+        guard let lease = await leaseCoordinator.acquire(vmID: record.id) else {
+            throw VMDeletionError.busy(record.id)
+        }
+        defer { Task { await lease.release() } }
+
+        try await lifecycle?.unload(vmID: record.id)
+        let root = bundleRoot(for: record)
+        let owned = root.path.hasPrefix(libraryRoot.path + "/")
+        if deleteFiles && owned && FileManager.default.fileExists(atPath: root.path) {
+            try FileManager.default.removeItem(at: root)
+        }
+        if let catalog {
+            for disk in try catalog.disks(ownerVMID: record.id) {
+                try catalog.removeDisk(id: disk.id)
+            }
+            try catalog.removeVM(id: record.id)
+        }
+        lifecycleStore.snapshots.removeValue(forKey: record.id)
+        lifecycleStore.clearError()
+        try refresh()
+        storageMessage = (deleteFiles && owned)
+            ? "Deleted \(record.name) and its bundle files."
+            : "Removed \(record.name) from the library."
     }
 
     /// Sends one serialized lifecycle command to a VM.

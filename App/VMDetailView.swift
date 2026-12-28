@@ -16,6 +16,7 @@ struct VMDetailView: View {
     @State private var focusController = ConsoleFocusController()
     @State private var showConsole = false
     @State private var showDevices = false
+    @State private var deleteConfirmation = false
     let record: CatalogVMRecord
 
     private var snapshot: LifecycleSnapshot? {
@@ -60,6 +61,33 @@ struct VMDetailView: View {
         .task(id: record.id) {
             await environment.loadVM(vmID: record.id)
             consoleAttachment = await environment.lifecycle?.consoleAttachment(vmID: record.id)
+        }
+        .alert("Delete \(record.name)?", isPresented: $deleteConfirmation) {
+            Button("Cancel", role: .cancel) {}
+            if isOwnedBundle {
+                Button("Delete Bundle & Disks", role: .destructive) {
+                    Task { await performDelete(deleteFiles: true) }
+                }
+            }
+            Button("Remove from Library", role: .destructive) {
+                Task { await performDelete(deleteFiles: false) }
+            }
+        } message: {
+            Text(isOwnedBundle
+                 ? "“Remove from Library” keeps the bundle and disk files on disk. “Delete Bundle & Disks” permanently erases them."
+                 : "This bundle is outside the ThisVirt library; only its catalog entry will be removed.")
+        }
+    }
+
+    private var isOwnedBundle: Bool {
+        environment.bundleRoot(for: record).path.hasPrefix(environment.libraryRoot.path + "/")
+    }
+
+    private func performDelete(deleteFiles: Bool) async {
+        do {
+            try await environment.deleteVM(record: record, deleteFiles: deleteFiles)
+        } catch {
+            environment.lifecycleMessage = String(describing: error)
         }
     }
 
@@ -112,6 +140,7 @@ struct VMDetailView: View {
                 attachment: attachment,
                 presentation: consolePresentation,
                 focusController: focusController,
+                zoom: environment.consoleZoom,
                 onCaptureEscape: { Task { @MainActor in focusController.releaseFocus() } }
             )
             .frame(minHeight: 320)
@@ -171,6 +200,11 @@ struct VMDetailView: View {
             Spacer()
             Button("Devices…") { showDevices = true }
             Button("Export…") { chooseExportDestination() }
+            Button("Delete…", role: .destructive) { deleteConfirmation = true }
+                .disabled(state != .stopped && state != .failed)
+                .help(state == .stopped || state == .failed
+                      ? "Delete this virtual machine"
+                      : "Stop the virtual machine before deleting it.")
         }
         .accessibilityLabel("Virtual machine lifecycle controls")
         .sheet(isPresented: $showDevices) {

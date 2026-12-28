@@ -35,5 +35,15 @@
     "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/ConsoleHostView.o",
     "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/ConsoleHostView.swiftdeps",
     "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/ConsoleHostView~partial.swiftmodule"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/Sources/Console/ConsoleZoom.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/ConsoleZoom.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/ConsoleZoom.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/ConsoleZoom.dia",
+    "index-unit-output-path" : "/Console.build/Debug/Console-t.build/Objects-normal/arm64/ConsoleZoom.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/ConsoleZoom.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/ConsoleZoom.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/ConsoleZoom.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/ConsoleZoom~partial.swiftmodule"
   }
 }

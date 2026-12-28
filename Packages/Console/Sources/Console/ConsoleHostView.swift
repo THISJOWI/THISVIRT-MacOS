@@ -229,6 +229,7 @@ public struct ConsoleHostView: NSViewRepresentable {
     public let attachment: any ConsoleAttachable
     public let presentation: ConsolePresentation
     public let focusController: ConsoleFocusController?
+    public let zoom: ConsoleZoom?
     public var onFocusChange: (@Sendable (Bool) -> Void)?
     public var onCaptureEscape: (@Sendable () -> Void)?
 
@@ -236,18 +237,20 @@ public struct ConsoleHostView: NSViewRepresentable {
         attachment: any ConsoleAttachable,
         presentation: ConsolePresentation,
         focusController: ConsoleFocusController? = nil,
+        zoom: ConsoleZoom? = nil,
         onFocusChange: (@Sendable (Bool) -> Void)? = nil,
         onCaptureEscape: (@Sendable () -> Void)? = nil
     ) {
         self.attachment = attachment
         self.presentation = presentation
         self.focusController = focusController
+        self.zoom = zoom
         self.onFocusChange = onFocusChange
         self.onCaptureEscape = onCaptureEscape
     }
 
     public func makeCoordinator() -> Coordinator {
-        Coordinator(attachment: attachment, presentation: presentation)
+        Coordinator(attachment: attachment, presentation: presentation, zoom: zoom)
     }
 
     public func makeNSView(context: Context) -> ConsoleNSView {
@@ -262,10 +265,13 @@ public struct ConsoleHostView: NSViewRepresentable {
     }
 
     public func updateNSView(_ nsView: ConsoleNSView, context: Context) {
+        // Read zoom.scale here so SwiftUI calls updateNSView on zoom changes.
+        let zoomScale = zoom?.scale
         context.coordinator.update(
             nsView,
             capturesSystemKeys: presentation.capturesSystemKeys,
             automaticallyReconfiguresDisplay: presentation.automaticallyReconfiguresDisplay,
+            zoomScale: zoomScale,
             focusRequest: focusController?.focusRequest,
             releaseRequest: focusController?.releaseRequest,
             onFocusChange: onFocusChange,
@@ -281,6 +287,7 @@ public struct ConsoleHostView: NSViewRepresentable {
     public final class Coordinator: NSObject {
         private let attachment: any ConsoleAttachable
         private let presentation: ConsolePresentation
+        private let zoom: ConsoleZoom?
         private weak var view: ConsoleNSView?
         private var observers: [NSObjectProtocol] = []
         private var handledFocusRequest: UUID?
@@ -293,9 +300,14 @@ public struct ConsoleHostView: NSViewRepresentable {
         private var onCaptureEscape: (@Sendable () -> Void)?
         private var resizeTask: Task<Void, Never>?
 
-        init(attachment: any ConsoleAttachable, presentation: ConsolePresentation) {
+        init(
+            attachment: any ConsoleAttachable,
+            presentation: ConsolePresentation,
+            zoom: ConsoleZoom?
+        ) {
             self.attachment = attachment
             self.presentation = presentation
+            self.zoom = zoom
         }
 
         func attach(
@@ -399,6 +411,12 @@ public struct ConsoleHostView: NSViewRepresentable {
                     Task { @MainActor in self?.handleWindowResignedKey() }
                 },
                 center.addObserver(
+                    forName: NSView.didMoveToWindowNotification,
+                    object: view, queue: .main
+                ) { [weak self] _ in
+                    Task { @MainActor in self?.syncDisplaySize() }
+                },
+                center.addObserver(
                     forName: NSView.frameDidChangeNotification,
                     object: view, queue: .main
                 ) { [weak self] _ in
@@ -418,12 +436,14 @@ public struct ConsoleHostView: NSViewRepresentable {
             if presentation.grabFocusOnAttach {
                 tryGrabFocusIfNeeded()
             }
+            syncDisplaySize()
         }
 
         func update(
             _ view: ConsoleNSView,
             capturesSystemKeys: Bool,
             automaticallyReconfiguresDisplay: Bool,
+            zoomScale: CGFloat?,
             focusRequest: UUID?,
             releaseRequest: UUID?,
             onFocusChange: (@Sendable (Bool) -> Void)?,
@@ -445,6 +465,7 @@ public struct ConsoleHostView: NSViewRepresentable {
             // Display sizing is driven exclusively by our coalesced,
             // queue-serialized setConsoleDisplaySize policy (not VZ's native
             // automaticallyReconfiguresDisplay callback).
+            _ = zoomScale
             syncDisplaySize()
 
             // Full-screen state is driven exclusively by AppKit notifications
@@ -546,7 +567,9 @@ public struct ConsoleHostView: NSViewRepresentable {
                   desiredAutoResize
             else { return }
             let scale = window.backingScaleFactor
-            let pixels = ConsoleDisplaySizing.pixelSize(for: view.bounds.size, scaleFactor: scale)
+            let pixels = zoom.map {
+                $0.pixelSize(for: view.bounds.size, backingScaleFactor: scale)
+            } ?? ConsoleDisplaySizing.pixelSize(for: view.bounds.size, scaleFactor: scale)
             presentation.displaySizeInPixels = pixels
             attachment.setConsoleDisplaySize(pixels)
         }

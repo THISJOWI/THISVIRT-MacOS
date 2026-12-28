@@ -8,8 +8,9 @@ import Console
 /// no sidebar, toolbar or detail panes, and takes keyboard focus immediately
 /// so typing goes straight to the guest.
 ///
-/// Entered from the "Full Screen" button in VMDetailView. The exit control or
-/// `Cmd+Esc` returns to the main window.
+/// Entered from the "Full Screen" button in VMDetailView. Close it with macOS's
+/// native traffic-light close button (or Cmd+W); `Cmd+Esc` releases keyboard
+/// capture back to the host while leaving the window open.
 ///
 /// `isOpen` lets `VMDetailView` unmount its embedded console while this window
 /// is active: a `VZVirtualMachine` must never be attached to two
@@ -20,15 +21,23 @@ import Console
 @Observable
 final class ConsoleFullScreenController: NSObject {
     private(set) var isOpen = false
+    private(set) var openVMID: UUID?
     private var window: NSWindow?
     private var presentation: ConsolePresentation?
     private var attachment: (any ConsoleAttachable)?
     private var transitionTask: Task<Void, Never>?
 
-    func open(attachment: any ConsoleAttachable, title: String, capturesSystemKeys: Bool = true) {
+    func open(
+        attachment: any ConsoleAttachable,
+        vmID: UUID,
+        title: String,
+        zoom: ConsoleZoom,
+        capturesSystemKeys: Bool = true
+    ) {
         close()
         transitionTask?.cancel()
         self.attachment = attachment
+        self.openVMID = vmID
         // Signal the embedded view to unmount before attaching the new one.
         isOpen = true
         transitionTask = Task { @MainActor in
@@ -36,11 +45,21 @@ final class ConsoleFullScreenController: NSObject {
             // now instead of hoping SwiftUI dismantles it within a fixed delay.
             attachment.detachConsoleView()
             guard self.isOpen, self.attachment === attachment else { return }
-            self.present(attachment: attachment, title: title, capturesSystemKeys: capturesSystemKeys)
+            self.present(
+                attachment: attachment,
+                title: title,
+                zoom: zoom,
+                capturesSystemKeys: capturesSystemKeys
+            )
         }
     }
 
-    private func present(attachment: any ConsoleAttachable, title: String, capturesSystemKeys: Bool) {
+    private func present(
+        attachment: any ConsoleAttachable,
+        title: String,
+        zoom: ConsoleZoom,
+        capturesSystemKeys: Bool
+    ) {
         let presentation = ConsolePresentation()
         presentation.capturesSystemKeys = capturesSystemKeys
         presentation.automaticallyReconfiguresDisplay = true
@@ -55,7 +74,7 @@ final class ConsoleFullScreenController: NSObject {
             attachment: attachment,
             presentation: presentation,
             focusController: focusController,
-            onExit: { [weak self] in self?.close() }
+            zoom: zoom
         )
         let hosting = NSHostingController(rootView: view)
 
@@ -94,6 +113,7 @@ final class ConsoleFullScreenController: NSObject {
         guard let window else { return }
         self.window = nil
         self.presentation = nil
+        self.openVMID = nil
         let attachment = self.attachment
         self.attachment = nil
         // Drop the VZ view attachment before AppKit tears down the full-screen
@@ -106,10 +126,14 @@ final class ConsoleFullScreenController: NSObject {
 
 extension ConsoleFullScreenController: NSWindowDelegate {
     func windowWillClose(_ notification: Notification) {
+        // Also runs when the user clicks macOS's native red close button.
+        // Detach the VM view before AppKit tears down the full-screen window.
         if notification.object as? NSWindow === window {
+            attachment?.detachConsoleView()
             window = nil
             presentation = nil
             attachment = nil
+            openVMID = nil
             isOpen = false
         }
     }
@@ -119,37 +143,16 @@ private struct ConsoleFullScreenView: View {
     let attachment: any ConsoleAttachable
     let presentation: ConsolePresentation
     let focusController: ConsoleFocusController
-    let onExit: () -> Void
+    let zoom: ConsoleZoom
 
     var body: some View {
-        ZStack(alignment: .topTrailing) {
-            ConsoleHostView(
-                attachment: attachment,
-                presentation: presentation,
-                focusController: focusController
-            )
-            .ignoresSafeArea()
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-            // Keep the exit control visible: with `capturesSystemKeys` enabled,
-            // keyboard shortcuts go to the guest, so the full-screen window
-            // must always offer a pointer-accessible way back. Cmd+Esc also
-            // releases capture and closes this window.
-            Button {
-                presentation.releaseFocus()
-                focusController.releaseFocus()
-                onExit()
-            } label: {
-                Label("Exit Full Screen", systemImage: "arrow.down.right.and.arrow.up.left")
-                    .font(.caption)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(.regularMaterial, in: Capsule())
-            }
-            .buttonStyle(.borderless)
-            .padding(16)
-            .accessibilityLabel("Exit full screen console")
-            .help("Exit full screen (Cmd+Esc)")
-        }
+        ConsoleHostView(
+            attachment: attachment,
+            presentation: presentation,
+            focusController: focusController,
+            zoom: zoom
+        )
+        .ignoresSafeArea()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

@@ -102,4 +102,31 @@ struct ConsoleHostViewTests {
         #expect(ConsoleKeyCode.modifierMap.count == 4)
         #expect(ConsoleKeyCode.modifierCodes == [54, 55, 56, 58, 59, 60, 61, 62])
     }
+
+    @MainActor
+    @Test("Console zoom is bounded and inverts framebuffer scale")
+    func zoomIsBoundedAndInvertsPixels() {
+        let zoom = ConsoleZoom()
+        #expect(zoom.percentage == 100)
+        let base = zoom.pixelSize(for: CGSize(width: 800, height: 600), backingScaleFactor: 2)
+        #expect(base == CGSize(width: 1600, height: 1200))
+
+        zoom.zoomIn()
+        #expect(zoom.percentage == 125)
+        let closer = zoom.pixelSize(for: CGSize(width: 800, height: 600), backingScaleFactor: 2)
+        #expect(closer.width < base.width)
+
+        for _ in 0..<10 { zoom.zoomIn() }
+        #expect(zoom.percentage == 200)
+        #expect(!zoom.canZoomIn)
+
+        for _ in 0..<20 { zoom.zoomOut() }
+        #expect(zoom.percentage == 50)
+        #expect(!zoom.canZoomOut)
+        let wider = zoom.pixelSize(for: CGSize(width: 800, height: 600), backingScaleFactor: 2)
+        #expect(wider.width > base.width)
+
+        zoom.reset()
+        #expect(zoom.percentage == 100)
+    }
 }

@@ -8,7 +8,7 @@
         "9a3bac1ed897f7f9eaa0564e19ec336950c7f01cd024b04081ded681f134579d",
         "d6c715514525810414491a787564167a1783b691e807be924acfc369fab7ab3e",
         "76357f635c711308d7d2e4a21ad8a8afb5ac31874aac590f67e57e7c58227a59",
-        "9be50c9af5667e14423049944b52165eddf2f8ff7c2c86543b285576fcf0b7b0",
+        "35803d7bf3e4df010f408dc30b76f86bd47feccb9665dab053c29726df95aaa5",
         "aaafa5600cb42f25669fe0d41a9408f064ce9cc7c1cd1b9bbb095dd5c565a38b",
         "b347a9166dfa87e08d220bf7c49b11b0e0f289ffb7b55e429df80b446ded4bb8",
         "f10f7386b71a03d277d19a9c286236641eca1d4058c4a4882d4885aec53a1d8c",
@@ -18,7 +18,7 @@
         "b637cf549004ecfbcb2f42ff7b9a391c22096a0dda6e382f9e5fa0da97a3378b"
       ]
     },
-    "signature" : "e19c1cc8f70f90f59684ae53c5e5374d501c48fbc8d9f806335e9fa661d5965a",
+    "signature" : "030dba79467dcd1558f7a786fda05b4bbd2f5ac08c137fcd0c22e0dc79b190ea",
     "type" : "workspace"
   },
   {
@@ -5099,6 +5099,14 @@
                 "path" : "ConsoleHostView.swift",
                 "sourceTree" : "<group>",
                 "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:console::MAINGROUP::REF_2::REF_3",
+                "name" : "ConsoleZoom.swift",
+                "path" : "ConsoleZoom.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
               }
             ],
             "guid" : "PACKAGE:console::MAINGROUP::REF_2",
@@ -5132,6 +5140,14 @@
                 "path" : "ConsoleHostView.swift",
                 "sourceTree" : "<group>",
                 "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:console::MAINGROUP::REF_3::REF_3",
+                "name" : "ConsoleZoom.swift",
+                "path" : "ConsoleZoom.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
               }
             ],
             "guid" : "PACKAGE:console::MAINGROUP::REF_3",
@@ -5155,12 +5171,12 @@
       "targets" : [
         "238d8e79ec1a366a066a088cfc62820d498b7186f193083934209df2d954c9b3",
         "32b4ba20631901ec67948962624b2011ff8f606303843c39d39b463fc73c0a24",
-        "9c40aa1422d78da5f84b2bd92b7337d8a9a0b389c23ee68c9e7835d99219209c",
-        "d52ef3337bc57b2f7367e4fc7734de9095b7972e7987b228314c034b7f4510a0",
+        "67c8bd0dc793887ba4065d05f7e86b6c2c01a5c6df1276eaa469678fa384d93a",
+        "9e1e652db666fe2525a2d666a3a0e7afce5f4a7750d9f9faec0afbdfb4d949f8",
         "4047ed655762139c7fdd83a5f82abbc3e3882971263c7b87bda65e3ccefd0cec"
       ]
     },
-    "signature" : "9be50c9af5667e14423049944b52165eddf2f8ff7c2c86543b285576fcf0b7b0",
+    "signature" : "35803d7bf3e4df010f408dc30b76f86bd47feccb9665dab053c29726df95aaa5",
     "type" : "project"
   },
   {
@@ -5399,6 +5415,15 @@
 
               ],
               "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:console::MAINGROUP::REF_2::REF_3",
+              "guid" : "PACKAGE-TARGET:Console::BUILDPHASE_0::3",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-TARGET:Console::BUILDPHASE_0",
@@ -5436,7 +5461,7 @@
       "productTypeIdentifier" : "org.swift.product-type.library.static",
       "type" : "standard"
     },
-    "signature" : "9c40aa1422d78da5f84b2bd92b7337d8a9a0b389c23ee68c9e7835d99219209c",
+    "signature" : "67c8bd0dc793887ba4065d05f7e86b6c2c01a5c6df1276eaa469678fa384d93a",
     "type" : "target"
   },
   {
@@ -5747,6 +5772,15 @@
 
               ],
               "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:console::MAINGROUP::REF_3::REF_3",
+              "guid" : "PACKAGE-TARGET:Console-3124C6E05C6038DA-dynamic::BUILDPHASE_0::3",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-TARGET:Console-3124C6E05C6038DA-dynamic::BUILDPHASE_0",
@@ -5803,7 +5837,7 @@
       "productTypeIdentifier" : "com.apple.product-type.library.dynamic",
       "type" : "standard"
     },
-    "signature" : "d52ef3337bc57b2f7367e4fc7734de9095b7972e7987b228314c034b7f4510a0",
+    "signature" : "9e1e652db666fe2525a2d666a3a0e7afce5f4a7750d9f9faec0afbdfb4d949f8",
     "type" : "target"
   },
   {

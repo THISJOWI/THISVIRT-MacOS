@@ -26,6 +26,40 @@ struct VirtualMachinesView: View {
             }
         }
         .navigationTitle("Virtual Machines")
+        .onChange(of: environment.vms) { _, vms in
+            if let selectedID, !vms.contains(where: { $0.id == selectedID }) {
+                self.selectedID = nil
+            }
+        }
+        .toolbar {
+            ToolbarItemGroup(placement: .primaryAction) {
+                Button {
+                    environment.consoleZoom.zoomOut()
+                } label: {
+                    Label("Zoom Out", systemImage: "minus.magnifyingglass")
+                }
+                .disabled(selectedID == nil || !environment.consoleZoom.canZoomOut)
+                .help("Decrease console zoom")
+
+                Button {
+                    environment.consoleZoom.reset()
+                } label: {
+                    Text("\(environment.consoleZoom.percentage)%")
+                        .monospacedDigit()
+                        .frame(minWidth: 44)
+                }
+                .disabled(selectedID == nil)
+                .help("Reset console zoom to 100%")
+
+                Button {
+                    environment.consoleZoom.zoomIn()
+                } label: {
+                    Label("Zoom In", systemImage: "plus.magnifyingglass")
+                }
+                .disabled(selectedID == nil || !environment.consoleZoom.canZoomIn)
+                .help("Increase console zoom")
+            }
+        }
     }
 }
 
