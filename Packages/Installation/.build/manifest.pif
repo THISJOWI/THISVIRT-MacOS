@@ -5,7 +5,7 @@
       "name" : "Installation",
       "path" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation",
       "projects" : [
-        "24e98966d06e6aff210e0c55463c5550cfd2b46184459ba59473f79f4a84b363",
+        "d6c715514525810414491a787564167a1783b691e807be924acfc369fab7ab3e",
         "b347a9166dfa87e08d220bf7c49b11b0e0f289ffb7b55e429df80b446ded4bb8",
         "6dddc505df93ddf4aeb5c9a8844e31440cf98ff37c436f9cd375f71a03593bfd",
         "3553da39df694703d1df9b5f88bcb3861565af8bd62335dd5afb54ce522ab65f",
@@ -13,7 +13,7 @@
         "f7a1137d6ae1bc856c9c98ddbd1812c7cc0c7baeac129d0acb8abea833e1ed67"
       ]
     },
-    "signature" : "dc16f8ada91d2e096d0f9e584204c00239846c10c7ad0f4b6af82430ffb11c33",
+    "signature" : "4afb0d0b8415d3072585c01395bd5d9644ec66b275bb6f83c479085ed3277af5",
     "type" : "workspace"
   },
   {
@@ -238,6 +238,14 @@
               {
                 "fileType" : "sourcecode.swift",
                 "guid" : "PACKAGE:applebackend::MAINGROUP::REF_3::REF_1",
+                "name" : "ConsoleDisplaySizing.swift",
+                "path" : "ConsoleDisplaySizing.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_3::REF_2",
                 "name" : "DeviceRuntime.swift",
                 "path" : "DeviceRuntime.swift",
                 "sourceTree" : "<group>",
@@ -245,7 +253,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_3::REF_2",
+                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_3::REF_3",
                 "name" : "VZArtifactFactories.swift",
                 "path" : "VZArtifactFactories.swift",
                 "sourceTree" : "<group>",
@@ -253,7 +261,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_3::REF_3",
+                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_3::REF_4",
                 "name" : "VZCapabilityProvider.swift",
                 "path" : "VZCapabilityProvider.swift",
                 "sourceTree" : "<group>",
@@ -261,7 +269,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_3::REF_4",
+                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_3::REF_5",
                 "name" : "VZConfigurationBuilder.swift",
                 "path" : "VZConfigurationBuilder.swift",
                 "sourceTree" : "<group>",
@@ -269,7 +277,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_3::REF_5",
+                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_3::REF_6",
                 "name" : "VZMachine+Checkpoints.swift",
                 "path" : "VZMachine+Checkpoints.swift",
                 "sourceTree" : "<group>",
@@ -277,7 +285,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_3::REF_6",
+                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_3::REF_7",
                 "name" : "VZMachine+Devices.swift",
                 "path" : "VZMachine+Devices.swift",
                 "sourceTree" : "<group>",
@@ -285,7 +293,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_3::REF_7",
+                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_3::REF_8",
                 "name" : "VZRuntime.swift",
                 "path" : "VZRuntime.swift",
                 "sourceTree" : "<group>",
@@ -311,6 +319,14 @@
               {
                 "fileType" : "sourcecode.swift",
                 "guid" : "PACKAGE:applebackend::MAINGROUP::REF_4::REF_1",
+                "name" : "ConsoleDisplaySizing.swift",
+                "path" : "ConsoleDisplaySizing.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_4::REF_2",
                 "name" : "DeviceRuntime.swift",
                 "path" : "DeviceRuntime.swift",
                 "sourceTree" : "<group>",
@@ -318,7 +334,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_4::REF_2",
+                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_4::REF_3",
                 "name" : "VZArtifactFactories.swift",
                 "path" : "VZArtifactFactories.swift",
                 "sourceTree" : "<group>",
@@ -326,7 +342,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_4::REF_3",
+                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_4::REF_4",
                 "name" : "VZCapabilityProvider.swift",
                 "path" : "VZCapabilityProvider.swift",
                 "sourceTree" : "<group>",
@@ -334,7 +350,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_4::REF_4",
+                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_4::REF_5",
                 "name" : "VZConfigurationBuilder.swift",
                 "path" : "VZConfigurationBuilder.swift",
                 "sourceTree" : "<group>",
@@ -342,7 +358,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_4::REF_5",
+                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_4::REF_6",
                 "name" : "VZMachine+Checkpoints.swift",
                 "path" : "VZMachine+Checkpoints.swift",
                 "sourceTree" : "<group>",
@@ -350,7 +366,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_4::REF_6",
+                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_4::REF_7",
                 "name" : "VZMachine+Devices.swift",
                 "path" : "VZMachine+Devices.swift",
                 "sourceTree" : "<group>",
@@ -358,7 +374,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_4::REF_7",
+                "guid" : "PACKAGE:applebackend::MAINGROUP::REF_4::REF_8",
                 "name" : "VZRuntime.swift",
                 "path" : "VZRuntime.swift",
                 "sourceTree" : "<group>",
@@ -404,13 +420,13 @@
         "f76f85891b2ca6908446d6e941ccefee929fd44e3c2ea38a3633b2f187a5813c",
         "9831bbd771b7db039a64d4da91f78f62ade1bf5a5fb8a2029c189e387187588a",
         "a1771faaf2e76203e10da14020089f9561afb4a9ef0bdffedae1736c72360de6",
-        "7613f79aaec3817870306ab9cdbcc604ccc7ebcef6407eca5b5af0a0b8650e8d",
-        "527ce6332bb40328db3ce475242886582cd4232e3573c6b1a1c802f63c2b4c75",
+        "aaea2f6db8a5e691b20f5cbb00604e76f3babf4a3cc00541a3e8405bdd92572c",
+        "226559ebec3b93c28b512bdf0945cfcebe00b9b0783bf3bd20d068932e1e5042",
         "0170cfc5b8e5bdfa1fd8c7935c68bda4af85421a13266bc89e64c45d5d6346f1",
         "1bc2c35f2cacc64668ceac1eceb7e275efa2605e15bb8a9b6e4ad2a1b20dbab1"
       ]
     },
-    "signature" : "24e98966d06e6aff210e0c55463c5550cfd2b46184459ba59473f79f4a84b363",
+    "signature" : "d6c715514525810414491a787564167a1783b691e807be924acfc369fab7ab3e",
     "type" : "project"
   },
   {
@@ -876,6 +892,15 @@
 
               ],
               "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:applebackend::MAINGROUP::REF_3::REF_8",
+              "guid" : "PACKAGE-TARGET:AppleBackend::BUILDPHASE_0::8",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-TARGET:AppleBackend::BUILDPHASE_0",
@@ -913,7 +938,7 @@
       "productTypeIdentifier" : "org.swift.product-type.library.static",
       "type" : "standard"
     },
-    "signature" : "7613f79aaec3817870306ab9cdbcc604ccc7ebcef6407eca5b5af0a0b8650e8d",
+    "signature" : "aaea2f6db8a5e691b20f5cbb00604e76f3babf4a3cc00541a3e8405bdd92572c",
     "type" : "target"
   },
   {
@@ -1455,6 +1480,15 @@
 
               ],
               "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:applebackend::MAINGROUP::REF_4::REF_8",
+              "guid" : "PACKAGE-TARGET:AppleBackend--44BFF05ACA24575A-dynamic::BUILDPHASE_0::8",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-TARGET:AppleBackend--44BFF05ACA24575A-dynamic::BUILDPHASE_0",
@@ -1511,7 +1545,7 @@
       "productTypeIdentifier" : "com.apple.product-type.library.dynamic",
       "type" : "standard"
     },
-    "signature" : "527ce6332bb40328db3ce475242886582cd4232e3573c6b1a1c802f63c2b4c75",
+    "signature" : "226559ebec3b93c28b512bdf0945cfcebe00b9b0783bf3bd20d068932e1e5042",
     "type" : "target"
   },
   {

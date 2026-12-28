@@ -168,10 +168,11 @@ struct VMCreationSmoke {
                     automaticallyReconfiguresDisplay: true
                 )
                 let attached = view.virtualMachine != nil || view.capturesSystemKeys
-                log("console view attached: \(attached) capturesSystemKeys=\(view.capturesSystemKeys) autoResize=\(view.automaticallyReconfiguresDisplay)")
+                log("console view attached: \(attached) capturesSystemKeys=\(view.capturesSystemKeys) hostDrivenResize=true")
                 view.setFrameSize(NSSize(width: 800, height: 600))
                 let pixels = ConsoleDisplaySizing.pixelSize(for: view.frame.size)
                 log("console resize policy: \(Int(pixels.width))x\(Int(pixels.height)) px")
+                attachment.setConsoleDisplaySize(pixels)
                 attachment.releaseConsoleView(view)
                 log("console view detached: \(view.virtualMachine == nil)")
             }

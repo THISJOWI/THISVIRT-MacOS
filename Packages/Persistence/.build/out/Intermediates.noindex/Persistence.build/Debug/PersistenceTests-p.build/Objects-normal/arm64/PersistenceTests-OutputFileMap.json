@@ -46,6 +46,16 @@
     "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence/.build/out/Intermediates.noindex/Persistence.build/Debug/PersistenceTests-p.build/Objects-normal/arm64/RecoveryAndMigrationTests.swiftdeps",
     "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence/.build/out/Intermediates.noindex/Persistence.build/Debug/PersistenceTests-p.build/Objects-normal/arm64/RecoveryAndMigrationTests~partial.swiftmodule"
   },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence/Tests/PersistenceTests/SQLDatabaseTests.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence/.build/out/Intermediates.noindex/Persistence.build/Debug/PersistenceTests-p.build/Objects-normal/arm64/SQLDatabaseTests.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence/.build/out/Intermediates.noindex/Persistence.build/Debug/PersistenceTests-p.build/Objects-normal/arm64/SQLDatabaseTests.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence/.build/out/Intermediates.noindex/Persistence.build/Debug/PersistenceTests-p.build/Objects-normal/arm64/SQLDatabaseTests.dia",
+    "index-unit-output-path" : "/Persistence.build/Debug/PersistenceTests-p.build/Objects-normal/arm64/SQLDatabaseTests.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence/.build/out/Intermediates.noindex/Persistence.build/Debug/PersistenceTests-p.build/Objects-normal/arm64/SQLDatabaseTests.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence/.build/out/Intermediates.noindex/Persistence.build/Debug/PersistenceTests-p.build/Objects-normal/arm64/SQLDatabaseTests.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence/.build/out/Intermediates.noindex/Persistence.build/Debug/PersistenceTests-p.build/Objects-normal/arm64/SQLDatabaseTests.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence/.build/out/Intermediates.noindex/Persistence.build/Debug/PersistenceTests-p.build/Objects-normal/arm64/SQLDatabaseTests~partial.swiftmodule"
+  },
   "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence/Tests/PersistenceTests/VMRepositoryTests.swift" : {
     "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence/.build/out/Intermediates.noindex/Persistence.build/Debug/PersistenceTests-p.build/Objects-normal/arm64/VMRepositoryTests.swiftconstvalues",
     "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence/.build/out/Intermediates.noindex/Persistence.build/Debug/PersistenceTests-p.build/Objects-normal/arm64/VMRepositoryTests.d",

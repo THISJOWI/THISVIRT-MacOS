@@ -13,23 +13,29 @@ import Console
 ///
 /// `isOpen` lets `VMDetailView` unmount its embedded console while this window
 /// is active: a `VZVirtualMachine` must never be attached to two
-/// `VZVirtualMachineView` instances at the same time.
+/// `VZVirtualMachineView` instances at the same time. Handoff is synchronized
+/// through `attachment.detachConsoleView()` rather than a fixed sleep, and
+/// AppKit is the single owner of the full-screen transition.
 @MainActor
 @Observable
 final class ConsoleFullScreenController: NSObject {
     private(set) var isOpen = false
     private var window: NSWindow?
     private var presentation: ConsolePresentation?
+    private var attachment: (any ConsoleAttachable)?
+    private var transitionTask: Task<Void, Never>?
 
     func open(attachment: any ConsoleAttachable, title: String, capturesSystemKeys: Bool = true) {
         close()
+        transitionTask?.cancel()
+        self.attachment = attachment
         // Signal the embedded view to unmount before attaching the new one.
         isOpen = true
-        Task { @MainActor in
-            // Wait one runloop turn for SwiftUI to dismantle the embedded
-            // ConsoleHostView and release its VZVirtualMachineView.
-            try? await Task.sleep(nanoseconds: 80_000_000)
-            guard self.isOpen else { return }
+        transitionTask = Task { @MainActor in
+            // Deterministic handoff: detach any embedded VZVirtualMachineView
+            // now instead of hoping SwiftUI dismantles it within a fixed delay.
+            attachment.detachConsoleView()
+            guard self.isOpen, self.attachment === attachment else { return }
             self.present(attachment: attachment, title: title, capturesSystemKeys: capturesSystemKeys)
         }
     }
@@ -38,7 +44,9 @@ final class ConsoleFullScreenController: NSObject {
         let presentation = ConsolePresentation()
         presentation.capturesSystemKeys = capturesSystemKeys
         presentation.automaticallyReconfiguresDisplay = true
-        presentation.isFullScreen = true
+        // AppKit sets the real full-screen state via didEnterFullScreenNotification.
+        // Leaving isFullScreen false here avoids a second toggleFullScreen call
+        // from ConsoleHostView.updateNSView during the asynchronous transition.
         presentation.grabFocusOnAttach = true
         self.presentation = presentation
 
@@ -52,9 +60,14 @@ final class ConsoleFullScreenController: NSObject {
         let hosting = NSHostingController(rootView: view)
 
         let frame = NSScreen.main?.frame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+        // Do NOT include .fullScreen in styleMask: AppKit sets that bit only
+        // after a successful transition. Creating the window with it makes
+        // toggleFullScreen(nil) take the *exit* path and trap with
+        // NSInternalInconsistencyException ("Must have content controller")
+        // in _NSExitFullScreenTransitionController.
         let window = NSWindow(
             contentRect: frame,
-            styleMask: [.titled, .closable, .resizable, .fullScreen],
+            styleMask: [.titled, .closable, .resizable],
             backing: .buffered,
             defer: false
         )
@@ -68,26 +81,25 @@ final class ConsoleFullScreenController: NSObject {
         self.window = window
 
         window.makeKeyAndOrderFront(nil)
+        // Exactly one transition request; ConsoleHostView never calls this.
         window.toggleFullScreen(nil)
-        // Take first responder once the full-screen transition settles.
-        Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: 250_000_000)
-            guard let self, self.isOpen, self.window === window,
-                  let consoleView = window.contentView?.firstDescendant(of: ConsoleNSView.self)
-            else { return }
-            window.makeFirstResponder(consoleView)
-        }
+        // First-responder capture is driven by didBecomeKey /
+        // didEnterFullScreenNotification in ConsoleHostView.Coordinator.
     }
 
     func close() {
         isOpen = false
+        transitionTask?.cancel()
+        transitionTask = nil
         guard let window else { return }
         self.window = nil
-        presentation = nil
-        // Do not call toggleFullScreen(nil) followed immediately by orderOut:
-        // the full-screen transition is asynchronous and can dismantle the
-        // ConsoleHostView while AppKit is still using it. `close()` lets
-        // AppKit exit full screen and tear down the view in order.
+        self.presentation = nil
+        let attachment = self.attachment
+        self.attachment = nil
+        // Drop the VZ view attachment before AppKit tears down the full-screen
+        // window and its hosting views. Do not call toggleFullScreen followed
+        // immediately by orderOut: the full-screen transition is asynchronous.
+        attachment?.detachConsoleView()
         window.close()
     }
 }
@@ -97,6 +109,7 @@ extension ConsoleFullScreenController: NSWindowDelegate {
         if notification.object as? NSWindow === window {
             window = nil
             presentation = nil
+            attachment = nil
             isOpen = false
         }
     }
@@ -120,7 +133,8 @@ private struct ConsoleFullScreenView: View {
 
             // Keep the exit control visible: with `capturesSystemKeys` enabled,
             // keyboard shortcuts go to the guest, so the full-screen window
-            // must always offer a pointer-accessible way back.
+            // must always offer a pointer-accessible way back. Cmd+Esc also
+            // releases capture and closes this window.
             Button {
                 presentation.releaseFocus()
                 focusController.releaseFocus()
@@ -135,16 +149,7 @@ private struct ConsoleFullScreenView: View {
             .buttonStyle(.borderless)
             .padding(16)
             .accessibilityLabel("Exit full screen console")
+            .help("Exit full screen (Cmd+Esc)")
         }
-    }
-}
-
-private extension NSView {
-    func firstDescendant<T: NSView>(of type: T.Type) -> T? {
-        for subview in subviews {
-            if let match = subview as? T { return match }
-            if let match = subview.firstDescendant(of: type) { return match }
-        }
-        return nil
     }
 }

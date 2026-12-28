@@ -1,11 +1,18 @@
 import Foundation
 import Domain
+import os
 @preconcurrency import Virtualization
 
 /// Console view attachment seam (plan §8 Console: "Platform view bridge").
 /// Keeping it a protocol lets the application and console packages bind a
 /// `VZVirtualMachineView` without handling `VZVirtualMachine` directly.
 public protocol ConsoleAttachable: AnyObject, Sendable {
+    /// Attaches the view to this VM. `automaticallyReconfiguresDisplay` requests
+    /// the app's serialized resize policy (`setConsoleDisplaySize`); the native
+    /// `VZVirtualMachineView.automaticallyReconfiguresDisplay` property is NOT
+    /// used because its asynchronous display callback survives view handoffs
+    /// and crashes (EXC_BAD_ACCESS in the callback adapter) when views are
+    /// detached/recreated during full-screen transitions on macOS 27.3.
     @MainActor
     func configureConsoleView(
         _ view: VZVirtualMachineView,
@@ -14,6 +21,14 @@ public protocol ConsoleAttachable: AnyObject, Sendable {
     )
     @MainActor
     func releaseConsoleView(_ view: VZVirtualMachineView)
+    /// Detaches whichever view is currently attached, if any. Lets a console
+    /// handoff (embedded pane → dedicated full-screen window and back) be
+    /// deterministic instead of depending on SwiftUI teardown timing.
+    @MainActor
+    func detachConsoleView()
+    /// Reconfigures the primary graphics display in pixels on the VM's queue.
+    @MainActor
+    func setConsoleDisplaySize(_ sizeInPixels: CGSize)
 }
 
 /// Capability flags observed from the backend for one VM (plan §12 lifecycle
@@ -70,6 +85,13 @@ public final class VZMachine: @unchecked Sendable, VMRuntime, ConsoleAttachable 
     /// Sendable box for the one MainActor view-attachment handoff. Access to
     /// `VZVirtualMachine` itself remains confined to `queue` everywhere else.
     private let viewBox: VZMachineViewBox
+    /// Single cached adaptor and single active view. `VZVirtualMachineView`
+    /// documents that `automaticallyReconfiguresDisplay` can only be enabled on
+    /// one view targeting a `VZGraphicsDisplay` at a time; two concurrent views
+    /// (e.g. during a full-screen handoff) fight over display ownership and
+    /// leave the framebuffer black.
+    private let attachmentState = ConsoleAttachmentState()
+    private let cachedAdaptor: Any?
     private let delegate: VZMachineDelegate
 
     public init(configuration: VZVirtualMachineConfiguration, onEvent: @escaping @Sendable (RuntimeEvent) -> Void) {
@@ -79,6 +101,14 @@ public final class VZMachine: @unchecked Sendable, VMRuntime, ConsoleAttachable 
         self.machine = machine
         self.configuration = configuration
         self.viewBox = VZMachineViewBox(machine)
+        // Construct the adaptor on the VM queue so even its creation respects
+        // queue affinity. Reusing one adaptor avoids accumulating independent
+        // display sinks across repeated full-screen transitions.
+        var adaptor: Any?
+        if #available(macOS 27.0, *) {
+            adaptor = queue.sync { VZVirtualMachineViewAdaptor(virtualMachine: machine) }
+        }
+        self.cachedAdaptor = adaptor
         self.delegate = VZMachineDelegate(sink: EventSink(onEvent))
         queue.sync { machine.delegate = self.delegate }
     }
@@ -87,13 +117,23 @@ public final class VZMachine: @unchecked Sendable, VMRuntime, ConsoleAttachable 
     /// the queue passed at creation (capability register #2). Without this,
     /// releasing the runner on a Swift concurrency worker thread can cause
     /// `EXC_BAD_ACCESS` inside the framework. Delegate teardown and the final
-    /// release of the machine are confined to `queue`.
+    /// release of the machine (and of the adaptor that references it) are
+    /// confined to `queue`: the MainActor step detaches any still-attached view
+    /// while both closures keep a strong reference, then hands final release
+    /// back to the VM queue.
     deinit {
         let queue = self.queue
-        let machine = self.machine
+        let lifetime = VZMachineLifetimeBox(machine: machine, adaptor: cachedAdaptor)
+        let state = self.attachmentState
         queue.async {
-            machine.delegate = nil
-            withExtendedLifetime(machine) {}
+            lifetime.machine.delegate = nil
+            Task { @MainActor in
+                state.detachCurrentView()
+                queue.async {
+                    withExtendedLifetime(lifetime) {}
+                }
+            }
+            withExtendedLifetime(lifetime) {}
         }
     }
 
@@ -107,18 +147,68 @@ public final class VZMachine: @unchecked Sendable, VMRuntime, ConsoleAttachable 
         capturesSystemKeys: Bool,
         automaticallyReconfiguresDisplay: Bool
     ) {
+        // Detach any previous view before attaching a new one. Setting
+        // `automaticallyReconfiguresDisplay` on two views for the same display
+        // silently disables it on one of them and can black out the framebuffer.
+        if let existing = attachmentState.currentView(), existing !== view {
+            detach(existing)
+        }
         if #available(macOS 27.0, *) {
-            view.adaptor = VZVirtualMachineViewAdaptor(virtualMachine: viewBox.machine)
+            if let adaptor = cachedAdaptor as? VZVirtualMachineViewAdaptor {
+                view.adaptor = adaptor
+            }
         } else {
             view.virtualMachine = viewBox.machine
         }
         view.capturesSystemKeys = capturesSystemKeys
-        view.automaticallyReconfiguresDisplay = automaticallyReconfiguresDisplay
+        // Never enable VZ's native automaticallyReconfiguresDisplay: see
+        // protocol documentation. Explicit reconfigure is driven by
+        // setConsoleDisplaySize on the VM queue instead.
+        _ = automaticallyReconfiguresDisplay
+        attachmentState.setView(view)
     }
 
-    /// Detaches the view before the VM or window goes away.
+    /// Detaches the view before the VM or window goes away. Ignores stale
+    /// detaches from a view that has already been superseded by a newer view.
     @MainActor
     public func releaseConsoleView(_ view: VZVirtualMachineView) {
+        guard attachmentState.currentView() == nil || attachmentState.currentView() === view else { return }
+        detach(view)
+    }
+
+    @MainActor
+    public func detachConsoleView() {
+        attachmentState.detachCurrentView()
+    }
+
+    @MainActor
+    public func setConsoleDisplaySize(_ sizeInPixels: CGSize) {
+        let displaySize = ConsoleDisplaySizing.clampedPixelSize(sizeInPixels)
+        queue.async {
+            guard let display = self.machine.graphicsDevices.first?.displays.first,
+                  display.sizeInPixels != displaySize
+            else { return }
+            do {
+                try display.reconfigure(sizeInPixels: displaySize)
+            } catch {
+                // Reconfiguration is best-effort: the guest may reject a mode
+                // while switching displays. The previous framebuffer stays up.
+                os_log(.default, "ThisVirt: display reconfigure to %{public}@ failed: %{public}@",
+                       "\(Int(displaySize.width))x\(Int(displaySize.height))", error.localizedDescription)
+            }
+        }
+    }
+
+    @MainActor
+    private func detach(_ view: VZVirtualMachineView) {
+        if let current = attachmentState.takeView(), current !== view {
+            attachmentState.setView(current)
+            return
+        }
+        // Clear system-key capture *before* dropping the VM/adaptor:
+        // a view that is still in the window must not keep capturing keys
+        // during a transition.
+        view.capturesSystemKeys = false
         if #available(macOS 27.0, *) { view.adaptor = nil }
         view.virtualMachine = nil
     }
@@ -299,6 +389,55 @@ private final class MacOSInstallationHandle: @unchecked Sendable {
 private final class VZMachineViewBox: @unchecked Sendable {
     let machine: VZVirtualMachine
     init(_ machine: VZVirtualMachine) { self.machine = machine }
+}
+
+/// Holds the last references to the VM and its view adaptor so their final
+/// release always happens on the VM's serial queue, even after a MainActor
+/// view detaches.
+private final class VZMachineLifetimeBox: @unchecked Sendable {
+    let machine: VZVirtualMachine
+    let adaptor: Any?
+    init(machine: VZVirtualMachine, adaptor: Any?) {
+        self.machine = machine
+        self.adaptor = adaptor
+    }
+}
+
+/// Lock-protected single-attachment slot. Owns the one active console view so
+/// a handoff can never leave two `VZVirtualMachineView`s bound to the same
+/// `VZGraphicsDisplay`, and so deinit can detach the view on the main thread
+/// while keeping `VZVirtualMachine` alive on its serial queue.
+private final class ConsoleAttachmentState: @unchecked Sendable {
+    private let lock = NSLock()
+    private var view: VZVirtualMachineView?
+
+    func currentView() -> VZVirtualMachineView? {
+        lock.lock()
+        defer { lock.unlock() }
+        return view
+    }
+
+    func setView(_ view: VZVirtualMachineView?) {
+        lock.lock()
+        self.view = view
+        lock.unlock()
+    }
+
+    func takeView() -> VZVirtualMachineView? {
+        lock.lock()
+        defer { lock.unlock() }
+        let current = view
+        view = nil
+        return current
+    }
+
+    @MainActor
+    func detachCurrentView() {
+        guard let view = takeView() else { return }
+        view.capturesSystemKeys = false
+        if #available(macOS 27.0, *) { view.adaptor = nil }
+        view.virtualMachine = nil
+    }
 }
 
 /// Delivers backend delegate events in strict FIFO order on a serial queue,

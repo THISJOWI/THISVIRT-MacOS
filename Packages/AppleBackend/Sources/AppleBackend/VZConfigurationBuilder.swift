@@ -238,7 +238,7 @@ public final class VZConfigurationBuilder: Sendable {
 
     // MARK: - Construction
 
-    private func buildValidated(definition: VMDefinition, artifacts: ResolvedArtifacts) throws -> VZVirtualMachineConfiguration {
+    func buildValidated(definition: VMDefinition, artifacts: ResolvedArtifacts) throws -> VZVirtualMachineConfiguration {
         let configuration = VZVirtualMachineConfiguration()
         configuration.cpuCount = definition.cpuCount
         configuration.memorySize = definition.memoryBytes
@@ -247,7 +247,7 @@ public final class VZConfigurationBuilder: Sendable {
         try configureStorage(definition: definition, artifacts: artifacts, configuration: configuration)
         try configureNetwork(definition: definition, artifacts: artifacts, configuration: configuration)
         try configureConsole(artifacts: artifacts, configuration: configuration)
-        configureGraphics(definition: definition, configuration: configuration)
+        Self.configureGraphics(definition: definition, configuration: configuration)
         try configureShares(definition: definition, configuration: configuration)
         configureUSB(configuration: configuration)
         configuration.entropyDevices = [VZVirtioEntropyDeviceConfiguration()]
@@ -400,14 +400,17 @@ public final class VZConfigurationBuilder: Sendable {
         configuration.consoleDevices = [console]
     }
 
-    private func configureGraphics(definition: VMDefinition, configuration: VZVirtualMachineConfiguration) {
+    static func configureGraphics(definition: VMDefinition, configuration: VZVirtualMachineConfiguration) {
         if definition.guest.kind == .macos {
             let graphics = VZMacGraphicsDeviceConfiguration()
             graphics.displays = [
                 VZMacGraphicsDisplayConfiguration(widthInPixels: 1280, heightInPixels: 800, pixelsPerInch: 144)
             ]
             configuration.graphicsDevices = [graphics]
-            configuration.keyboards = [VZMacKeyboardConfiguration()]
+            // macOS 13+ guests use the Mac keyboard (globe key, etc.); older
+            // macOS guests need the USB HID keyboard. VZVirtualMachineView
+            // forwards host key events through whichever device the guest claims.
+            configuration.keyboards = [VZMacKeyboardConfiguration(), VZUSBKeyboardConfiguration()]
             configuration.pointingDevices = [VZMacTrackpadConfiguration()]
         } else {
             let graphics = VZVirtioGraphicsDeviceConfiguration()
@@ -415,6 +418,11 @@ public final class VZConfigurationBuilder: Sendable {
                 VZVirtioGraphicsScanoutConfiguration(widthInPixels: 1024, heightInPixels: 768)
             ]
             configuration.graphicsDevices = [graphics]
+            // Linux/Windows/other guests require explicit USB HID input devices:
+            // without them VZVirtualMachineView has no keyboard or pointing
+            // device to forward events to, so all host keystrokes are dropped.
+            configuration.keyboards = [VZUSBKeyboardConfiguration()]
+            configuration.pointingDevices = [VZUSBScreenCoordinatePointingDeviceConfiguration()]
         }
     }
 

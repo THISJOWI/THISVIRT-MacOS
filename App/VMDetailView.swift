@@ -111,7 +111,8 @@ struct VMDetailView: View {
             ConsoleHostView(
                 attachment: attachment,
                 presentation: consolePresentation,
-                focusController: focusController
+                focusController: focusController,
+                onCaptureEscape: { Task { @MainActor in focusController.releaseFocus() } }
             )
             .frame(minHeight: 320)
             .background(Color.black)
@@ -121,7 +122,7 @@ struct VMDetailView: View {
                     .stroke(.secondary.opacity(0.35), lineWidth: 1)
             )
             Text(consolePresentation.hasFocus
-                 ? "Console has keyboard focus — click Release Focus or press Esc to leave."
+                 ? "Console has keyboard focus — click Release Focus or press Cmd+Esc to return input to the host."
                  : "Click the console or press Focus Console to send keyboard input to the guest.")
                 .font(.caption)
                 .foregroundStyle(.secondary)

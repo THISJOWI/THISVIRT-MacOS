@@ -6,11 +6,11 @@
       "path" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Persistence",
       "projects" : [
         "b347a9166dfa87e08d220bf7c49b11b0e0f289ffb7b55e429df80b446ded4bb8",
-        "d9cd3f3d4b651eb0b442846fd1a52b5a8bddab2c026e51c0d2872714f931ae6f",
+        "baa25be6115e4ffb603019d02b4e422b4f5cc2a0e777c1bf8af825fe142623b7",
         "36aa54a21518aa71cc552c89f4c400e5ad9194d807292df8cbc20c370971b1ba"
       ]
     },
-    "signature" : "2bf9576e4581986b832c22a1eb946a20560d7bcc2dd3f2ba553e5331c98da0bc",
+    "signature" : "d35053050d81e003f94d5bca1b2e497624ab3d5d09a0c35fd31bcfb4a4eee702",
     "type" : "workspace"
   },
   {
@@ -1082,6 +1082,14 @@
               {
                 "fileType" : "sourcecode.swift",
                 "guid" : "PACKAGE:persistence::MAINGROUP::REF_2::REF_2",
+                "name" : "SQLDatabaseTests.swift",
+                "path" : "SQLDatabaseTests.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:persistence::MAINGROUP::REF_2::REF_3",
                 "name" : "VMRepositoryTests.swift",
                 "path" : "VMRepositoryTests.swift",
                 "sourceTree" : "<group>",
@@ -1221,7 +1229,7 @@
       "projectIsPackage" : "true",
       "projectName" : "Persistence",
       "targets" : [
-        "511470b8b697c1715f92a301ab21eb1437012b648301734ce59c7fbb10b0040c",
+        "0d5c50ba01197c79960eb667de52125e4e099f239ee636d0fe396a3fd685302b",
         "43ee1f7670776f10a322e9a786877570bfa22c2d5ba436095eb9639bffbaf8fc",
         "da6c621a59dd07eaf03e61267ffdd596ad2150e598a73159624a4e1bd6dc7eee",
         "3290613e6f4db4a7d2dd7cc43ff02b5f686763720953bc0dee97306e0708eeee",
@@ -1231,7 +1239,7 @@
         "74bd044709960121f5c9c1ed76949b6ebf23ed60ea666c6391bd2927865528b7"
       ]
     },
-    "signature" : "d9cd3f3d4b651eb0b442846fd1a52b5a8bddab2c026e51c0d2872714f931ae6f",
+    "signature" : "baa25be6115e4ffb603019d02b4e422b4f5cc2a0e777c1bf8af825fe142623b7",
     "type" : "project"
   },
   {
@@ -1438,6 +1446,15 @@
 
               ],
               "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:persistence::MAINGROUP::REF_2::REF_3",
+              "guid" : "PACKAGE-PRODUCT:persistence_PersistenceTests.PersistenceTests::BUILDPHASE_0::3",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-PRODUCT:persistence_PersistenceTests.PersistenceTests::BUILDPHASE_0",
@@ -1515,7 +1532,7 @@
       "productTypeIdentifier" : "com.apple.product-type.bundle.unit-test",
       "type" : "standard"
     },
-    "signature" : "511470b8b697c1715f92a301ab21eb1437012b648301734ce59c7fbb10b0040c",
+    "signature" : "0d5c50ba01197c79960eb667de52125e4e099f239ee636d0fe396a3fd685302b",
     "type" : "target"
   },
   {

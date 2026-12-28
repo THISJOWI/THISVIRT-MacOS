@@ -1,4 +1,5 @@
 import Foundation
+import Virtualization
 import Testing
 import Domain
 import Storage
@@ -94,6 +95,44 @@ struct VZConfigurationBuilderTests {
             where issues.allSatisfy({ $0.field == "backend.entitlement" }) {
             // Unsigned test runner; builder-level validation above already passed.
         }
+    }
+
+    @Test("Linux guests get USB HID keyboard and pointing devices")
+    func linuxGuestsGetInputDevices() {
+        let configuration = VZVirtualMachineConfiguration()
+        VZConfigurationBuilder.configureGraphics(
+            definition: VMDefinition(
+                name: "Linux",
+                guest: GuestProfile(kind: .linux, label: "Ubuntu 24.04 LTS (ARM64)"),
+                cpuCount: 2,
+                memoryBytes: 2 * 1024 * 1024 * 1024,
+                boot: BootSpec(source: .disk, efiVariablesPath: "efi/variables")
+            ),
+            configuration: configuration
+        )
+        #expect(configuration.keyboards.count == 1)
+        #expect(configuration.keyboards.first is VZUSBKeyboardConfiguration)
+        #expect(configuration.pointingDevices.count == 1)
+        #expect(configuration.pointingDevices.first is VZUSBScreenCoordinatePointingDeviceConfiguration)
+    }
+
+    @Test("macOS guests get both Mac and USB keyboard devices")
+    func macOSGuestsGetKeyboardDevices() {
+        let configuration = VZVirtualMachineConfiguration()
+        VZConfigurationBuilder.configureGraphics(
+            definition: VMDefinition(
+                name: "macOS",
+                guest: GuestProfile(kind: .macos, label: "macOS 27"),
+                cpuCount: 2,
+                memoryBytes: 4 * 1024 * 1024 * 1024,
+                boot: BootSpec(source: .disk, efiVariablesPath: "efi/variables")
+            ),
+            configuration: configuration
+        )
+        #expect(configuration.keyboards.count == 2)
+        #expect(configuration.keyboards.contains { $0 is VZMacKeyboardConfiguration })
+        #expect(configuration.keyboards.contains { $0 is VZUSBKeyboardConfiguration })
+        #expect(configuration.pointingDevices.first is VZMacTrackpadConfiguration)
     }
 
     @Test("EFI variable store factory creates a real VZ variable store")

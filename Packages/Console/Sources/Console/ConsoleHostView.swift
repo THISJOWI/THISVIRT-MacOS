@@ -13,7 +13,12 @@ public final class ConsolePresentation {
     public var capturesSystemKeys = false
     /// Reconfigure the guest display live as the host view resizes.
     public var automaticallyReconfiguresDisplay = true
-    public var isFullScreen = false
+    /// Reflects the full-screen state of the window hosting this console view.
+    /// Observation only: AppKit owns full-screen transitions. Writing this
+    /// property previously made `updateNSView` call `toggleFullScreen` in
+    /// response to *other* windows' full-screen notifications, causing
+    /// nested/oscillating transitions and black frames.
+    public private(set) var isFullScreen = false
     public var hasFocus = false
     /// When true, the console view becomes first responder as soon as it is
     /// attached (used by the dedicated full-screen console window).
@@ -24,6 +29,10 @@ public final class ConsolePresentation {
 
     public func releaseFocus() {
         hasFocus = false
+    }
+
+    fileprivate func setFullScreen(_ value: Bool) {
+        isFullScreen = value
     }
 }
 
@@ -45,14 +54,49 @@ public final class ConsoleFocusController {
     }
 }
 
-/// `VZVirtualMachineView` subclass that reports first-responder changes so
-/// keyboard-only users can see and leave console focus.
+/// Physical (HID / virtual key code) constants. VZVirtualMachineView translates
+/// `NSEvent.keyCode` into USB HID key usages, so key translation is independent
+/// of the host keyboard layout: the guest chooses its own layout. Never derive
+/// guest keys from `NSEvent.characters`.
+public enum ConsoleKeyCode {
+    public static let escape: UInt16 = 53
+
+    public static let leftShift: UInt16 = 56
+    public static let rightShift: UInt16 = 60
+    public static let leftControl: UInt16 = 59
+    public static let rightControl: UInt16 = 62
+    public static let leftOption: UInt16 = 58
+    public static let rightOption: UInt16 = 61
+    public static let leftCommand: UInt16 = 55
+    public static let rightCommand: UInt16 = 54
+
+    /// (Modifier flag, left physical key code, right physical key code)
+    public static let modifierMap: [(NSEvent.ModifierFlags, UInt16, UInt16)] = [
+        (.command, leftCommand, rightCommand),
+        (.shift, leftShift, rightShift),
+        (.control, leftControl, rightControl),
+        (.option, leftOption, rightOption)
+    ]
+
+    public static let modifierCodes: Set<UInt16> = Set(modifierMap.flatMap { [$0.1, $0.2] })
+}
+
+/// `VZVirtualMachineView` subclass that tracks physical key state, reports
+/// first-responder changes, and offers a reliable host escape chord.
 ///
 /// Clicking the view explicitly takes first responder: inside a SwiftUI
 /// `ScrollView` the enclosing scroll view can otherwise keep keyboard focus
 /// and swallow keystrokes before they reach the guest.
 public final class ConsoleNSView: VZVirtualMachineView {
     public var onFocusChange: (@Sendable (Bool) -> Void)?
+    public var onCaptureEscape: (@Sendable () -> Void)?
+
+    /// Physical key codes currently held down by the guest.
+    var pressedKeyCodes: Set<UInt16> = []
+    var lastModifierFlags: NSEvent.ModifierFlags = []
+
+    /// Number of physical keys currently tracked as held (diagnostics).
+    public var heldKeyCount: Int { pressedKeyCodes.count }
 
     public override var acceptsFirstResponder: Bool { true }
 
@@ -71,8 +115,111 @@ public final class ConsoleNSView: VZVirtualMachineView {
 
     public override func resignFirstResponder() -> Bool {
         let result = super.resignFirstResponder()
+        releasePressedKeys()
         if result { onFocusChange?(false) }
         return result
+    }
+
+    public override func keyDown(with event: NSEvent) {
+        pressedKeyCodes.insert(UInt16(event.keyCode))
+        super.keyDown(with: event)
+    }
+
+    public override func keyUp(with event: NSEvent) {
+        pressedKeyCodes.remove(UInt16(event.keyCode))
+        super.keyUp(with: event)
+    }
+
+    public override func flagsChanged(with event: NSEvent) {
+        updatePressedModifiers(from: event)
+        super.flagsChanged(with: event)
+    }
+
+    public override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        // Reserved escape chord (Cmd+Esc). AppKit dispatches local key
+        // equivalents to the view before menu commands, so this works even
+        // while capturesSystemKeys is enabled.
+        if event.modifierFlags.contains(.command),
+           !event.modifierFlags.contains(.control),
+           !event.modifierFlags.contains(.option),
+           UInt16(event.keyCode) == ConsoleKeyCode.escape {
+            releasePressedKeys()
+            onCaptureEscape?()
+            return true
+        }
+        guard capturesSystemKeys,
+              window?.isKeyWindow == true,
+              window?.firstResponder === self
+        else { return false }
+        return super.performKeyEquivalent(with: event)
+    }
+
+    /// Sends key-up for every key still held by the guest and clears modifier
+    /// state. Called on focus loss, window deactivation, capture release and
+    /// before detaching the view so keys never get stuck in the guest.
+    public func releasePressedKeys() {
+        guard let window else {
+            pressedKeyCodes.removeAll()
+            lastModifierFlags = []
+            return
+        }
+        // Release every modifier the guest still believes is down. VZ's HID
+        // translation reads `keyCode` from flagsChanged to know which physical
+        // modifier key was released, so synthesize one event per held modifier.
+        var remainingFlags = lastModifierFlags
+        for (flag, left, right) in ConsoleKeyCode.modifierMap where remainingFlags.contains(flag) {
+            let code = pressedKeyCodes.contains(right) ? right : left
+            remainingFlags.remove(flag)
+            if let event = NSEvent.keyEvent(
+                with: .flagsChanged,
+                location: .zero,
+                modifierFlags: remainingFlags,
+                timestamp: ProcessInfo.processInfo.systemUptime,
+                windowNumber: window.windowNumber,
+                context: nil,
+                characters: "",
+                charactersIgnoringModifiers: "",
+                isARepeat: false,
+                keyCode: code
+            ) {
+                super.flagsChanged(with: event)
+            }
+        }
+        for code in pressedKeyCodes where !ConsoleKeyCode.modifierCodes.contains(code) {
+            if let event = NSEvent.keyEvent(
+                with: .keyUp,
+                location: .zero,
+                modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime,
+                windowNumber: window.windowNumber,
+                context: nil,
+                characters: "",
+                charactersIgnoringModifiers: "",
+                isARepeat: false,
+                keyCode: code
+            ) {
+                super.keyUp(with: event)
+            }
+        }
+        pressedKeyCodes.removeAll()
+        lastModifierFlags = []
+    }
+
+    private func updatePressedModifiers(from event: NSEvent) {
+        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        let code = UInt16(event.keyCode)
+        for (flag, left, right) in ConsoleKeyCode.modifierMap {
+            guard flags.contains(flag) != lastModifierFlags.contains(flag) else { continue }
+            let matchesEvent = code == left || code == right
+            let target = matchesEvent ? code : left
+            if flags.contains(flag) {
+                pressedKeyCodes.insert(target)
+            } else {
+                pressedKeyCodes.remove(target)
+                if matchesEvent { pressedKeyCodes.remove(left); pressedKeyCodes.remove(right) }
+            }
+        }
+        lastModifierFlags = flags
     }
 }
 
@@ -83,17 +230,20 @@ public struct ConsoleHostView: NSViewRepresentable {
     public let presentation: ConsolePresentation
     public let focusController: ConsoleFocusController?
     public var onFocusChange: (@Sendable (Bool) -> Void)?
+    public var onCaptureEscape: (@Sendable () -> Void)?
 
     public init(
         attachment: any ConsoleAttachable,
         presentation: ConsolePresentation,
         focusController: ConsoleFocusController? = nil,
-        onFocusChange: (@Sendable (Bool) -> Void)? = nil
+        onFocusChange: (@Sendable (Bool) -> Void)? = nil,
+        onCaptureEscape: (@Sendable () -> Void)? = nil
     ) {
         self.attachment = attachment
         self.presentation = presentation
         self.focusController = focusController
         self.onFocusChange = onFocusChange
+        self.onCaptureEscape = onCaptureEscape
     }
 
     public func makeCoordinator() -> Coordinator {
@@ -103,7 +253,11 @@ public struct ConsoleHostView: NSViewRepresentable {
     public func makeNSView(context: Context) -> ConsoleNSView {
         let view = ConsoleNSView(frame: NSRect(x: 0, y: 0, width: 1024, height: 768))
         view.autoresizingMask = [.width, .height]
-        context.coordinator.attach(view, onFocusChange: onFocusChange)
+        context.coordinator.attach(
+            view,
+            onFocusChange: onFocusChange,
+            onCaptureEscape: onCaptureEscape
+        )
         return view
     }
 
@@ -112,10 +266,10 @@ public struct ConsoleHostView: NSViewRepresentable {
             nsView,
             capturesSystemKeys: presentation.capturesSystemKeys,
             automaticallyReconfiguresDisplay: presentation.automaticallyReconfiguresDisplay,
-            isFullScreen: presentation.isFullScreen,
             focusRequest: focusController?.focusRequest,
             releaseRequest: focusController?.releaseRequest,
-            onFocusChange: onFocusChange
+            onFocusChange: onFocusChange,
+            onCaptureEscape: onCaptureEscape
         )
     }
 
@@ -129,9 +283,15 @@ public struct ConsoleHostView: NSViewRepresentable {
         private let presentation: ConsolePresentation
         private weak var view: ConsoleNSView?
         private var observers: [NSObjectProtocol] = []
-        private var lastFullScreenRequested = false
         private var handledFocusRequest: UUID?
         private var handledReleaseRequest: UUID?
+        private var desiredCapturesSystemKeys = false
+        private var desiredAutoResize = true
+        private var isFullScreenTransitioning = false
+        private var wantsFocus = false
+        private var onFocusChange: (@Sendable (Bool) -> Void)?
+        private var onCaptureEscape: (@Sendable () -> Void)?
+        private var resizeTask: Task<Void, Never>?
 
         init(attachment: any ConsoleAttachable, presentation: ConsolePresentation) {
             self.attachment = attachment
@@ -140,41 +300,123 @@ public struct ConsoleHostView: NSViewRepresentable {
 
         func attach(
             _ view: ConsoleNSView,
-            onFocusChange: (@Sendable (Bool) -> Void)?
+            onFocusChange: (@Sendable (Bool) -> Void)?,
+            onCaptureEscape: (@Sendable () -> Void)?
         ) {
             self.view = view
+            self.onFocusChange = onFocusChange
+            self.onCaptureEscape = onCaptureEscape
+            self.desiredCapturesSystemKeys = presentation.capturesSystemKeys
+            self.desiredAutoResize = presentation.automaticallyReconfiguresDisplay
+            self.wantsFocus = presentation.grabFocusOnAttach
+
             view.onFocusChange = { [weak presentation] focused in
                 onFocusChange?(focused)
                 Task { @MainActor in presentation?.hasFocus = focused }
+            }
+            view.onCaptureEscape = { [weak self] in
+                Task { @MainActor in self?.releaseConsoleCapture() }
             }
             attachment.configureConsoleView(
                 view,
                 capturesSystemKeys: presentation.capturesSystemKeys,
                 automaticallyReconfiguresDisplay: presentation.automaticallyReconfiguresDisplay
             )
+
             let center = NotificationCenter.default
+            // Notification is not Sendable and NSWindow properties are
+            // MainActor-isolated, so extract a Sendable ObjectIdentifier for
+            // the posting window before dispatching back to MainActor.
+            let windowID: @Sendable (Notification) -> ObjectIdentifier? = { note in
+                guard let window = note.object as? NSWindow else { return nil }
+                return ObjectIdentifier(window)
+            }
             observers = [
                 center.addObserver(
+                    forName: NSWindow.willEnterFullScreenNotification,
+                    object: nil, queue: .main
+                ) { [weak self] note in
+                    let id = windowID(note)
+                    Task { @MainActor in
+                        guard self?.isOwnWindow(id) == true else { return }
+                        self?.beginFullScreenTransition()
+                    }
+                },
+                center.addObserver(
                     forName: NSWindow.didEnterFullScreenNotification,
-                    object: nil,
-                    queue: .main
-                ) { [weak presentation] _ in
-                    Task { @MainActor in presentation?.isFullScreen = true }
+                    object: nil, queue: .main
+                ) { [weak self] note in
+                    let id = windowID(note)
+                    Task { @MainActor in
+                        guard self?.isOwnWindow(id) == true else { return }
+                        self?.endFullScreenTransition(entering: true)
+                    }
+                },
+                center.addObserver(
+                    forName: NSWindow.willExitFullScreenNotification,
+                    object: nil, queue: .main
+                ) { [weak self] note in
+                    let id = windowID(note)
+                    Task { @MainActor in
+                        guard self?.isOwnWindow(id) == true else { return }
+                        self?.beginFullScreenTransition()
+                    }
                 },
                 center.addObserver(
                     forName: NSWindow.didExitFullScreenNotification,
-                    object: nil,
-                    queue: .main
-                ) { [weak presentation] _ in
-                    Task { @MainActor in presentation?.isFullScreen = false }
+                    object: nil, queue: .main
+                ) { [weak self] note in
+                    let id = windowID(note)
+                    Task { @MainActor in
+                        guard self?.isOwnWindow(id) == true else { return }
+                        self?.endFullScreenTransition(entering: false)
+                    }
+                },
+                center.addObserver(
+                    forName: NSWindow.didResignKeyNotification,
+                    object: nil, queue: .main
+                ) { [weak self] note in
+                    let id = windowID(note)
+                    Task { @MainActor in
+                        guard self?.isOwnWindow(id) == true else { return }
+                        self?.handleWindowResignedKey()
+                    }
+                },
+                center.addObserver(
+                    forName: NSWindow.didBecomeKeyNotification,
+                    object: nil, queue: .main
+                ) { [weak self] note in
+                    let id = windowID(note)
+                    Task { @MainActor in
+                        guard self?.isOwnWindow(id) == true else { return }
+                        self?.tryGrabFocusIfNeeded()
+                    }
+                },
+                center.addObserver(
+                    forName: NSApplication.didResignActiveNotification,
+                    object: nil, queue: .main
+                ) { [weak self] _ in
+                    Task { @MainActor in self?.handleWindowResignedKey() }
+                },
+                center.addObserver(
+                    forName: NSView.frameDidChangeNotification,
+                    object: view, queue: .main
+                ) { [weak self] _ in
+                    Task { @MainActor in self?.scheduleResizeSync() }
+                },
+                center.addObserver(
+                    forName: NSWindow.didChangeBackingPropertiesNotification,
+                    object: nil, queue: .main
+                ) { [weak self] note in
+                    let id = windowID(note)
+                    Task { @MainActor in
+                        guard self?.isOwnWindow(id) == true else { return }
+                        self?.scheduleResizeSync()
+                    }
                 }
             ]
             if presentation.grabFocusOnAttach {
-                Task { @MainActor [weak view] in
-                    try? await Task.sleep(nanoseconds: 100_000_000)
-                    guard let view, view.window != nil else { return }
-                    view.window?.makeFirstResponder(view)
-                }
+                tryGrabFocusIfNeeded()
             }
         }
 
@@ -182,36 +424,44 @@ public struct ConsoleHostView: NSViewRepresentable {
             _ view: ConsoleNSView,
             capturesSystemKeys: Bool,
             automaticallyReconfiguresDisplay: Bool,
-            isFullScreen: Bool,
             focusRequest: UUID?,
             releaseRequest: UUID?,
-            onFocusChange: (@Sendable (Bool) -> Void)?
+            onFocusChange: (@Sendable (Bool) -> Void)?,
+            onCaptureEscape: (@Sendable () -> Void)?
         ) {
+            self.onFocusChange = onFocusChange
+            self.onCaptureEscape = onCaptureEscape
+            self.desiredCapturesSystemKeys = capturesSystemKeys
+            self.desiredAutoResize = automaticallyReconfiguresDisplay
+
             view.onFocusChange = { [weak presentation] focused in
                 onFocusChange?(focused)
                 Task { @MainActor in presentation?.hasFocus = focused }
             }
-            view.capturesSystemKeys = capturesSystemKeys
-            view.automaticallyReconfiguresDisplay = automaticallyReconfiguresDisplay
-
-            if isFullScreen != lastFullScreenRequested {
-                lastFullScreenRequested = isFullScreen
-                if view.window?.styleMask.contains(.fullScreen) != isFullScreen {
-                    view.window?.toggleFullScreen(nil)
-                }
+            view.onCaptureEscape = { [weak self] in
+                Task { @MainActor in self?.releaseConsoleCapture() }
             }
+            view.capturesSystemKeys = capturesSystemKeys
+            // Display sizing is driven exclusively by our coalesced,
+            // queue-serialized setConsoleDisplaySize policy (not VZ's native
+            // automaticallyReconfiguresDisplay callback).
+            syncDisplaySize()
+
+            // Full-screen state is driven exclusively by AppKit notifications
+            // for this view's window. Never call toggleFullScreen from here.
             if let focusRequest, focusRequest != handledFocusRequest {
                 handledFocusRequest = focusRequest
-                view.window?.makeFirstResponder(view)
+                wantsFocus = true
+                tryGrabFocusIfNeeded()
             }
             if let releaseRequest, releaseRequest != handledReleaseRequest {
                 handledReleaseRequest = releaseRequest
-                releaseFocus()
+                releaseConsoleCapture()
             }
         }
 
         func releaseFocus() {
-            view?.window?.makeFirstResponder(nil)
+            releaseConsoleCapture()
         }
 
         func detach(_ view: ConsoleNSView) {
@@ -219,9 +469,86 @@ public struct ConsoleHostView: NSViewRepresentable {
                 NotificationCenter.default.removeObserver(observer)
             }
             observers.removeAll()
+            resizeTask?.cancel()
+            resizeTask = nil
+            // Send pending key-ups to the guest *before* detaching the VM.
+            view.releasePressedKeys()
             attachment.releaseConsoleView(view)
             self.view = nil
         }
 
+        // MARK: - Full-screen transitions
+
+        private func isOwnWindow(_ id: ObjectIdentifier?) -> Bool {
+            guard let id, let window = view?.window else { return false }
+            return ObjectIdentifier(window) == id
+        }
+
+        private func beginFullScreenTransition() {
+            isFullScreenTransitioning = true
+            wantsFocus = wantsFocus || (view?.window?.firstResponder === view)
+            // Keys held while AppKit recreates the window layer would never
+            // produce a keyUp in the guest.
+            view?.releasePressedKeys()
+        }
+
+        private func endFullScreenTransition(entering: Bool) {
+            presentation.setFullScreen(entering)
+            isFullScreenTransitioning = false
+            view?.capturesSystemKeys = desiredCapturesSystemKeys
+            syncDisplaySize()
+            // Re-establish capture after the window has settled in its new
+            // screen/collection behavior; makeFirstResponder during the
+            // transition itself can be discarded by AppKit.
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: 80_000_000)
+                self?.tryGrabFocusIfNeeded()
+            }
+        }
+
+        // MARK: - Focus and keyboard capture
+
+        private func tryGrabFocusIfNeeded() {
+            guard wantsFocus, !isFullScreenTransitioning,
+                  let view, let window = view.window, window.isKeyWindow
+            else { return }
+            window.makeFirstResponder(view)
+            wantsFocus = false
+        }
+
+        private func handleWindowResignedKey() {
+            view?.releasePressedKeys()
+            if presentation.hasFocus { presentation.releaseFocus() }
+        }
+
+        private func releaseConsoleCapture() {
+            view?.releasePressedKeys()
+            view?.window?.makeFirstResponder(nil)
+            wantsFocus = false
+            presentation.releaseFocus()
+            onCaptureEscape?()
+        }
+
+        // MARK: - Display sizing
+
+        private func scheduleResizeSync() {
+            resizeTask?.cancel()
+            resizeTask = Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: 60_000_000)
+                guard let self, !self.isFullScreenTransitioning else { return }
+                self.syncDisplaySize()
+            }
+        }
+
+        private func syncDisplaySize() {
+            guard let view, let window = view.window,
+                  view.bounds.width > 0, view.bounds.height > 0,
+                  desiredAutoResize
+            else { return }
+            let scale = window.backingScaleFactor
+            let pixels = ConsoleDisplaySizing.pixelSize(for: view.bounds.size, scaleFactor: scale)
+            presentation.displaySizeInPixels = pixels
+            attachment.setConsoleDisplaySize(pixels)
+        }
     }
 }

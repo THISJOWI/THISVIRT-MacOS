@@ -371,8 +371,8 @@ extern "C" {
 
 @class NSEvent;
 @class NSCoder;
-/// <code>VZVirtualMachineView</code> subclass that reports first-responder changes so
-/// keyboard-only users can see and leave console focus.
+/// <code>VZVirtualMachineView</code> subclass that tracks physical key state, reports
+/// first-responder changes, and offers a reliable host escape chord.
 /// Clicking the view explicitly takes first responder: inside a SwiftUI
 /// <code>ScrollView</code> the enclosing scroll view can otherwise keep keyboard focus
 /// and swallow keystrokes before they reach the guest.
@@ -383,6 +383,10 @@ SWIFT_CLASS("_TtC7Console13ConsoleNSView")
 - (void)mouseDown:(NSEvent * _Nonnull)event;
 - (BOOL)becomeFirstResponder SWIFT_WARN_UNUSED_RESULT;
 - (BOOL)resignFirstResponder SWIFT_WARN_UNUSED_RESULT;
+- (void)keyDown:(NSEvent * _Nonnull)event;
+- (void)keyUp:(NSEvent * _Nonnull)event;
+- (void)flagsChanged:(NSEvent * _Nonnull)event;
+- (BOOL)performKeyEquivalent:(NSEvent * _Nonnull)event SWIFT_WARN_UNUSED_RESULT;
 - (nonnull instancetype)initWithFrame:(NSRect)frameRect OBJC_DESIGNATED_INITIALIZER;
 - (nullable instancetype)initWithCoder:(NSCoder * _Nonnull)coder OBJC_DESIGNATED_INITIALIZER;
 @end

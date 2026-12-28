@@ -58,4 +58,48 @@ struct ConsoleHostViewTests {
         #expect(view.resignFirstResponder())
         #expect(events.withLock { $0 } == [true, false])
     }
+
+    @MainActor
+    @Test("Held physical keys are released when the console loses focus")
+    func heldKeysAreReleasedOnResign() {
+        let view = ConsoleNSView(frame: NSRect(x: 0, y: 0, width: 640, height: 480))
+        guard let down = NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [],
+            timestamp: 0, windowNumber: 0, context: nil,
+            characters: "a", charactersIgnoringModifiers: "a",
+            isARepeat: false, keyCode: 0
+        ) else { Issue.record("Could not construct keyDown event"); return }
+
+        view.keyDown(with: down)
+        #expect(view.pressedKeyCodes.contains(0))
+
+        _ = view.becomeFirstResponder()
+        _ = view.resignFirstResponder()
+        #expect(view.pressedKeyCodes.isEmpty)
+    }
+
+    @MainActor
+    @Test("Cmd+Esc releases keyboard capture even when system key capture is on")
+    func captureEscapeChordIsReserved() {
+        let escaped = Mutex(false)
+        let view = ConsoleNSView(frame: NSRect(x: 0, y: 0, width: 640, height: 480))
+        view.capturesSystemKeys = true
+        view.onCaptureEscape = { escaped.withLock { $0 = true } }
+
+        guard let event = NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [.command],
+            timestamp: 0, windowNumber: 0, context: nil,
+            characters: "\u{1b}", charactersIgnoringModifiers: "\u{1b}",
+            isARepeat: false, keyCode: ConsoleKeyCode.escape
+        ) else { Issue.record("Could not construct escape event"); return }
+
+        #expect(view.performKeyEquivalent(with: event))
+        #expect(escaped.withLock { $0 })
+    }
+
+    @Test("Modifier map covers both physical sides of all standard modifiers")
+    func modifierMapIsComplete() {
+        #expect(ConsoleKeyCode.modifierMap.count == 4)
+        #expect(ConsoleKeyCode.modifierCodes == [54, 55, 56, 58, 59, 60, 61, 62])
+    }
 }

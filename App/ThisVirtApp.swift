@@ -41,10 +41,12 @@ struct ThisVirtApp: App {
                     .keyboardShortcut("3")
             }
             CommandMenu("Console") {
+                // Cmd+Esc is handled by ConsoleNSView.performKeyEquivalent so it
+                // releases guest key capture before the menu can consume it.
                 Button("Exit Full Screen Console") {
                     environment.consoleFullScreen.close()
                 }
-                .keyboardShortcut(.escape, modifiers: [.command])
+                .help("You can also press Cmd+Esc in the console to release keyboard capture.")
             }
         }
 
