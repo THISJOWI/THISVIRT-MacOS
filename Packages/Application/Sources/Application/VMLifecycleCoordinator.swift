@@ -250,6 +250,10 @@ public actor VMLifecycleCoordinator {
         runners[vmID]?.consoleAttachment
     }
 
+    public func windowsConsole(vmID: UUID) async -> WindowsQEMU? {
+        await runners[vmID]?.windowsConsole
+    }
+
     /// Live device runtime for a loaded VM, if its backend supports it.
     public func deviceRuntime(vmID: UUID) async -> (any DeviceRuntime)? {
         runners[vmID]?.deviceRuntime
@@ -267,6 +271,7 @@ private actor VMRunner {
     let vmID: UUID
     private let runtime: any VMRuntime
     let consoleAttachment: (any ConsoleAttachable)?
+    var windowsConsole: WindowsQEMU? { runtime as? WindowsQEMU }
     let deviceRuntime: (any DeviceRuntime)?
     let checkpointRuntime: (any CheckpointRuntime)?
     /// Revision of the manifest that built this runtime, used to detect staged

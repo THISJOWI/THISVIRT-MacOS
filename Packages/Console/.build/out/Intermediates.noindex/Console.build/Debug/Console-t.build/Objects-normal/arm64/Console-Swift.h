@@ -378,6 +378,7 @@ extern "C" {
 /// and swallow keystrokes before they reach the guest.
 SWIFT_CLASS("_TtC7Console13ConsoleNSView")
 @interface ConsoleNSView : VZVirtualMachineView
+- (void)viewDidMoveToWindow;
 @property (nonatomic, readonly) BOOL acceptsFirstResponder;
 - (BOOL)acceptsFirstMouse:(NSEvent * _Nullable)event SWIFT_WARN_UNUSED_RESULT;
 - (void)mouseDown:(NSEvent * _Nonnull)event;

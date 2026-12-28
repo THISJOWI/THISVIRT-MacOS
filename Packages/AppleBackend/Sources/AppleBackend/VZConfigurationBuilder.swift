@@ -162,9 +162,16 @@ public final class VZConfigurationBuilder: Sendable {
         case .windows:
             issues.append(ValidationIssue(
                 field: "guest",
-                message: "Windows ARM64 guests are experimental and unverified on this host.",
+                message: "Apple Virtualization does not officially support Windows ARM64 graphics. The Virtio display may require a compatible guest driver; NVMe is recommended for Windows disks.",
                 severity: .warning
             ))
+            for (index, disk) in definition.disks.enumerated() where disk.controller == .virtioBlock {
+                issues.append(ValidationIssue(
+                    field: "disks[\(index)].controller",
+                    message: "Windows may need a Virtio Block driver. NVMe uses the Windows inbox driver.",
+                    severity: .warning
+                ))
+            }
             fallthrough
         case .other:
             if artifacts.efiVariablesURL == nil || !FileManager.default.fileExists(atPath: artifacts.efiVariablesURL!.path) {

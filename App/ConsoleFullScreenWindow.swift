@@ -32,7 +32,8 @@ final class ConsoleFullScreenController: NSObject {
         vmID: UUID,
         title: String,
         zoom: ConsoleZoom,
-        capturesSystemKeys: Bool = true
+        capturesSystemKeys: Bool = true,
+        automaticallyReconfiguresDisplay: Bool = true
     ) {
         close()
         transitionTask?.cancel()
@@ -49,20 +50,41 @@ final class ConsoleFullScreenController: NSObject {
                 attachment: attachment,
                 title: title,
                 zoom: zoom,
-                capturesSystemKeys: capturesSystemKeys
+                capturesSystemKeys: capturesSystemKeys,
+                automaticallyReconfiguresDisplay: automaticallyReconfiguresDisplay
             )
         }
+    }
+
+    func openWindows(runtime: WindowsQEMU, vmID: UUID, title: String) {
+        close()
+        openVMID = vmID
+        isOpen = true
+        let hosting = NSHostingController(rootView: QEMUConsoleView(runtime: runtime)
+            .frame(maxWidth: .infinity, maxHeight: .infinity))
+        let window = NSWindow(contentRect: NSScreen.main?.frame ?? .zero,
+                              styleMask: [.titled, .closable, .resizable],
+                              backing: .buffered, defer: false)
+        window.title = title
+        window.contentViewController = hosting
+        window.collectionBehavior = [.fullScreenPrimary, .canJoinAllSpaces]
+        window.isReleasedWhenClosed = false
+        window.delegate = self
+        self.window = window
+        window.makeKeyAndOrderFront(nil)
+        window.toggleFullScreen(nil)
     }
 
     private func present(
         attachment: any ConsoleAttachable,
         title: String,
         zoom: ConsoleZoom,
-        capturesSystemKeys: Bool
+        capturesSystemKeys: Bool,
+        automaticallyReconfiguresDisplay: Bool
     ) {
         let presentation = ConsolePresentation()
         presentation.capturesSystemKeys = capturesSystemKeys
-        presentation.automaticallyReconfiguresDisplay = true
+        presentation.automaticallyReconfiguresDisplay = automaticallyReconfiguresDisplay
         // AppKit sets the real full-screen state via didEnterFullScreenNotification.
         // Leaving isFullScreen false here avoids a second toggleFullScreen call
         // from ConsoleHostView.updateNSView during the asynchronous transition.

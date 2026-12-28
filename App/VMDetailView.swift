@@ -11,6 +11,7 @@ import Application
 /// contract; §15 VM detail).
 struct VMDetailView: View {
     @Environment(AppEnvironment.self) private var environment
+    @State private var windowsConsole: WindowsQEMU?
     @State private var consoleAttachment: (any ConsoleAttachable)?
     @State private var consolePresentation = ConsolePresentation()
     @State private var focusController = ConsoleFocusController()
@@ -36,6 +37,12 @@ struct VMDetailView: View {
                 // Only one VZVirtualMachineView may be attached to a VZMachine
                 // at a time; unmount the embedded console while the dedicated
                 // full-screen window is active.
+                if showConsole, !environment.consoleFullScreen.isOpen, let windowsConsole {
+                    QEMUConsoleView(runtime: windowsConsole)
+                        .frame(minHeight: 420)
+                        .background(Color.black)
+                        .clipShape(RoundedRectangle(cornerRadius: 6))
+                }
                 if showConsole, !environment.consoleFullScreen.isOpen, let attachment = consoleAttachment {
                     consolePane(attachment)
                 }
@@ -59,8 +66,13 @@ struct VMDetailView: View {
             .padding(20)
         }
         .task(id: record.id) {
+            // Windows ARM64 graphics are still experimental. Keep the initial
+            // Virtio scanout mode instead of resizing it as the console attaches;
+            // Windows' display driver may not handle a live mode switch at boot.
+            consolePresentation.automaticallyReconfiguresDisplay = ConsolePresentation.supportsAutomaticDisplayResize(for: record.guestKind)
             await environment.loadVM(vmID: record.id)
             consoleAttachment = await environment.lifecycle?.consoleAttachment(vmID: record.id)
+            windowsConsole = await environment.lifecycle?.windowsConsole(vmID: record.id)
         }
         .alert("Delete \(record.name)?", isPresented: $deleteConfirmation) {
             Button("Cancel", role: .cancel) {}
@@ -110,13 +122,22 @@ struct VMDetailView: View {
     private var consoleControls: some View {
         HStack(spacing: 8) {
             Toggle("Show Console", isOn: $showConsole)
-                .disabled(consoleAttachment == nil)
+                .disabled(consoleAttachment == nil && windowsConsole == nil)
                 .onChange(of: showConsole) { _, shown in
                     if shown { focusController.focus() }
                 }
+            if windowsConsole != nil {
+                Button("Full Screen") {
+                    Task { await environment.openConsoleFullScreen(vmID: record.id) }
+                }
+            }
             if consoleAttachment != nil {
                 Toggle("Capture System Keys", isOn: $consolePresentation.capturesSystemKeys)
                 Toggle("Auto-Resize Display", isOn: $consolePresentation.automaticallyReconfiguresDisplay)
+                    .disabled(!ConsolePresentation.supportsAutomaticDisplayResize(for: record.guestKind))
+                    .help(!ConsolePresentation.supportsAutomaticDisplayResize(for: record.guestKind)
+                          ? "Live display resizing is disabled for experimental Windows guests."
+                          : "Resize the guest display to match the console window.")
                 Button("Full Screen") {
                     Task { await environment.openConsoleFullScreen(vmID: record.id) }
                 }

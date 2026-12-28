@@ -31,7 +31,7 @@ public struct VmnetCoordinator: Sendable {
         var mask = in_addr()
         vmnet_network_get_ipv4_subnet(network, &subnet, &mask)
         let networkAddress = UInt32(bigEndian: subnet.s_addr) & UInt32(bigEndian: mask.s_addr)
-        var networkAddr = in_addr(s_addr: UInt32(bigEndian: networkAddress))
+        let networkAddr = in_addr(s_addr: UInt32(bigEndian: networkAddress))
         let cidr = String(cString: inet_ntoa(networkAddr)) + "/" + String(prefixLength(mask))
         return VmnetNetworkHandle(ref: network, subnetCIDR: cidr, mode: mode)
     }

@@ -3,6 +3,7 @@ import AppKit
 import Domain
 import Persistence
 import Devices
+import Domain
 import Application
 
 /// Device change preview and live/staged application (plan §12 runtime change
@@ -49,6 +50,19 @@ struct DeviceManagerView: View {
             }
 
             List {
+                if record.guestKind == .windows {
+                    Section("Windows storage controllers") {
+                        ForEach($desired.disks) { $disk in
+                            Picker("Disk \(disk.diskID.uuidString.prefix(8))", selection: $disk.controller) {
+                                Text("NVMe (Windows inbox driver)").tag(StorageController.nvme)
+                                Text("Virtio Block (requires driver)").tag(StorageController.virtioBlock)
+                            }
+                        }
+                        Text("Changing a boot disk controller can prevent Windows from starting. Shut down the VM and back up the disk before changing it.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
                 Section("Shared Folders") {
                     ForEach(desired.shares) { share in
                         HStack {

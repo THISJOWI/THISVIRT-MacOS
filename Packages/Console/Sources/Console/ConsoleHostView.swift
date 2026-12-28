@@ -2,6 +2,7 @@ import SwiftUI
 import AppKit
 import Observation
 import Virtualization
+import Domain
 import AppleBackend
 
 /// Console presentation state (plan §18 Phase 5: focus, full screen, system
@@ -26,6 +27,13 @@ public final class ConsolePresentation {
     public var displaySizeInPixels: CGSize?
 
     public init() {}
+
+    /// Windows ARM64 remains experimental and may not handle live virtio display
+    /// mode changes during boot. Keep its configured scanout size until support
+    /// is verified on a real guest.
+    public static func supportsAutomaticDisplayResize(for guestKind: GuestKind) -> Bool {
+        guestKind != .windows
+    }
 
     public func releaseFocus() {
         hasFocus = false
@@ -90,6 +98,12 @@ public enum ConsoleKeyCode {
 public final class ConsoleNSView: VZVirtualMachineView {
     public var onFocusChange: (@Sendable (Bool) -> Void)?
     public var onCaptureEscape: (@Sendable () -> Void)?
+    var onMoveToWindow: (@Sendable () -> Void)?
+
+    public override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        onMoveToWindow?()
+    }
 
     /// Physical key codes currently held down by the guest.
     var pressedKeyCodes: Set<UInt16> = []
@@ -329,6 +343,9 @@ public struct ConsoleHostView: NSViewRepresentable {
             view.onCaptureEscape = { [weak self] in
                 Task { @MainActor in self?.releaseConsoleCapture() }
             }
+            view.onMoveToWindow = { [weak self] in
+                Task { @MainActor in self?.syncDisplaySize() }
+            }
             attachment.configureConsoleView(
                 view,
                 capturesSystemKeys: presentation.capturesSystemKeys,
@@ -411,12 +428,6 @@ public struct ConsoleHostView: NSViewRepresentable {
                     Task { @MainActor in self?.handleWindowResignedKey() }
                 },
                 center.addObserver(
-                    forName: NSView.didMoveToWindowNotification,
-                    object: view, queue: .main
-                ) { [weak self] _ in
-                    Task { @MainActor in self?.syncDisplaySize() }
-                },
-                center.addObserver(
                     forName: NSView.frameDidChangeNotification,
                     object: view, queue: .main
                 ) { [weak self] _ in
@@ -494,6 +505,7 @@ public struct ConsoleHostView: NSViewRepresentable {
             resizeTask = nil
             // Send pending key-ups to the guest *before* detaching the VM.
             view.releasePressedKeys()
+            view.onMoveToWindow = nil
             attachment.releaseConsoleView(view)
             self.view = nil
         }

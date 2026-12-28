@@ -355,7 +355,9 @@ public final class VMCreationCoordinator: Sendable {
     // MARK: - Helpers
 
     private func draftDefinition(from request: CreationRequest) -> VMDefinition {
-        let disks = (0..<max(1, request.diskCount)).map { _ in DiskAttachment(diskID: UUID()) }
+        let disks = (0..<max(1, request.diskCount)).map { _ in
+            DiskAttachment(diskID: UUID(), controller: request.guest.kind == .windows ? .nvme : .virtioBlock)
+        }
         return VMDefinition(
             name: request.name,
             notes: request.notes,

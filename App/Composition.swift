@@ -155,6 +155,9 @@ final class AppEnvironment {
             let lifecycle = VMLifecycleCoordinator(
                 journal: OperationJournal(catalog: catalog),
                 makeRuntime: { definition, artifacts, onEvent in
+                    if definition.guest.kind == .windows {
+                        return WindowsQEMU(definition: definition, artifacts: artifacts, event: onEvent)
+                    }
                     let configuration = try VZConfigurationBuilder().build(
                         definition: definition,
                         artifacts: artifacts
@@ -342,17 +345,26 @@ final class AppEnvironment {
     /// Opens a dedicated full-screen window showing only the VM console, with
     /// keyboard focus captured for the guest.
     func openConsoleFullScreen(vmID: UUID, capturesSystemKeys: Bool = true) async {
+        if let windows = await lifecycle?.windowsConsole(vmID: vmID) {
+            let name = (try? catalog?.vm(id: vmID))?.name ?? "Virtual Machine"
+            consoleFullScreen.openWindows(runtime: windows, vmID: vmID, title: name)
+            return
+        }
         guard let attachment = await lifecycle?.consoleAttachment(vmID: vmID) else {
             lifecycleMessage = "Console is not available for this VM. Load the VM first."
             return
         }
-        let name = (try? catalog?.vm(id: vmID))?.name ?? "Virtual Machine"
+        let vmRecord = try? catalog?.vm(id: vmID)
+        let name = vmRecord?.name ?? "Virtual Machine"
         consoleFullScreen.open(
             attachment: attachment,
             vmID: vmID,
             title: name,
             zoom: consoleZoom,
-            capturesSystemKeys: capturesSystemKeys
+            capturesSystemKeys: capturesSystemKeys,
+            automaticallyReconfiguresDisplay: vmRecord.map {
+                ConsolePresentation.supportsAutomaticDisplayResize(for: $0.guestKind)
+            } ?? true
         )
     }
 

@@ -2,6 +2,7 @@ import CoreGraphics
 import AppKit
 import Synchronization
 import Testing
+import Domain
 @testable import Console
 
 /// Console focus and resize tests (plan §18 Phase 5 exit: "Keyboard, pointer
@@ -27,6 +28,13 @@ struct ConsoleHostViewTests {
                 == CGSize(width: 800, height: 600))
         #expect(ConsoleDisplaySizing.pixelSize(for: CGSize(width: 800, height: 600), scaleFactor: 99)
                 == CGSize(width: 2400, height: 1800))
+    }
+
+    @MainActor
+    @Test("Windows consoles keep the configured scanout instead of live resizing")
+    func windowsDisplayResizePolicy() {
+        #expect(ConsolePresentation.supportsAutomaticDisplayResize(for: .linux))
+        #expect(!ConsolePresentation.supportsAutomaticDisplayResize(for: .windows))
     }
 
     @MainActor
@@ -107,12 +115,12 @@ struct ConsoleHostViewTests {
     @Test("Console zoom is bounded and inverts framebuffer scale")
     func zoomIsBoundedAndInvertsPixels() {
         let zoom = ConsoleZoom()
-        #expect(zoom.percentage == 100)
+        #expect(zoom.percentage == 125)
         let base = zoom.pixelSize(for: CGSize(width: 800, height: 600), backingScaleFactor: 2)
-        #expect(base == CGSize(width: 1600, height: 1200))
+        #expect(base == CGSize(width: 1280, height: 960))
 
         zoom.zoomIn()
-        #expect(zoom.percentage == 125)
+        #expect(zoom.percentage == 150)
         let closer = zoom.pixelSize(for: CGSize(width: 800, height: 600), backingScaleFactor: 2)
         #expect(closer.width < base.width)
 
@@ -127,6 +135,6 @@ struct ConsoleHostViewTests {
         #expect(wider.width > base.width)
 
         zoom.reset()
-        #expect(zoom.percentage == 100)
+        #expect(zoom.percentage == 125)
     }
 }
