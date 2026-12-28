@@ -80,11 +80,14 @@ struct VMDetailView: View {
         HStack(spacing: 8) {
             Toggle("Show Console", isOn: $showConsole)
                 .disabled(consoleAttachment == nil)
+                .onChange(of: showConsole) { _, shown in
+                    if shown { focusController.focus() }
+                }
             if consoleAttachment != nil {
                 Toggle("Capture System Keys", isOn: $consolePresentation.capturesSystemKeys)
                 Toggle("Auto-Resize Display", isOn: $consolePresentation.automaticallyReconfiguresDisplay)
                 Button("Full Screen") {
-                    consolePresentation.isFullScreen.toggle()
+                    Task { await environment.openConsoleFullScreen(vmID: record.id) }
                 }
                 Button(consolePresentation.hasFocus ? "Release Focus" : "Focus Console") {
                     if consolePresentation.hasFocus {

@@ -37,6 +37,7 @@
 		D19EEE2024A64EF59F5F8673 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00F2C887D7BC5552CF3461E0 /* ContentView.swift */; };
 		EC2DEA46928A0935FC499CED /* AppleBackend in Frameworks */ = {isa = PBXBuildFile; productRef = 3A2825338319991BAB57E050 /* AppleBackend */; };
 		F355005442B60B74084519E8 /* VMDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1291AB7052626EBF1784F1AE /* VMDetailView.swift */; };
+		F45F727022E6331C503FBE87 /* ConsoleFullScreenWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03559498EBDD53E0DAB25F0A /* ConsoleFullScreenWindow.swift */; };
 		FC3D6944A033BEFCDBD85F75 /* Application in Frameworks */ = {isa = PBXBuildFile; productRef = C2C112F2A824D9E4F42073AE /* Application */; };
 /* End PBXBuildFile section */
 
@@ -53,6 +54,7 @@
 /* Begin PBXFileReference section */
 		00F2C887D7BC5552CF3461E0 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		0162E7077D8FDAA0615AC87A /* Storage */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Storage; path = Packages/Storage; sourceTree = SOURCE_ROOT; };
+		03559498EBDD53E0DAB25F0A /* ConsoleFullScreenWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsoleFullScreenWindow.swift; sourceTree = "<group>"; };
 		08A20B0E23D41784B04156A2 /* Devices */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Devices; path = Packages/Devices; sourceTree = SOURCE_ROOT; };
 		0A623008D4C38AC59B584700 /* Persistence */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Persistence; path = Packages/Persistence; sourceTree = SOURCE_ROOT; };
 		1291AB7052626EBF1784F1AE /* VMDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VMDetailView.swift; sourceTree = "<group>"; };
@@ -161,6 +163,7 @@
 				59721BA704D2A41BDD4A39CF /* Assets.xcassets */,
 				B11B96A3D7EC22FBB48D08C9 /* CheckpointPanel.swift */,
 				7B65E925C785B1845A7584F3 /* Composition.swift */,
+				03559498EBDD53E0DAB25F0A /* ConsoleFullScreenWindow.swift */,
 				00F2C887D7BC5552CF3461E0 /* ContentView.swift */,
 				FCA9AF16322FFDA3AB1274F0 /* CreationWizardView.swift */,
 				82D78B27F7A0E2860ACEEE15 /* DevicesView.swift */,
@@ -338,6 +341,7 @@
 				562E038E752DEAB3AE64EAF2 /* AppQuitGuard.swift in Sources */,
 				AE59998E1DC0F208C6F32410 /* CheckpointPanel.swift in Sources */,
 				4AE77932B77962C64539D230 /* Composition.swift in Sources */,
+				F45F727022E6331C503FBE87 /* ConsoleFullScreenWindow.swift in Sources */,
 				D19EEE2024A64EF59F5F8673 /* ContentView.swift in Sources */,
 				0CC6B1C6500A02D28A646EB4 /* CreationWizardView.swift in Sources */,
 				B91B165241A3BCAEADD947B4 /* DevicesView.swift in Sources */,

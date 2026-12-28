@@ -15,6 +15,9 @@ public final class ConsolePresentation {
     public var automaticallyReconfiguresDisplay = true
     public var isFullScreen = false
     public var hasFocus = false
+    /// When true, the console view becomes first responder as soon as it is
+    /// attached (used by the dedicated full-screen console window).
+    public var grabFocusOnAttach = false
     public var displaySizeInPixels: CGSize?
 
     public init() {}
@@ -44,10 +47,21 @@ public final class ConsoleFocusController {
 
 /// `VZVirtualMachineView` subclass that reports first-responder changes so
 /// keyboard-only users can see and leave console focus.
+///
+/// Clicking the view explicitly takes first responder: inside a SwiftUI
+/// `ScrollView` the enclosing scroll view can otherwise keep keyboard focus
+/// and swallow keystrokes before they reach the guest.
 public final class ConsoleNSView: VZVirtualMachineView {
     public var onFocusChange: (@Sendable (Bool) -> Void)?
 
     public override var acceptsFirstResponder: Bool { true }
+
+    public override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    public override func mouseDown(with event: NSEvent) {
+        window?.makeFirstResponder(self)
+        super.mouseDown(with: event)
+    }
 
     public override func becomeFirstResponder() -> Bool {
         let result = super.becomeFirstResponder()
@@ -155,6 +169,12 @@ public struct ConsoleHostView: NSViewRepresentable {
                     Task { @MainActor in presentation?.isFullScreen = false }
                 }
             ]
+            if presentation.grabFocusOnAttach {
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 100_000_000)
+                    view.window?.makeFirstResponder(view)
+                }
+            }
         }
 
         func update(

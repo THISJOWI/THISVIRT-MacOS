@@ -1,14 +1,8 @@
-Target dependency graph (12 targets)
-Target 'AllIncludingTests' in project 'Aggregate'
-➜ Explicit dependency on target 'ConsoleTests-product' in project 'Console'
-➜ Dependency on target 'ConsoleTests-product' in project 'Console' via transitive dependency through 'ConsoleTests-test-runner'
+Target dependency graph (11 targets)
+Target 'AllExcludingTests' in project 'Aggregate'
 ➜ Explicit dependency on target 'Console-product' in project 'Console'
 ➜ Explicit dependency on target 'Console' in project 'Console'
 Target 'Console-product' in project 'Console'
-➜ Explicit dependency on target 'Console' in project 'Console'
-➜ Explicit dependency on target 'Domain-product' in project 'Domain'
-➜ Explicit dependency on target 'AppleBackend-product' in project 'AppleBackend'
-Target 'ConsoleTests-product' in project 'Console'
 ➜ Explicit dependency on target 'Console' in project 'Console'
 ➜ Explicit dependency on target 'Domain-product' in project 'Domain'
 ➜ Explicit dependency on target 'AppleBackend-product' in project 'AppleBackend'

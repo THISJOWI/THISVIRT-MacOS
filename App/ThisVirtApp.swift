@@ -40,6 +40,12 @@ struct ThisVirtApp: App {
                 Button("Activity") { environment.navigateToSection = "Activity" }
                     .keyboardShortcut("3")
             }
+            CommandMenu("Console") {
+                Button("Exit Full Screen Console") {
+                    environment.consoleFullScreen.close()
+                }
+                .keyboardShortcut(.escape, modifiers: [.command])
+            }
         }
 
         Settings {

@@ -13,6 +13,31 @@ import Devices
 import Monitoring
 import Application
 
+/// Thread-safe observed busy states shared with `StorageService`'s
+/// `@Sendable vmIsBusy` predicate. Updated whenever the MainActor lifecycle
+/// store receives a snapshot, so offline storage work can reject active VMs
+/// without capturing MainActor-isolated state (findings F07, F10).
+final class VMBusyState: @unchecked Sendable {
+    private let lock = NSLock()
+    private var states: [UUID: RuntimeState] = [:]
+
+    func update(_ state: RuntimeState, for vmID: UUID) {
+        lock.lock()
+        states[vmID] = state
+        lock.unlock()
+    }
+
+    func isBusy(_ vmID: UUID) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        guard let state = states[vmID] else { return false }
+        switch state {
+        case .stopped, .failed: return false
+        default: return true
+        }
+    }
+}
+
 /// MainActor-observed lifecycle snapshots (plan §9: observed state comes from
 /// backend callbacks and operation results, never from the catalog).
 @MainActor
@@ -21,9 +46,11 @@ final class LifecycleStore: @unchecked Sendable {
     var snapshots: [UUID: LifecycleSnapshot] = [:]
     var lastEvent: String?
     var lastError: String?
+    var busyState: VMBusyState?
 
     func apply(_ snapshot: LifecycleSnapshot, event: RuntimeEvent?) {
         snapshots[snapshot.vmID] = snapshot
+        busyState?.update(snapshot.state, for: snapshot.vmID)
         if let event {
             switch event {
             case .state(let state, let error):
@@ -74,6 +101,7 @@ final class AppEnvironment {
     let checkpointCoordinator: CheckpointCoordinator?
     let hostSampler = HostSampler()
     let lifecycleStore = LifecycleStore()
+    let consoleFullScreen = ConsoleFullScreenController()
     let installation: MacOSInstallationCoordinator
     let capabilityProvider = VZCapabilityProvider()
     let setupError: String?
@@ -102,6 +130,8 @@ final class AppEnvironment {
 
     private init(supportRoot: URL) {
         self.supportRoot = supportRoot
+        let busyState = VMBusyState()
+        self.lifecycleStore.busyState = busyState
         let libraryRoot = supportRoot.appendingPathComponent("Library", isDirectory: true)
         self.libraryRoot = libraryRoot
         let installation = MacOSInstallationCoordinator()
@@ -137,15 +167,7 @@ final class AppEnvironment {
                 catalog: catalog,
                 libraryRoot: libraryRoot,
                 leaseCoordinator: leaseCoordinator,
-                vmIsBusy: { vmID in
-                    await MainActor.run {
-                        guard let snapshot = lifecycleStore.snapshots[vmID] else { return false }
-                        switch snapshot.state {
-                        case .stopped, .failed: return false
-                        default: return true
-                        }
-                    }
-                }
+                vmIsBusy: { vmID in busyState.isBusy(vmID) }
             )
             let networking = NetworkRegistry(store: catalog)
             let devices = DeviceChangeCoordinator(catalog: catalog)
@@ -312,6 +334,21 @@ final class AppEnvironment {
         } catch {
             networkMessage = String(describing: error)
         }
+    }
+
+    /// Opens a dedicated full-screen window showing only the VM console, with
+    /// keyboard focus captured for the guest.
+    func openConsoleFullScreen(vmID: UUID, capturesSystemKeys: Bool = true) async {
+        guard let attachment = await lifecycle?.consoleAttachment(vmID: vmID) else {
+            lifecycleMessage = "Console is not available for this VM. Load the VM first."
+            return
+        }
+        let name = (try? catalog?.vm(id: vmID))?.name ?? "Virtual Machine"
+        consoleFullScreen.open(
+            attachment: attachment,
+            title: name,
+            capturesSystemKeys: capturesSystemKeys
+        )
     }
 
     /// Sends one serialized lifecycle command to a VM.
