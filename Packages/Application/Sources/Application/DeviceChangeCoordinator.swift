@@ -26,12 +26,19 @@ public struct DeviceChangeCoordinator: Sendable {
     public func applyLiveShareUpdate(
         desired: VMDefinition,
         bundleRoot: URL,
-        runtime: any DeviceRuntime
+        runtime: any DeviceRuntime,
+        networkAttachments: NetworkAttachmentSet = NetworkAttachmentSet()
     ) async throws -> VMDefinition {
         let operation = OperationRecord(vmID: desired.id, kind: "devices.liveShareUpdate")
         try journal.append(operation)
         do {
-            try await runtime.updateDirectoryShares(desired.shares)
+            let previous = try repository.load(bundleRoot: bundleRoot)
+            if previous.adapters != desired.adapters {
+                try await runtime.updateNetworkAttachments(desired.adapters, attachments: networkAttachments)
+            }
+            if previous.shares != desired.shares {
+                try await runtime.updateDirectoryShares(desired.shares)
+            }
             var committed = desired
             committed.revision += 1
             try repository.save(committed, bundleRoot: bundleRoot)

@@ -17,12 +17,18 @@ public final class WindowsQEMU: VMRuntime, @unchecked Sendable {
     private var child: Process?
     private var monitor: FileHandle?
     private var state: RuntimeState = .stopped
+    private var replies: [String: CheckedContinuation<Void, Error>] = [:]
+    private var outputBuffer = Data()
+    private var hotDevices: [UUID: String] = [:]
+    private var pendingDetach: Set<UUID> = []
+    private var activeAdapters: [NetworkAdapter]
     public let frameURL = FileManager.default.temporaryDirectory
         .appendingPathComponent("thisvirt-frame-\(UUID().uuidString).ppm")
 
     public init(definition: VMDefinition, artifacts: ResolvedArtifacts,
                 event: @escaping @Sendable (RuntimeEvent) -> Void) {
         self.definition = definition
+        self.activeAdapters = definition.adapters
         self.artifacts = artifacts
         self.event = event
     }
@@ -56,7 +62,8 @@ public final class WindowsQEMU: VMRuntime, @unchecked Sendable {
             "-drive", "if=pflash,format=raw,readonly=on,file=\(path(code))",
             "-drive", "if=pflash,format=raw,file=\(path(vars))",
             "-device", "ramfb", "-device", "qemu-xhci", "-device", "usb-kbd",
-            "-device", "usb-tablet", "-display", "none", "-qmp", "stdio",
+            "-device", "usb-tablet", "-device", "virtio-scsi-pci,id=hotScsi",
+            "-display", "none", "-qmp", "stdio",
             "-serial", "none", "-net", "none"
         ]
         if case .iso = definition.boot.source {
@@ -64,13 +71,17 @@ public final class WindowsQEMU: VMRuntime, @unchecked Sendable {
             args += ["-drive", "if=none,id=install,format=raw,media=cdrom,readonly=on,file=\(path(iso))",
                      "-device", "usb-storage,drive=install,bootindex=1"]
         }
+        for (i, iso) in artifacts.additionalISOURLs.enumerated() {
+            args += ["-drive", "if=none,id=extraISO\(i),format=raw,media=cdrom,readonly=on,file=\(path(iso))",
+                     "-device", "usb-storage,drive=extraISO\(i)"]
+        }
         for (i, disk) in definition.disks.enumerated() {
             guard let url = artifacts.diskURLs[disk.diskID] else { throw QEMUError("Disk image is missing.") }
             args += ["-drive", "if=none,id=d\(i),format=raw,file=\(path(url))" + (disk.readOnly ? ",readonly=on" : ""),
                      "-device", "nvme,drive=d\(i),serial=THISVIRT\(i),bootindex=\(i + 2)"]
         }
-        for (i, adapter) in definition.adapters.enumerated() where adapter.mode == .nat {
-            args += ["-netdev", "user,id=n\(i)", "-device", "usb-net,netdev=n\(i)" + (adapter.macAddress.map { ",mac=\($0)" } ?? "")]
+        for (i, adapter) in definition.adapters.enumerated() {
+            args += ["-netdev", "user,id=n\(i)", "-device", "usb-net,id=nic\(i),netdev=n\(i)" + (adapter.macAddress.map { ",mac=\($0)" } ?? "")]
         }
         let process = Process()
         let pipe = Pipe()
@@ -79,8 +90,10 @@ public final class WindowsQEMU: VMRuntime, @unchecked Sendable {
         process.standardInput = pipe
         let output = Pipe()
         // Drain QMP replies and asynchronous events so the child never blocks.
-        output.fileHandleForReading.readabilityHandler = { handle in
-            if handle.availableData.isEmpty { handle.readabilityHandler = nil }
+        output.fileHandleForReading.readabilityHandler = { [weak self] handle in
+            let data = handle.availableData
+            if data.isEmpty { handle.readabilityHandler = nil }
+            else { self?.receive(data) }
         }
         process.standardOutput = output
         let logURL = root.appendingPathComponent("qemu.log")
@@ -99,11 +112,24 @@ public final class WindowsQEMU: VMRuntime, @unchecked Sendable {
             state = .running
         }
         try qmp(["execute": "qmp_capabilities"])
+        let adapters = lock.withLock { activeAdapters }
+        for (i, adapter) in adapters.enumerated() where adapter.mode == .none {
+            try await request("set_link", arguments: ["name": "nic\(i)", "up": false])
+        }
         try await Task.sleep(nanoseconds: 600_000_000)
         if await currentState() != .running { throw QEMUError("QEMU failed to start. See qemu.log in the VM bundle.") }
     }
 
     private func exited(_ process: Process) {
+        let pending: [CheckedContinuation<Void, Error>] = lock.withLock {
+            let pending = Array(replies.values)
+            replies.removeAll()
+            outputBuffer.removeAll()
+            hotDevices.removeAll()
+            pendingDetach.removeAll()
+            return pending
+        }
+        for reply in pending { reply.resume(throwing: QEMUError("QEMU stopped.")) }
         let result: RuntimeEvent? = lock.withLock {
             guard child === process else { return nil }
             let failed = process.terminationStatus != 0 && state != .stopping
@@ -114,6 +140,92 @@ public final class WindowsQEMU: VMRuntime, @unchecked Sendable {
             return .state(state, error: failed ? "QEMU exited. See qemu.log." : nil)
         }
         if let result { event(result) }
+    }
+
+    private func receive(_ data: Data) {
+        let messages: [Data] = lock.withLock {
+            outputBuffer.append(data)
+            var lines: [Data] = []
+            while let end = outputBuffer.firstIndex(of: 10) {
+                lines.append(Data(outputBuffer[..<end]))
+                outputBuffer.removeSubrange(...end)
+            }
+            return lines
+        }
+        for line in messages {
+            guard let json = (try? JSONSerialization.jsonObject(with: line)) as? [String: Any],
+                  let id = json["id"] as? String else { continue }
+            let continuation = lock.withLock { replies.removeValue(forKey: id) }
+            if let error = json["error"] as? [String: Any] {
+                continuation?.resume(throwing: QEMUError(error["desc"] as? String ?? "QEMU device operation failed."))
+            } else {
+                continuation?.resume()
+            }
+        }
+    }
+
+    private func request(_ command: String, arguments: [String: Any]) async throws {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            let id = UUID().uuidString
+            do {
+                let data = try JSONSerialization.data(withJSONObject: [
+                    "execute": command, "arguments": arguments, "id": id
+                ]) + Data([10])
+                try lock.withLock {
+                    guard let monitor, child?.isRunning == true else { throw QEMUError("QEMU is stopped.") }
+                    replies[id] = continuation
+                    do { try monitor.write(contentsOf: data) }
+                    catch { replies.removeValue(forKey: id); throw error }
+                }
+            } catch { continuation.resume(throwing: error) }
+        }
+    }
+
+    public func attachMedia(url: URL, readOnly: Bool) async throws -> UUID {
+        let uuid = UUID()
+        let node = "media" + uuid.uuidString.replacingOccurrences(of: "-", with: "")
+        let device = "dev" + uuid.uuidString.replacingOccurrences(of: "-", with: "")
+        try await request("blockdev-add", arguments: [
+            "driver": "raw", "node-name": node, "read-only": readOnly,
+            "file": ["driver": "file", "filename": url.path, "read-only": readOnly]
+        ])
+        do {
+            let driver = url.pathExtension.lowercased() == "iso" ? "scsi-cd" : "scsi-hd"
+            try await request("device_add", arguments: [
+                "driver": driver, "id": device, "drive": node, "bus": "hotScsi.0"
+            ])
+            lock.withLock { hotDevices[uuid] = device + ":" + node }
+        } catch {
+            try? await request("blockdev-del", arguments: ["node-name": node])
+            throw error
+        }
+        return uuid
+    }
+
+    public func detachMedia(_ uuid: UUID) async throws {
+        guard let entry = lock.withLock({ hotDevices[uuid] }) else {
+            throw DeviceBackendError.usbDeviceNotFound(uuid)
+        }
+        let parts = entry.split(separator: ":").map(String.init)
+        if !lock.withLock({ pendingDetach.contains(uuid) }) {
+            try await request("device_del", arguments: ["id": parts[0]])
+            _ = lock.withLock { pendingDetach.insert(uuid) }
+        }
+        // Device removal is asynchronous in QEMU. Wait until the block node
+        // is released before forgetting the attachment.
+        for _ in 0..<50 {
+            do {
+                try await request("blockdev-del", arguments: ["node-name": parts[1]])
+                lock.withLock {
+                    hotDevices.removeValue(forKey: uuid)
+                    pendingDetach.remove(uuid)
+                }
+                return
+            } catch {
+                try await Task.sleep(nanoseconds: 100_000_000)
+            }
+        }
+        throw QEMUError("QEMU is still ejecting this device. Try again after the guest releases it.")
     }
 
     private func qmp(_ message: [String: Any]) throws {
@@ -171,4 +283,35 @@ public final class WindowsQEMU: VMRuntime, @unchecked Sendable {
         }
     }
     deinit { try? FileManager.default.removeItem(at: frameURL) }
+}
+
+extension WindowsQEMU: DeviceRuntime {
+    public func attachUSBMassStorage(diskURL: URL, readOnly: Bool) async throws -> UUID {
+        try await attachMedia(url: diskURL, readOnly: readOnly)
+    }
+    public func detachUSBMassStorage(uuid: UUID) async throws { try await detachMedia(uuid) }
+    public func attachedUSBDevices() async -> [UUID] { lock.withLock { Array(hotDevices.keys) } }
+    public func updateNetworkAttachments(_ adapters: [NetworkAdapter], attachments: NetworkAttachmentSet) async throws {
+        let previous = lock.withLock { activeAdapters }
+        guard previous.map(\.id) == adapters.map(\.id),
+              zip(previous, adapters).allSatisfy({ old, new in
+                  (new.mode == .nat || new.mode == .none) && old.macAddress == new.macAddress && new.networkID == nil
+              }) else { throw DeviceBackendError.liveUpdateUnsupported }
+        var changed: [Int] = []
+        do {
+            for i in adapters.indices where previous[i].mode != adapters[i].mode {
+                try await request("set_link", arguments: ["name": "nic\(i)", "up": adapters[i].mode == .nat])
+                changed.append(i)
+            }
+        } catch {
+            for i in changed {
+                try? await request("set_link", arguments: ["name": "nic\(i)", "up": previous[i].mode == .nat])
+            }
+            throw error
+        }
+        lock.withLock { activeAdapters = adapters }
+    }
+    public func updateDirectoryShares(_ shares: [DirectoryShare]) async throws {
+        throw DeviceBackendError.liveUpdateUnsupported
+    }
 }

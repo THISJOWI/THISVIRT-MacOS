@@ -26,6 +26,7 @@ public struct NetworkAttachmentSet: @unchecked Sendable {
 /// boundary from a bundle layout + ISO catalog lookup.
 public struct ResolvedArtifacts: Sendable {
     public var bootISOURL: URL?
+    public var additionalISOURLs: [URL]
     /// Keyed by `DiskAttachment.diskID`.
     public var diskURLs: [UUID: URL]
     public var efiVariablesURL: URL?
@@ -41,6 +42,7 @@ public struct ResolvedArtifacts: Sendable {
 
     public init(
         bootISOURL: URL? = nil,
+        additionalISOURLs: [URL] = [],
         diskURLs: [UUID: URL] = [:],
         efiVariablesURL: URL? = nil,
         consoleLogURL: URL? = nil,
@@ -50,6 +52,7 @@ public struct ResolvedArtifacts: Sendable {
         networkAttachments: NetworkAttachmentSet = NetworkAttachmentSet()
     ) {
         self.bootISOURL = bootISOURL
+        self.additionalISOURLs = additionalISOURLs
         self.diskURLs = diskURLs
         self.efiVariablesURL = efiVariablesURL
         self.consoleLogURL = consoleLogURL
@@ -192,6 +195,12 @@ public final class VZConfigurationBuilder: Sendable {
             }
         }
 
+        if artifacts.additionalISOURLs.count != (definition.additionalISOs ?? []).count {
+            issues.append(ValidationIssue(field: "additionalISOs", message: "An additional ISO could not be resolved."))
+        }
+        for url in artifacts.additionalISOURLs where !FileManager.default.fileExists(atPath: url.path) {
+            issues.append(ValidationIssue(field: "additionalISOs", message: "ISO is missing at \(url.path)."))
+        }
         for (index, disk) in definition.disks.enumerated() {
             guard let url = artifacts.diskURLs[disk.diskID] else {
                 issues.append(ValidationIssue(field: "disks[\(index)].diskID", message: "Disk image is missing from the VM bundle."))
@@ -312,6 +321,10 @@ public final class VZConfigurationBuilder: Sendable {
                     ValidationIssue(field: "boot.source", message: "Cannot attach installation ISO: \(error.localizedDescription)")
                 ])
             }
+        }
+        for url in artifacts.additionalISOURLs {
+            let attachment = try VZDiskImageStorageDeviceAttachment(url: url, readOnly: true)
+            devices.append(VZVirtioBlockDeviceConfiguration(attachment: attachment))
         }
         for (index, disk) in definition.disks.enumerated() {
             guard let url = artifacts.diskURLs[disk.diskID] else {

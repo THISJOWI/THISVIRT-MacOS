@@ -44,12 +44,42 @@ public final class ConsolePresentation {
     }
 }
 
+public enum ConsoleKeyChord: String, CaseIterable, Sendable {
+    case secureAttention = "Ctrl+Alt+Del"
+    case taskManager = "Ctrl+Shift+Esc"
+    case switchWindow = "Alt+Tab"
+    case escape = "Esc"
+
+    public var qemuKeys: String {
+        switch self {
+        case .secureAttention: "ctrl-alt-delete"
+        case .taskManager: "ctrl-shift-esc"
+        case .switchWindow: "alt-tab"
+        case .escape: "esc"
+        }
+    }
+
+    var physicalKeys: ([UInt16], UInt16) {
+        switch self {
+        case .secureAttention: ([59, 58], 117)
+        case .taskManager: ([59, 56], 53)
+        case .switchWindow: ([58], 48)
+        case .escape: ([], 53)
+        }
+    }
+}
+
 /// Lets UI controls explicitly leave console focus (keyboard-only escape).
 @MainActor
 @Observable
 public final class ConsoleFocusController {
     public private(set) var focusRequest: UUID?
     public private(set) var releaseRequest: UUID?
+    public private(set) var chordRequest: (id: UUID, chord: ConsoleKeyChord)?
+
+    public func send(_ chord: ConsoleKeyChord) {
+        chordRequest = (UUID(), chord)
+    }
 
     public init() {}
 
@@ -166,6 +196,38 @@ public final class ConsoleNSView: VZVirtualMachineView {
               window?.firstResponder === self
         else { return false }
         return super.performKeyEquivalent(with: event)
+    }
+
+    public func sendChord(_ chord: ConsoleKeyChord) {
+        guard let window else { return }
+        releasePressedKeys()
+        let (modifiers, key) = chord.physicalKeys
+        var flags: NSEvent.ModifierFlags = []
+        func event(_ type: NSEvent.EventType, _ code: UInt16) -> NSEvent? {
+            NSEvent.keyEvent(with: type, location: .zero, modifierFlags: flags,
+                             timestamp: ProcessInfo.processInfo.systemUptime,
+                             windowNumber: window.windowNumber, context: nil,
+                             characters: "", charactersIgnoringModifiers: "",
+                             isARepeat: false, keyCode: code)
+        }
+        func flag(_ code: UInt16) -> NSEvent.ModifierFlags {
+            switch code {
+            case 59: .control
+            case 58: .option
+            case 56: .shift
+            default: []
+            }
+        }
+        for code in modifiers {
+            flags.insert(flag(code))
+            if let e = event(.flagsChanged, code) { super.flagsChanged(with: e) }
+        }
+        if let e = event(.keyDown, key) { super.keyDown(with: e) }
+        if let e = event(.keyUp, key) { super.keyUp(with: e) }
+        for code in modifiers.reversed() {
+            flags.remove(flag(code))
+            if let e = event(.flagsChanged, code) { super.flagsChanged(with: e) }
+        }
     }
 
     /// Sends key-up for every key still held by the guest and clears modifier
@@ -288,6 +350,7 @@ public struct ConsoleHostView: NSViewRepresentable {
             zoomScale: zoomScale,
             focusRequest: focusController?.focusRequest,
             releaseRequest: focusController?.releaseRequest,
+            chordRequest: focusController?.chordRequest,
             onFocusChange: onFocusChange,
             onCaptureEscape: onCaptureEscape
         )
@@ -306,6 +369,7 @@ public struct ConsoleHostView: NSViewRepresentable {
         private var observers: [NSObjectProtocol] = []
         private var handledFocusRequest: UUID?
         private var handledReleaseRequest: UUID?
+        private var handledChordRequest: UUID?
         private var desiredCapturesSystemKeys = false
         private var desiredAutoResize = true
         private var isFullScreenTransitioning = false
@@ -457,6 +521,7 @@ public struct ConsoleHostView: NSViewRepresentable {
             zoomScale: CGFloat?,
             focusRequest: UUID?,
             releaseRequest: UUID?,
+            chordRequest: (id: UUID, chord: ConsoleKeyChord)?,
             onFocusChange: (@Sendable (Bool) -> Void)?,
             onCaptureEscape: (@Sendable () -> Void)?
         ) {
@@ -478,6 +543,11 @@ public struct ConsoleHostView: NSViewRepresentable {
             // automaticallyReconfiguresDisplay callback).
             _ = zoomScale
             syncDisplaySize()
+
+            if let chordRequest, chordRequest.id != handledChordRequest {
+                handledChordRequest = chordRequest.id
+                view.sendChord(chordRequest.chord)
+            }
 
             // Full-screen state is driven exclusively by AppKit notifications
             // for this view's window. Never call toggleFullScreen from here.

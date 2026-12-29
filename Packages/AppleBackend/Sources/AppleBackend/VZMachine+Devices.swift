@@ -3,6 +3,33 @@ import Domain
 @preconcurrency import Virtualization
 
 extension VZMachine: DeviceRuntime {
+    public func updateNetworkAttachments(_ adapters: [NetworkAdapter], attachments: NetworkAttachmentSet) async throws {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            queue.async {
+                let devices = self.machine.networkDevices
+                guard devices.count == adapters.count else {
+                    continuation.resume(throwing: DeviceBackendError.liveUpdateUnsupported)
+                    return
+                }
+                var resolved: [VZNetworkDeviceAttachment?] = []
+                for adapter in adapters {
+                    switch adapter.mode {
+                    case .none: resolved.append(nil)
+                    case .nat: resolved.append(VZNATNetworkDeviceAttachment())
+                    default:
+                        guard let attachment = attachments[adapter.id] else {
+                            continuation.resume(throwing: DeviceBackendError.liveUpdateUnsupported)
+                            return
+                        }
+                        resolved.append(attachment)
+                    }
+                }
+                for (device, attachment) in zip(devices, resolved) { device.attachment = attachment }
+                continuation.resume()
+            }
+        }
+    }
+
     /// Live update of directory shares. A single share can be swapped live
     /// (VZVirtioFileSystemDevice.share is mutable at runtime). Multiple shares
     /// require restart because the virtiofs tag and device topology are fixed
@@ -21,7 +48,7 @@ extension VZMachine: DeviceRuntime {
                 }
                 do {
                     if shares.count > 1 {
-                        throw DeviceBackendError.multipleSharesRequireRestart
+                        throw DeviceBackendError.liveUpdateUnsupported
                     }
                     let first = shares[0]
                     guard first.name == sharing.tag else {

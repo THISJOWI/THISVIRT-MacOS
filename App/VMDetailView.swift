@@ -14,8 +14,8 @@ struct VMDetailView: View {
     @State private var windowsConsole: WindowsQEMU?
     @State private var consoleAttachment: (any ConsoleAttachable)?
     @State private var consolePresentation = ConsolePresentation()
-    @State private var focusController = ConsoleFocusController()
-    @State private var showConsole = false
+    let focusController: ConsoleFocusController
+    @Binding var showConsole: Bool
     @State private var showDevices = false
     @State private var deleteConfirmation = false
     let record: CatalogVMRecord
@@ -32,16 +32,16 @@ struct VMDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 header
-                controls
-                consoleControls
                 // Only one VZVirtualMachineView may be attached to a VZMachine
                 // at a time; unmount the embedded console while the dedicated
                 // full-screen window is active.
                 if showConsole, !environment.consoleFullScreen.isOpen, let windowsConsole {
-                    QEMUConsoleView(runtime: windowsConsole)
-                        .frame(minHeight: 420)
-                        .background(Color.black)
-                        .clipShape(RoundedRectangle(cornerRadius: 6))
+                    VStack(alignment: .leading, spacing: 0) {
+                        QEMUConsoleView(runtime: windowsConsole)
+                            .frame(minHeight: 420)
+                            .background(Color.black)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 6))
                 }
                 if showConsole, !environment.consoleFullScreen.isOpen, let attachment = consoleAttachment {
                     consolePane(attachment)
@@ -64,6 +64,9 @@ struct VMDetailView: View {
                 history
             }
             .padding(20)
+        }
+        .onChange(of: showConsole) { _, shown in
+            if shown { focusController.focus() }
         }
         .task(id: record.id) {
             // Windows ARM64 graphics are still experimental. Keep the initial

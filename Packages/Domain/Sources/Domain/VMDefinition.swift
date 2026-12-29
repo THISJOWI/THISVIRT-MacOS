@@ -29,6 +29,8 @@ public struct VMDefinition: Codable, Identifiable, Equatable, Sendable {
     public var boot: BootSpec
     /// Disks attached at boot. Runtime hot-plug is out of scope for MVP.
     public var disks: [DiskAttachment]
+    /// Additional read-only installation media, referenced by ISO catalog ID.
+    public var additionalISOs: [UUID]?
     /// Network adapters attached at boot.
     public var adapters: [NetworkAdapter]
     /// Directory shares exposed to the guest.
@@ -48,6 +50,7 @@ public struct VMDefinition: Codable, Identifiable, Equatable, Sendable {
         memoryBytes: UInt64,
         boot: BootSpec = BootSpec(),
         disks: [DiskAttachment] = [],
+        additionalISOs: [UUID]? = nil,
         adapters: [NetworkAdapter] = [],
         shares: [DirectoryShare] = []
     ) {
@@ -61,6 +64,7 @@ public struct VMDefinition: Codable, Identifiable, Equatable, Sendable {
         self.memoryBytes = memoryBytes
         self.boot = boot
         self.disks = disks
+        self.additionalISOs = additionalISOs
         self.adapters = adapters
         self.shares = shares
     }

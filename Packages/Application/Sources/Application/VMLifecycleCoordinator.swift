@@ -155,6 +155,7 @@ public actor VMLifecycleCoordinator {
         vmID: UUID,
         bundleRoot: URL,
         isoURL: URL?,
+        additionalISOURLs: [URL] = [],
         networkAttachments: NetworkAttachmentSet = NetworkAttachmentSet()
     ) async throws -> LifecycleSnapshot {
         let definition = try repository.load(bundleRoot: bundleRoot)
@@ -165,6 +166,7 @@ public actor VMLifecycleCoordinator {
             definition: definition,
             layout: BundleLayout(root: bundleRoot),
             isoURL: isoURL,
+            additionalISOURLs: additionalISOURLs,
             networkAttachments: networkAttachments
         )
         let issues = builder.validate(definition: definition, artifacts: resolved)
@@ -178,8 +180,11 @@ public actor VMLifecycleCoordinator {
         // observe the real guest handle.
         if let existing = runners[vmID] {
             if existing.manifestRevision != definition.revision {
-                // A next-boot device change staged a new revision (finding F04):
-                // replace the loaded runner so start uses the staged hardware.
+                // A live update or a staged change may advance the manifest
+                // while the guest is running. Keep its process and console
+                // attached until it has actually stopped.
+                let snapshot = await existing.snapshot()
+                guard snapshot.state == .stopped || snapshot.state == .failed else { return snapshot }
                 runners.removeValue(forKey: vmID)
             } else {
                 return await existing.snapshot()

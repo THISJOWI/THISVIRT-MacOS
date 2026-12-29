@@ -284,12 +284,19 @@ final class AppEnvironment {
             isoURL = try? creationCoordinator?.isoCatalog.iso(id: isoID)
                 .map { URL(fileURLWithPath: $0.path) }
         }
+        let extraIDs = definition(for: record)?.additionalISOs ?? []
+        let extraURLs = extraIDs.compactMap { id in isos.first { $0.id == id }.map { URL(fileURLWithPath: $0.path) } }
+        guard extraURLs.count == extraIDs.count else {
+            lifecycleMessage = "An attached ISO is missing from the catalog."
+            return
+        }
         let attachments = networkAttachments(for: definition(for: record))
         do {
             _ = try await lifecycle.load(
                 vmID: vmID,
                 bundleRoot: root,
                 isoURL: isoURL,
+                additionalISOURLs: extraURLs,
                 networkAttachments: attachments ?? NetworkAttachmentSet()
             )
             lifecycleMessage = nil
@@ -423,6 +430,10 @@ final class AppEnvironment {
     func send(_ command: LifecycleCommand, vmID: UUID) async {
         guard let lifecycle else { return }
         do {
+            if command == .start {
+                await loadVM(vmID: vmID)
+                if lifecycleMessage != nil { return }
+            }
             _ = try await lifecycle.execute(command, vmID: vmID)
             lifecycleMessage = nil
             lifecycleStore.clearError()
@@ -480,22 +491,65 @@ final class AppEnvironment {
         }
     }
 
-    func applyDeviceChanges(desired: VMDefinition, bundleRoot: URL, live: Bool) async {
-        guard let deviceCoordinator else { return }
+    /// Create new sparse disks only when the user stages the configuration.
+    @discardableResult
+    func stageDevices(_ desired: VMDefinition, bundleRoot: URL, newDisks: [UUID: UInt64]) -> Bool {
+        guard let catalog, let deviceCoordinator else { return false }
+        let layout = BundleLayout(root: bundleRoot)
+        var created: [UUID] = []
         do {
-            if live, let runtime = await lifecycle?.deviceRuntime(vmID: desired.id) {
+            for disk in desired.disks {
+                guard let size = newDisks[disk.diskID] else { continue }
+                let url = layout.diskURL(diskID: disk.diskID)
+                try ArtifactStore().createSparseRawImage(at: url, sizeBytes: size)
+                created.append(disk.diskID)
+                try catalog.upsertDisk(DiskCatalogRecord(
+                    id: disk.diskID,
+                    path: BundleLayout(root: libraryRoot).relativePath(of: url),
+                    sizeBytes: size, ownerVMID: desired.id
+                ))
+            }
+            _ = try deviceCoordinator.stageForNextBoot(desired, bundleRoot: bundleRoot)
+            deviceMessage = "Devices staged for next boot."
+            try? refresh()
+            return true
+        } catch {
+            for id in created {
+                try? catalog.removeDisk(id: id)
+                try? FileManager.default.removeItem(at: layout.diskURL(diskID: id))
+            }
+            deviceMessage = error.localizedDescription
+            return false
+        }
+    }
+
+    @discardableResult
+    func applyDeviceChanges(desired: VMDefinition, bundleRoot: URL, live: Bool) async -> Bool {
+        guard let deviceCoordinator else { return false }
+        do {
+            if live {
+                guard lifecycleStore.snapshots[desired.id]?.state == .running,
+                      let runtime = await lifecycle?.deviceRuntime(vmID: desired.id) else {
+                    deviceMessage = "Start the VM before applying live changes."
+                    return false
+                }
+                guard let attachments = networkAttachments(for: desired) else {
+                    deviceMessage = networkMessage ?? "Could not resolve network attachments."
+                    return false
+                }
                 _ = try await deviceCoordinator.applyLiveShareUpdate(
-                    desired: desired,
-                    bundleRoot: bundleRoot,
-                    runtime: runtime
+                    desired: desired, bundleRoot: bundleRoot, runtime: runtime,
+                    networkAttachments: attachments
                 )
             } else {
                 _ = try deviceCoordinator.stageForNextBoot(desired, bundleRoot: bundleRoot)
             }
             try refresh()
             deviceMessage = live ? "Live device change applied." : "Change staged for next boot."
+            return true
         } catch {
-            deviceMessage = String(describing: error)
+            deviceMessage = error.localizedDescription
+            return false
         }
     }
 
@@ -514,7 +568,7 @@ final class AppEnvironment {
                 runtime: runtime
             )
             await refreshAttachedUSB(vmID: vmID)
-            deviceMessage = "Attached USB mass storage \(uuid.uuidString.prefix(8)). Eject in the guest before detaching."
+            deviceMessage = "Attached media \(uuid.uuidString.prefix(8)). Eject in the guest before detaching."
         } catch {
             deviceMessage = String(describing: error)
         }

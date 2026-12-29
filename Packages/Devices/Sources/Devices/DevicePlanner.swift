@@ -7,21 +7,24 @@ public struct DeviceCapabilities: Sendable, Equatable {
     public var liveDirectoryShareUpdate: Bool
     public var usbMassStorage: Bool
     public var usbControllerAtCreation: Bool
+    public var liveNetworkUpdate: Bool
 
     public init(
         liveDirectoryShareUpdate: Bool = true,
         usbMassStorage: Bool = true,
-        usbControllerAtCreation: Bool = true
+        usbControllerAtCreation: Bool = true,
+        liveNetworkUpdate: Bool = true
     ) {
         self.liveDirectoryShareUpdate = liveDirectoryShareUpdate
         self.usbMassStorage = usbMassStorage
         self.usbControllerAtCreation = usbControllerAtCreation
+        self.liveNetworkUpdate = liveNetworkUpdate
     }
 
     public static let appleSilentHost = DeviceCapabilities()
 }
 
-public enum DeviceCategory: String, Sendable, Equatable {
+public enum DeviceCategory: String, Sendable, Hashable {
     case directoryShare
     case usbMassStorage
     case disk
@@ -145,6 +148,12 @@ public struct DevicePlanner: Sendable {
                 reason: "Memory allocation is boot-time configuration."
             ))
         }
+        if desired.additionalISOs != current.additionalISOs {
+            changes.append(DeviceChange(
+                id: "media.iso", category: .disk, decision: .restartRequired,
+                label: "Additional ISO media", reason: "ISO media changes apply at next boot."
+            ))
+        }
         if desired.disks != current.disks {
             changes.append(DeviceChange(
                 id: "disks",
@@ -158,9 +167,11 @@ public struct DevicePlanner: Sendable {
             changes.append(DeviceChange(
                 id: "adapters",
                 category: .network,
-                decision: .restartRequired,
+                decision: capabilities.liveNetworkUpdate && desired.adapters.map(\.id) == current.adapters.map(\.id)
+                    && zip(desired.adapters, current.adapters).allSatisfy { $0.macAddress == $1.macAddress }
+                    ? .liveUpdate : .restartRequired,
                 label: "Network adapter changes",
-                reason: "Network attachments are configured at boot."
+                reason: "Existing adapters can reconnect live. Adding or removing adapters requires a restart."
             ))
         }
         if !capabilities.usbMassStorage {

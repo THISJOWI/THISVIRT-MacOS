@@ -9,6 +9,7 @@ public func resolveVMArtifacts(
     definition: VMDefinition,
     layout: BundleLayout,
     isoURL: URL?,
+    additionalISOURLs: [URL] = [],
     networkAttachments: NetworkAttachmentSet = NetworkAttachmentSet()
 ) -> ResolvedArtifacts {
     var diskURLs: [UUID: URL] = [:]
@@ -21,6 +22,7 @@ public func resolveVMArtifacts(
 
     return ResolvedArtifacts(
         bootISOURL: isoURL,
+        additionalISOURLs: additionalISOURLs,
         diskURLs: diskURLs,
         efiVariablesURL: efiURL,
         consoleLogURL: layout.root.appendingPathComponent("console.log"),

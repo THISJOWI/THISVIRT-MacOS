@@ -58,6 +58,20 @@ struct DevicePlannerTests {
         #expect(changes.contains { $0.category == .directoryShare && $0.decision == .restartRequired })
     }
 
+    @Test("Existing network links can change live; topology and MAC changes require restart")
+    func networkChanges() {
+        var current = definition()
+        current.adapters = [NetworkAdapter(mode: .nat)]
+        var desired = current
+        desired.adapters[0].mode = .none
+        #expect(planner.plan(desired: desired, current: current).contains { $0.category == .network && $0.decision == .liveUpdate })
+        desired.adapters[0].macAddress = "02:00:00:00:00:01"
+        #expect(planner.plan(desired: desired, current: current).contains { $0.category == .network && $0.decision == .restartRequired })
+        desired = current
+        desired.adapters.append(NetworkAdapter())
+        #expect(planner.plan(desired: desired, current: current).contains { $0.category == .network && $0.decision == .restartRequired })
+    }
+
     @Test("Disabled capabilities surface unavailable decisions")
     func unavailableCapability() {
         let caps = DeviceCapabilities(liveDirectoryShareUpdate: false, usbMassStorage: false)

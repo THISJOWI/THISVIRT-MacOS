@@ -7,6 +7,7 @@ public enum DeviceBackendError: Error, CustomStringConvertible, Equatable, Senda
     case usbDeviceNotFound(UUID)
     case guestNotRunning(String)
     case shareTagMismatch(expected: String, requested: String)
+    case liveUpdateUnsupported
     case multipleSharesRequireRestart
 
     public var description: String {
@@ -21,6 +22,8 @@ public enum DeviceBackendError: Error, CustomStringConvertible, Equatable, Senda
             "Live device changes require a running guest (observed: \(state))."
         case .shareTagMismatch(let expected, let requested):
             "Sharing tag '\(requested)' differs from the boot tag '\(expected)'; restart required."
+        case .liveUpdateUnsupported:
+            "This device change is not supported live by this backend."
         case .multipleSharesRequireRestart:
             "Multiple directory shares cannot be updated live; apply at next boot."
         }
@@ -30,6 +33,8 @@ public enum DeviceBackendError: Error, CustomStringConvertible, Equatable, Senda
 /// Runtime device operations supported by Apple's backend (plan §12 runtime
 /// change contract; §18 Phase 8).
 public protocol DeviceRuntime: AnyObject, Sendable {
+    /// Reconnect existing network devices without changing their topology.
+    func updateNetworkAttachments(_ adapters: [NetworkAdapter], attachments: NetworkAttachmentSet) async throws
     /// Updates the primary virtiofs directory share live.
     func updateDirectoryShares(_ shares: [DirectoryShare]) async throws
     /// Attaches a file-backed USB mass storage device and returns its UUID.
@@ -38,4 +43,14 @@ public protocol DeviceRuntime: AnyObject, Sendable {
     func detachUSBMassStorage(uuid: UUID) async throws
     /// Attached USB device UUIDs observed from the runtime.
     func attachedUSBDevices() async -> [UUID]
+}
+
+extension DeviceRuntime {
+    public func updateNetworkAttachments(_ adapters: [NetworkAdapter], attachments: NetworkAttachmentSet) async throws {
+        throw DeviceBackendError.liveUpdateUnsupported
+    }
+}
+
+extension DeviceBackendError: LocalizedError {
+    public var errorDescription: String? { description }
 }
