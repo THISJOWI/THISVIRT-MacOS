@@ -37,7 +37,7 @@ struct VirtualMachinesView: View {
                 .frame(minWidth: 260, idealWidth: 300, maxHeight: .infinity, alignment: .top)
             if let selectedID,
                let record = environment.vms.first(where: { $0.id == selectedID }) {
-                VMDetailView(record: record, focusController: focusController, showConsole: $showConsole)
+                VMDetailView(focusController: focusController, showConsole: $showConsole, record: record)
                     .frame(minWidth: 420, maxHeight: .infinity, alignment: .top)
             } else {
                 ContentUnavailableView(
