@@ -12,14 +12,18 @@ struct DeviceManagerView: View {
     @Environment(AppEnvironment.self) private var environment
     @Environment(\.dismiss) private var dismiss
     let record: CatalogVMRecord
+    var onClose: (() -> Void)?
 
     @State private var desired: VMDefinition
     @State private var readOnlyUSB = true
     @State private var newDisks: [UUID: UInt64] = [:]
     @State private var diskSizeGB = 64
+    @State private var isSaving = false
+    @State private var isAddingAdapter = false
 
-    init(record: CatalogVMRecord) {
+    init(record: CatalogVMRecord, onClose: (() -> Void)? = nil) {
         self.record = record
+        self.onClose = onClose
         _desired = State(initialValue: VMDefinition(
             name: record.name,
             guest: GuestProfile(kind: record.guestKind, label: record.guestLabel),
@@ -36,7 +40,8 @@ struct DeviceManagerView: View {
         guard let current else { return [] }
         let capabilities = DeviceCapabilities(
             liveDirectoryShareUpdate: record.guestKind != .windows,
-            liveNetworkUpdate: true
+            liveNetworkUpdate: true,
+            liveNetworkHotPlug: record.guestKind == .windows
         )
         return environment.devicePlanner.plan(desired: desired, current: current, capabilities: capabilities)
     }
@@ -85,7 +90,11 @@ struct DeviceManagerView: View {
                 Section("ISO Images") {
                     ForEach(desired.additionalISOs ?? [], id: \.self) { id in
                         HStack {
-                            Label(environment.isos.first { $0.id == id }?.name ?? id.uuidString, systemImage: "opticaldisc")
+                            Label {
+                                Text(isoName(for: id))
+                            } icon: {
+                                Image(systemName: "opticaldisc")
+                            }
                             Spacer()
                             Button("Detach") {
                                 desired.additionalISOs?.removeAll { $0 == id }
@@ -114,47 +123,8 @@ struct DeviceManagerView: View {
                     Text("Live media appears as USB storage on Apple and as an optical drive on QEMU. Eject it in the guest before detaching.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
-                if record.guestKind == .windows {
-                    Section("Windows storage controllers") {
-                        ForEach($desired.disks) { $disk in
-                            Picker("Disk \(disk.diskID.uuidString.prefix(8))", selection: $disk.controller) {
-                                Text("NVMe (Windows inbox driver)").tag(StorageController.nvme)
-                                Text("Virtio Block (requires driver)").tag(StorageController.virtioBlock)
-                            }
-                        }
-                        Text("Changing a boot disk controller can prevent Windows from starting. Shut down the VM and back up the disk before changing it.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                Section("Network Adapters") {
-                    ForEach($desired.adapters) { $adapter in
-                        VStack(alignment: .leading) {
-                            HStack {
-                                Text("Adapter \(adapter.id.uuidString.prefix(8))")
-                                Spacer()
-                                Button("Remove") {
-                                    desired.adapters.removeAll { $0.id == adapter.id }
-                                }.buttonStyle(.borderless)
-                            }
-                            Menu(networkLabel(adapter.wrappedValue)) {
-                                Button("NAT") { adapter.mode.wrappedValue = .nat; adapter.networkID.wrappedValue = nil }
-                                Button("Disconnected") { adapter.mode.wrappedValue = .none; adapter.networkID.wrappedValue = nil }
-                                if record.guestKind != .windows {
-                                    ForEach(environment.networks.filter { ["bridged", "hostOnly", "shared"].contains($0.mode) }) { network in
-                                        Button(network.name) {
-                                            adapter.mode.wrappedValue = network.mode == "bridged" ? .bridged : .vmnet
-                                            adapter.networkID.wrappedValue = network.id
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    Button("Add Network Adapter") { desired.adapters.append(NetworkAdapter()) }
-                    Text("Reconnect existing adapters live. Adding or removing adapters requires a restart.")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
+                windowsStorageSection
+                networkAdaptersSection
                 Section("Shared Folders") {
                     ForEach(desired.shares) { share in
                         HStack {
@@ -173,6 +143,11 @@ struct DeviceManagerView: View {
                 }
 
                 Section("Change Preview") {
+                    if changes.contains(where: { $0.decision == .restartRequired }) {
+                        Text("Done saves these changes. Restart the VM for them to take effect.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     if changes.isEmpty {
                         Text("No pending device changes.")
                             .foregroundStyle(.secondary)
@@ -216,29 +191,11 @@ struct DeviceManagerView: View {
             }
 
             HStack {
-                Button("Apply Live") {
-                    Task {
-                        if await environment.applyDeviceChanges(
-                            desired: desired,
-                            bundleRoot: environment.bundleRoot(for: record),
-                            live: true
-                        ), let loaded = environment.definition(for: record) { desired = loaded }
-                    }
-                }
-                .disabled(!allLive)
-
-                Button("Stage for Next Boot") {
-                    Task {
-                        if environment.stageDevices(desired, bundleRoot: environment.bundleRoot(for: record), newDisks: newDisks) {
-                            if let loaded = environment.definition(for: record) { desired = loaded }
-                            newDisks = [:]
-                        }
-                    }
-                }
-                .disabled(changes.isEmpty)
-
                 Spacer()
-                Button("Done") { dismiss() }
+                Button("Done") {
+                    Task { await saveAndClose() }
+                }
+                .disabled(isSaving || isAddingAdapter || !desired.adapters.allSatisfy { validMAC($0.macAddress) })
             }
         }
         .padding(16)
@@ -247,6 +204,127 @@ struct DeviceManagerView: View {
             if let loaded = environment.definition(for: record) { desired = loaded }
             await environment.refreshAttachedUSB(vmID: record.id)
         }
+    }
+
+    @MainActor
+    private func saveAndClose() async {
+        guard !isSaving else { return }
+        isSaving = true
+        defer { isSaving = false }
+        if !changes.isEmpty {
+            let root = environment.bundleRoot(for: record)
+            let running = environment.lifecycleStore.snapshots[record.id]?.state == .running
+            let saved: Bool
+            if running && allLive && newDisks.isEmpty {
+                saved = await environment.applyDeviceChanges(desired: desired, bundleRoot: root, live: true)
+            } else {
+                saved = environment.stageDevices(desired, bundleRoot: root, newDisks: newDisks)
+            }
+            guard saved else { return }
+            newDisks = [:]
+        }
+        if let onClose { onClose() } else { dismiss() }
+    }
+
+    @ViewBuilder
+    private var windowsStorageSection: some View {
+                if record.guestKind == .windows {
+                    Section("Windows storage controllers") {
+                        ForEach($desired.disks) { $disk in
+                            Picker("Disk \(disk.diskID.uuidString.prefix(8))", selection: $disk.controller) {
+                                Text("NVMe (Windows inbox driver)").tag(StorageController.nvme)
+                                Text("Virtio Block (requires driver)").tag(StorageController.virtioBlock)
+                            }
+                        }
+                        Text("Changing a boot disk controller can prevent Windows from starting. Shut down the VM and back up the disk before changing it.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+    }
+
+    private var isWindowsRunning: Bool {
+        record.guestKind == .windows && environment.lifecycleStore.snapshots[record.id]?.state == .running
+    }
+
+    private var networkAdaptersSection: some View {
+        Section("Network Adapters") {
+            ForEach(desired.adapters) { adapter in
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Label("Network Adapter", systemImage: "network")
+                        Text(String(adapter.id.uuidString.prefix(8)))
+                            .font(.caption).foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Remove") {
+                            desired.adapters.removeAll { $0.id == adapter.id }
+                        }.buttonStyle(.borderless)
+                    }
+                    Menu("Connection: \(networkLabel(adapter))") {
+                        Button("NAT (Share with Mac)") { updateAdapter(adapter.id, mode: .nat) }
+                        Button("Disconnected") { updateAdapter(adapter.id, mode: .none) }
+                        if record.guestKind != .windows {
+                            ForEach(environment.networks.filter { ["bridged", "hostOnly", "shared"].contains($0.mode) }) { network in
+                                Button(network.name) {
+                                    updateAdapter(adapter.id, mode: network.mode == "bridged" ? .bridged : .vmnet, networkID: network.id)
+                                }
+                            }
+                        }
+                    }
+                    TextField("MAC address (automatic if empty)", text: macAddressBinding(adapter.id))
+                        .textFieldStyle(.roundedBorder)
+                    if !validMAC(adapter.macAddress) {
+                        Text("Use six hexadecimal pairs, for example 02:11:22:33:44:55.")
+                            .font(.caption).foregroundStyle(.red)
+                    }
+                }
+                .padding(.vertical, 4)
+            }
+            Button(isAddingAdapter ? "Connecting…" : "Add Network Adapter") { addNetworkAdapter() }
+            Text(isWindowsRunning
+                 ? "New adapters connect immediately when there are no other pending changes. Removing an adapter or changing its MAC requires a restart."
+                 : "Changes are saved with Done. Some changes require a restart.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        .disabled(isAddingAdapter || isSaving)
+    }
+
+    private func macAddressBinding(_ id: UUID) -> Binding<String> {
+        Binding {
+            desired.adapters.first(where: { $0.id == id })?.macAddress ?? ""
+        } set: { value in
+            guard let index = desired.adapters.firstIndex(where: { $0.id == id }) else { return }
+            desired.adapters[index].macAddress = value.isEmpty ? nil : value
+        }
+    }
+
+    private func validMAC(_ address: String?) -> Bool {
+        guard let address, !address.isEmpty else { return true }
+        let parts = address.split(separator: ":", omittingEmptySubsequences: false)
+        return parts.count == 6 && parts.allSatisfy { $0.count == 2 && $0.allSatisfy(\.isHexDigit) }
+    }
+
+    private func addNetworkAdapter() {
+        guard !isAddingAdapter else { return }
+        var candidate = desired
+        candidate.adapters.append(NetworkAdapter())
+        guard isWindowsRunning && changes.isEmpty else {
+            desired = candidate
+            return
+        }
+        isAddingAdapter = true
+        Task { @MainActor in
+            defer { isAddingAdapter = false }
+            if await environment.applyDeviceChanges(desired: candidate, bundleRoot: environment.bundleRoot(for: record), live: true) {
+                desired = environment.definition(for: record) ?? candidate
+            }
+        }
+    }
+
+    private func updateAdapter(_ id: UUID, mode: AttachmentMode, networkID: UUID? = nil) {
+        guard let index = desired.adapters.firstIndex(where: { $0.id == id }) else { return }
+        desired.adapters[index].mode = mode
+        desired.adapters[index].networkID = networkID
     }
 
     private func networkLabel(_ adapter: NetworkAdapter) -> String {
@@ -267,6 +345,11 @@ struct DeviceManagerView: View {
         Task {
             for url in urls { await environment.attachUSB(vmID: record.id, diskURL: url, readOnly: true) }
         }
+    }
+
+    private func isoName(for id: UUID) -> String {
+        let record = environment.isos.first(where: { $0.id == id })
+        return record?.name ?? id.uuidString
     }
 
     private func isBootISO(_ id: UUID) -> Bool {

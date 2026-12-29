@@ -37,7 +37,7 @@ struct VMDetailView: View {
                 // full-screen window is active.
                 if showConsole, !environment.consoleFullScreen.isOpen, let windowsConsole {
                     VStack(alignment: .leading, spacing: 0) {
-                        QEMUConsoleView(runtime: windowsConsole)
+                        QEMUConsoleView(runtime: windowsConsole, zoom: environment.consoleZoom)
                             .frame(minHeight: 420)
                             .background(Color.black)
                     }

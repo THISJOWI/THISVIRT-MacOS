@@ -15,9 +15,7 @@ struct ContentView: View {
         case networks = "Networks"
         case storage = "Storage"
         case isoImages = "ISO Images"
-        case templates = "Templates"
         case activity = "Activity"
-        case settings = "Settings"
 
         var id: String { rawValue }
 
@@ -28,9 +26,7 @@ struct ContentView: View {
             case .networks: "network"
             case .storage: "internaldrive"
             case .isoImages: "opticaldisc"
-            case .templates: "square.stack"
             case .activity: "list.bullet.rectangle"
-            case .settings: "gearshape"
             }
         }
     }
@@ -83,16 +79,8 @@ struct ContentView: View {
             NetworksView()
         case .overview:
             OverviewView()
-        case .templates:
-            TemplatesView()
         case .activity:
             ActivityView()
-        case .settings:
-            ContentUnavailableView(
-                section?.rawValue ?? "Select a section",
-                systemImage: section?.systemImage ?? "square.grid.2x2",
-                description: Text("Implemented by the feature phases of the THISVIRT master plan.")
-            )
         case nil:
             ContentUnavailableView("Select a section", systemImage: "sidebar.left")
         }

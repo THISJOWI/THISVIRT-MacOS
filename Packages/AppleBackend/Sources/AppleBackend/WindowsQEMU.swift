@@ -22,6 +22,7 @@ public final class WindowsQEMU: VMRuntime, @unchecked Sendable {
     private var hotDevices: [UUID: String] = [:]
     private var pendingDetach: Set<UUID> = []
     private var activeAdapters: [NetworkAdapter]
+    private var adapterDevices: [UUID: String] = [:]
     public let frameURL = FileManager.default.temporaryDirectory
         .appendingPathComponent("thisvirt-frame-\(UUID().uuidString).ppm")
 
@@ -29,6 +30,9 @@ public final class WindowsQEMU: VMRuntime, @unchecked Sendable {
                 event: @escaping @Sendable (RuntimeEvent) -> Void) {
         self.definition = definition
         self.activeAdapters = definition.adapters
+        self.adapterDevices = Dictionary(uniqueKeysWithValues: definition.adapters.enumerated().map {
+            ($0.element.id, "nic\($0.offset)")
+        })
         self.artifacts = artifacts
         self.event = event
     }
@@ -47,8 +51,9 @@ public final class WindowsQEMU: VMRuntime, @unchecked Sendable {
 
     public func start() async throws {
         let (bin, code, template) = try installation()
+        let configuredAdapters = lock.withLock { activeAdapters }
         guard definition.shares.isEmpty,
-              definition.adapters.allSatisfy({ $0.mode == .nat || $0.mode == .none }),
+              configuredAdapters.allSatisfy({ $0.mode == .nat || $0.mode == .none }),
               let root = artifacts.consoleLogURL?.deletingLastPathComponent()
         else { throw QEMUError("Windows QEMU requires a VM bundle with NAT or disconnected networking and no shared folders.") }
         let vars = root.appendingPathComponent("efi/qemu-variables.fd")
@@ -80,7 +85,7 @@ public final class WindowsQEMU: VMRuntime, @unchecked Sendable {
             args += ["-drive", "if=none,id=d\(i),format=raw,file=\(path(url))" + (disk.readOnly ? ",readonly=on" : ""),
                      "-device", "nvme,drive=d\(i),serial=THISVIRT\(i),bootindex=\(i + 2)"]
         }
-        for (i, adapter) in definition.adapters.enumerated() {
+        for (i, adapter) in configuredAdapters.enumerated() {
             args += ["-netdev", "user,id=n\(i)", "-device", "usb-net,id=nic\(i),netdev=n\(i)" + (adapter.macAddress.map { ",mac=\($0)" } ?? "")]
         }
         let process = Process()
@@ -107,6 +112,9 @@ public final class WindowsQEMU: VMRuntime, @unchecked Sendable {
         try lock.withLock {
             guard child == nil else { throw QEMUError("VM already running.") }
             try process.run()
+            adapterDevices = Dictionary(uniqueKeysWithValues: configuredAdapters.enumerated().map {
+                ($0.element.id, "nic\($0.offset)")
+            })
             child = process
             monitor = pipe.fileHandleForWriting
             state = .running
@@ -255,6 +263,15 @@ public final class WindowsQEMU: VMRuntime, @unchecked Sendable {
         try? qmp(["execute": "input-send-event", "arguments": ["events": [event]]])
     }
 
+    /// Forward physical key transitions so the guest can apply its keyboard layout.
+    public func keyboardKey(_ qcode: String, down: Bool) {
+        let event: [String: Any] = [
+            "type": "key",
+            "data": ["down": down, "key": ["type": "qcode", "data": qcode]]
+        ]
+        try? qmp(["execute": "input-send-event", "arguments": ["events": [event]]])
+    }
+
     public func requestFrame() {
         try? command("screendump \(frameURL.path)")
     }
@@ -293,23 +310,54 @@ extension WindowsQEMU: DeviceRuntime {
     public func attachedUSBDevices() async -> [UUID] { lock.withLock { Array(hotDevices.keys) } }
     public func updateNetworkAttachments(_ adapters: [NetworkAdapter], attachments: NetworkAttachmentSet) async throws {
         let previous = lock.withLock { activeAdapters }
-        guard previous.map(\.id) == adapters.map(\.id),
-              zip(previous, adapters).allSatisfy({ old, new in
-                  (new.mode == .nat || new.mode == .none) && old.macAddress == new.macAddress && new.networkID == nil
-              }) else { throw DeviceBackendError.liveUpdateUnsupported }
-        var changed: [Int] = []
+        guard Array(adapters.prefix(previous.count)).map(\.id) == previous.map(\.id),
+              zip(previous, adapters).allSatisfy({ $0.macAddress == $1.macAddress }),
+              adapters.allSatisfy({ ($0.mode == .nat || $0.mode == .none) && $0.networkID == nil })
+        else { throw DeviceBackendError.liveUpdateUnsupported }
+        var changed: [NetworkAdapter] = []
+        var added: [(UUID, String, String)] = []
         do {
-            for i in adapters.indices where previous[i].mode != adapters[i].mode {
-                try await request("set_link", arguments: ["name": "nic\(i)", "up": adapters[i].mode == .nat])
-                changed.append(i)
+            for i in previous.indices where previous[i].mode != adapters[i].mode {
+                guard i < previous.count,
+                      let device = lock.withLock({ adapterDevices[previous[i].id] })
+                else { continue }
+                try await request("set_link", arguments: ["name": device, "up": adapters[i].mode == .nat])
+                changed.append(previous[i])
+            }
+            for adapter in adapters.dropFirst(previous.count) {
+                let suffix = adapter.id.uuidString.replacingOccurrences(of: "-", with: "")
+                let device = "nic" + suffix
+                let netdev = "net" + suffix
+                try await request("netdev_add", arguments: ["type": "user", "id": netdev])
+                do {
+                    var args: [String: Any] = ["driver": "usb-net", "id": device, "netdev": netdev]
+                    if let mac = adapter.macAddress { args["mac"] = mac }
+                    try await request("device_add", arguments: args)
+                } catch {
+                    try? await request("netdev_del", arguments: ["id": netdev])
+                    throw error
+                }
+                added.append((adapter.id, device, netdev))
+                if adapter.mode == .none {
+                    try await request("set_link", arguments: ["name": device, "up": false])
+                }
             }
         } catch {
-            for i in changed {
-                try? await request("set_link", arguments: ["name": "nic\(i)", "up": previous[i].mode == .nat])
+            for (_, device, netdev) in added.reversed() {
+                try? await request("device_del", arguments: ["id": device])
+                try? await request("netdev_del", arguments: ["id": netdev])
+            }
+            for adapter in changed {
+                if let device = lock.withLock({ adapterDevices[adapter.id] }) {
+                    try? await request("set_link", arguments: ["name": device, "up": adapter.mode == .nat])
+                }
             }
             throw error
         }
-        lock.withLock { activeAdapters = adapters }
+        lock.withLock {
+            for (id, device, _) in added { adapterDevices[id] = device }
+            activeAdapters = adapters
+        }
     }
     public func updateDirectoryShares(_ shares: [DirectoryShare]) async throws {
         throw DeviceBackendError.liveUpdateUnsupported

@@ -57,24 +57,28 @@ final class ConsoleFullScreenController: NSObject {
         }
     }
 
-    func openWindows(runtime: WindowsQEMU, vmID: UUID, title: String) {
+    func openWindows(runtime: WindowsQEMU, vmID: UUID, title: String, zoom: ConsoleZoom) {
         close()
         openVMID = vmID
         isOpen = true
         sendGuestChord = { chord in try? runtime.command("sendkey " + chord.qemuKeys) }
-        let hosting = NSHostingController(rootView: QEMUConsoleView(runtime: runtime)
+        let hosting = NSHostingController(rootView: QEMUConsoleView(runtime: runtime, zoom: zoom)
             .frame(maxWidth: .infinity, maxHeight: .infinity))
-        let window = NSWindow(contentRect: NSScreen.main?.frame ?? .zero,
+        let frame = NSScreen.main?.frame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+        hosting.sizingOptions = []
+        let window = NSWindow(contentRect: frame,
                               styleMask: [.titled, .closable, .resizable],
                               backing: .buffered, defer: false)
         window.title = title
         window.contentViewController = hosting
+        hosting.view.autoresizingMask = [.width, .height]
+        window.setContentSize(frame.size)
         window.collectionBehavior = [.fullScreenPrimary, .canJoinAllSpaces]
         window.isReleasedWhenClosed = false
         window.delegate = self
-        installToolbar(on: window)
         self.window = window
         window.makeKeyAndOrderFront(nil)
+        window.makeFirstResponder(hosting.view)
         window.toggleFullScreen(nil)
     }
 
@@ -123,7 +127,6 @@ final class ConsoleFullScreenController: NSObject {
         window.collectionBehavior = [.fullScreenPrimary, .canJoinAllSpaces]
         window.isReleasedWhenClosed = false
         window.delegate = self
-        installToolbar(on: window)
         self.window = window
 
         window.makeKeyAndOrderFront(nil)
@@ -133,11 +136,15 @@ final class ConsoleFullScreenController: NSObject {
         // didEnterFullScreenNotification in ConsoleHostView.Coordinator.
     }
 
+    func send(_ chord: ConsoleKeyChord) {
+        sendGuestChord?(chord)
+    }
+
     func close() {
         isOpen = false
         transitionTask?.cancel()
         transitionTask = nil
-        guard let window else { return }
+        let window = self.window
         self.window = nil
         self.presentation = nil
         self.sendGuestChord = nil
@@ -148,68 +155,8 @@ final class ConsoleFullScreenController: NSObject {
         // window and its hosting views. Do not call toggleFullScreen followed
         // immediately by orderOut: the full-screen transition is asynchronous.
         attachment?.detachConsoleView()
-        window.close()
+        window?.close()
     }
-}
-
-extension ConsoleFullScreenController: NSToolbarDelegate {
-    fileprivate static let secureAttentionItem = NSToolbarItem.Identifier("secureAttention")
-    fileprivate static let sendKeysItem = NSToolbarItem.Identifier("sendKeys")
-    fileprivate static let fullScreenItem = NSToolbarItem.Identifier("fullScreen")
-
-    fileprivate func installToolbar(on window: NSWindow) {
-        let toolbar = NSToolbar(identifier: "ThisVirtConsoleToolbar")
-        toolbar.delegate = self
-        toolbar.displayMode = .iconAndLabel
-        toolbar.allowsUserCustomization = true
-        window.toolbar = toolbar
-    }
-
-    func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
-        [Self.secureAttentionItem, Self.sendKeysItem, Self.fullScreenItem, .space, .flexibleSpace]
-    }
-
-    func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
-        [Self.secureAttentionItem, Self.sendKeysItem, .flexibleSpace, Self.fullScreenItem]
-    }
-
-    func toolbar(_ toolbar: NSToolbar, itemForItemIdentifier id: NSToolbarItem.Identifier,
-                 willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {
-        let item = NSToolbarItem(itemIdentifier: id)
-        switch id {
-        case Self.secureAttentionItem:
-            item.label = "Ctrl+Alt+Del"
-            item.image = NSImage(systemSymbolName: "control", accessibilityDescription: item.label)
-            item.target = self
-            item.action = #selector(sendSecureAttention)
-        case Self.sendKeysItem:
-            item.label = "Send Keys"
-            let selector = NSPopUpButton(frame: .zero, pullsDown: false)
-            selector.addItem(withTitle: "Send Keys")
-            for chord in ConsoleKeyChord.allCases { selector.addItem(withTitle: chord.rawValue) }
-            selector.selectItem(at: 0)
-            selector.target = self
-            selector.action = #selector(sendSelectedKey(_:))
-            item.view = selector
-        case Self.fullScreenItem:
-            item.label = "Full Screen"
-            item.image = NSImage(systemSymbolName: "arrow.up.left.and.arrow.down.right", accessibilityDescription: item.label)
-            item.target = self
-            item.action = #selector(toggleConsoleFullScreen)
-        default: return nil
-        }
-        return item
-    }
-
-    @objc private func sendSecureAttention() { sendGuestChord?(.secureAttention) }
-    @objc private func sendSelectedKey(_ sender: NSPopUpButton) {
-        let index = sender.indexOfSelectedItem - 1
-        if ConsoleKeyChord.allCases.indices.contains(index) {
-            sendGuestChord?(ConsoleKeyChord.allCases[index])
-        }
-        sender.selectItem(at: 0)
-    }
-    @objc private func toggleConsoleFullScreen() { window?.toggleFullScreen(nil) }
 }
 
 extension ConsoleFullScreenController: NSWindowDelegate {
@@ -235,15 +182,12 @@ private struct ConsoleFullScreenView: View {
     let zoom: ConsoleZoom
 
     var body: some View {
-        VStack(spacing: 0) {
-            ConsoleKeyboardToolbar { focusController.send($0) }
-            ConsoleHostView(
-                attachment: attachment,
-                presentation: presentation,
-                focusController: focusController,
-                zoom: zoom
-            )
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
+        ConsoleHostView(
+            attachment: attachment,
+            presentation: presentation,
+            focusController: focusController,
+            zoom: zoom
+        )
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

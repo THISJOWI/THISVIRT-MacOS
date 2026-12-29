@@ -10,10 +10,11 @@ import Application
 struct VirtualMachinesView: View {
     @Environment(AppEnvironment.self) private var environment
     @State private var selectedID: UUID?
-    @State private var focusController = ConsoleFocusController()
     @State private var showConsole = false
     @State private var showDevices = false
     @State private var windowsConsole: WindowsQEMU?
+
+    private var focusController: ConsoleFocusController { environment.consoleFocus }
 
     private var selected: CatalogVMRecord? {
         environment.vms.first { $0.id == selectedID }
@@ -27,7 +28,7 @@ struct VirtualMachinesView: View {
         if let windowsConsole {
             try? windowsConsole.command("sendkey " + chord.qemuKeys)
         } else {
-            focusController.send(chord)
+                    environment.consoleFocus.send(chord)
         }
     }
 
@@ -50,6 +51,7 @@ struct VirtualMachinesView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .navigationTitle("Virtual Machines")
+        .onChange(of: selectedID) { _, id in environment.selectedVMID = id }
         .onChange(of: environment.vms) { _, vms in
             if let selectedID, !vms.contains(where: { $0.id == selectedID }) {
                 self.selectedID = nil
@@ -72,7 +74,7 @@ struct VirtualMachinesView: View {
             ToolbarItemGroup(placement: .automatic) {
                 Button {
                     if let id = selectedID { Task { await environment.send(.start, vmID: id) } }
-                } label: { Label("Start", systemImage: "play.fill") }
+                } label: { Label("Start Up", systemImage: "play.fill") }
                 .disabled(selectedID == nil || snapshot?.capabilities.canStart != true)
                 Button {
                     if let id = selectedID {
@@ -93,14 +95,14 @@ struct VirtualMachinesView: View {
                         if let id = selectedID { Task { await environment.send(.restart(shutdownTimeout: 30), vmID: id) } }
                     }
                     .disabled(snapshot?.state != .running && snapshot?.state != .paused)
-                    Button("Force Stop", role: .destructive) {
+                    Button("Force Shut Down", role: .destructive) {
                         if let id = selectedID { Task { await environment.send(.forceStop, vmID: id) } }
                     }
                     .disabled(snapshot?.capabilities.canStop != true)
                 } label: { Label("Power", systemImage: "power") }
                 .disabled(selectedID == nil)
                 Toggle(isOn: $showConsole) {
-                    Label("Console", systemImage: "display")
+                    Label("Show Console", systemImage: "display")
                 }
                 .disabled(selectedID == nil)
                 Button {
@@ -111,14 +113,14 @@ struct VirtualMachinesView: View {
                     ForEach(ConsoleKeyChord.allCases, id: \.self) { chord in
                         Button(chord.rawValue) { sendKeys(chord) }
                     }
-                } label: { Label("Send Keys", systemImage: "keyboard") }
+                } label: { Label("Send Key", systemImage: "keyboard") }
                 .disabled(selectedID == nil || !showConsole || snapshot?.state != .running)
                 Button {
                     sendKeys(.secureAttention)
                 } label: { Label("Ctrl+Alt+Del", systemImage: "control") }
                 .disabled(selectedID == nil || !showConsole || snapshot?.state != .running)
                 Button { showDevices = true } label: {
-                    Label("Devices", systemImage: "externaldrive.connected.to.line.below")
+                    Label("Settings", systemImage: "externaldrive.connected.to.line.below")
                 }
                 .disabled(selectedID == nil)
             }

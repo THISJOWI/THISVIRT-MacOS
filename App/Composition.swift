@@ -1,5 +1,6 @@
 import Foundation
 import AppKit
+import SwiftUI
 import UniformTypeIdentifiers
 import Observation
 import Domain
@@ -104,6 +105,63 @@ final class AppEnvironment {
     let lifecycleStore = LifecycleStore()
     let consoleFullScreen = ConsoleFullScreenController()
     let consoleZoom = ConsoleZoom()
+    let consoleFocus = ConsoleFocusController()
+    var selectedVMID: UUID?
+
+    var consoleTargetID: UUID? { consoleFullScreen.openVMID ?? selectedVMID }
+
+    func sendToSelectedVM(_ command: LifecycleCommand) {
+        guard let id = consoleTargetID else { return }
+        Task {
+            await send(command, vmID: id)
+            if command == .forceStop || isShutdownCommand(command) {
+                if consoleFullScreen.openVMID == id,
+                   lifecycleStore.snapshots[id]?.state == .stopped {
+                    consoleFullScreen.close()
+                }
+            }
+        }
+    }
+
+    private func isShutdownCommand(_ command: LifecycleCommand) -> Bool {
+        if case .requestStop = command { return true }
+        return false
+    }
+
+    @ObservationIgnored private var devicesPanel: NSPanel?
+
+    func showConsoleDevices() {
+        guard let id = consoleTargetID, let record = vms.first(where: { $0.id == id }) else { return }
+        devicesPanel?.close()
+        let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 640, height: 540),
+                            styleMask: [.titled, .closable, .resizable, .utilityWindow],
+                            backing: .buffered, defer: false)
+        panel.title = "\(record.name) — Devices"
+        panel.contentViewController = NSHostingController(rootView: DeviceManagerView(record: record) { [weak panel] in
+            panel?.close()
+        }.environment(self))
+        panel.isFloatingPanel = true
+        panel.hidesOnDeactivate = false
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        panel.isReleasedWhenClosed = false
+        devicesPanel = panel
+        panel.center()
+        panel.makeKeyAndOrderFront(nil)
+    }
+
+    func sendConsoleKey(_ chord: ConsoleKeyChord) {
+        if consoleFullScreen.isOpen {
+            consoleFullScreen.send(chord)
+        } else if let id = selectedVMID {
+            Task {
+                if let windows = await lifecycle?.windowsConsole(vmID: id) {
+                    try? windows.command("sendkey " + chord.qemuKeys)
+                } else {
+                    consoleFocus.send(chord)
+                }
+            }
+        }
+    }
     let leaseCoordinator = OfflineLeaseCoordinator()
     let installation: MacOSInstallationCoordinator
     let capabilityProvider = VZCapabilityProvider()
@@ -354,7 +412,7 @@ final class AppEnvironment {
     func openConsoleFullScreen(vmID: UUID, capturesSystemKeys: Bool = true) async {
         if let windows = await lifecycle?.windowsConsole(vmID: vmID) {
             let name = (try? catalog?.vm(id: vmID))?.name ?? "Virtual Machine"
-            consoleFullScreen.openWindows(runtime: windows, vmID: vmID, title: name)
+            consoleFullScreen.openWindows(runtime: windows, vmID: vmID, title: name, zoom: consoleZoom)
             return
         }
         guard let attachment = await lifecycle?.consoleAttachment(vmID: vmID) else {

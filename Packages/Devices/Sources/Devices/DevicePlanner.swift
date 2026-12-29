@@ -8,17 +8,20 @@ public struct DeviceCapabilities: Sendable, Equatable {
     public var usbMassStorage: Bool
     public var usbControllerAtCreation: Bool
     public var liveNetworkUpdate: Bool
+    public var liveNetworkHotPlug: Bool
 
     public init(
         liveDirectoryShareUpdate: Bool = true,
         usbMassStorage: Bool = true,
         usbControllerAtCreation: Bool = true,
-        liveNetworkUpdate: Bool = true
+        liveNetworkUpdate: Bool = true,
+        liveNetworkHotPlug: Bool = false
     ) {
         self.liveDirectoryShareUpdate = liveDirectoryShareUpdate
         self.usbMassStorage = usbMassStorage
         self.usbControllerAtCreation = usbControllerAtCreation
         self.liveNetworkUpdate = liveNetworkUpdate
+        self.liveNetworkHotPlug = liveNetworkHotPlug
     }
 
     public static let appleSilentHost = DeviceCapabilities()
@@ -164,14 +167,18 @@ public struct DevicePlanner: Sendable {
             ))
         }
         if desired.adapters != current.adapters {
+            let keepsExisting = Array(desired.adapters.prefix(current.adapters.count)).map(\.id) == current.adapters.map(\.id)
+            let canAddLive = capabilities.liveNetworkHotPlug && keepsExisting
+                && zip(current.adapters, desired.adapters).allSatisfy { $0.macAddress == $1.macAddress }
+                && desired.adapters.allSatisfy { ($0.mode == .nat || $0.mode == .none) && $0.networkID == nil }
             changes.append(DeviceChange(
                 id: "adapters",
                 category: .network,
-                decision: capabilities.liveNetworkUpdate && desired.adapters.map(\.id) == current.adapters.map(\.id)
+                decision: canAddLive || (capabilities.liveNetworkUpdate && desired.adapters.map(\.id) == current.adapters.map(\.id)
                     && zip(desired.adapters, current.adapters).allSatisfy { $0.macAddress == $1.macAddress }
-                    ? .liveUpdate : .restartRequired,
+                    ) ? .liveUpdate : .restartRequired,
                 label: "Network adapter changes",
-                reason: "Existing adapters can reconnect live. Adding or removing adapters requires a restart."
+                reason: canAddLive ? "QEMU can attach new adapters while the VM runs." : "Existing adapters can reconnect live. Adding or removing adapters may require a restart."
             ))
         }
         if !capabilities.usbMassStorage {
