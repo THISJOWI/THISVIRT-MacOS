@@ -16,5 +16,4 @@ jobs:
       - name: Install xcodegen
         run: brew install xcodegen
       - name: Run CI suite
-        working-directory: macos
         run: ./Scripts/ci.sh

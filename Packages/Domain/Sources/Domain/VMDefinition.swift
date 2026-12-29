@@ -35,6 +35,14 @@ public struct VMDefinition: Codable, Identifiable, Equatable, Sendable {
     public var adapters: [NetworkAdapter]
     /// Directory shares exposed to the guest.
     public var shares: [DirectoryShare]
+    /// Bidirectional clipboard sharing through Apple's SPICE agent console port.
+    /// Optional so manifests written before this preference keep decoding with
+    /// sharing disabled. Currently applied to Linux guests only
+    /// (`docs/THISVIRT-portapapeles.md`).
+    public var sharesClipboard: Bool?
+
+    /// Effective clipboard-sharing state: off unless explicitly enabled.
+    public var isClipboardSharingEnabled: Bool { sharesClipboard == true }
 
     /// Current manifest schema written by this build.
     public static let currentSchemaVersion = 1
@@ -52,7 +60,8 @@ public struct VMDefinition: Codable, Identifiable, Equatable, Sendable {
         disks: [DiskAttachment] = [],
         additionalISOs: [UUID]? = nil,
         adapters: [NetworkAdapter] = [],
-        shares: [DirectoryShare] = []
+        shares: [DirectoryShare] = [],
+        sharesClipboard: Bool? = nil
     ) {
         self.id = id
         self.schemaVersion = schemaVersion
@@ -67,6 +76,7 @@ public struct VMDefinition: Codable, Identifiable, Equatable, Sendable {
         self.additionalISOs = additionalISOs
         self.adapters = adapters
         self.shares = shares
+        self.sharesClipboard = sharesClipboard
     }
 }
 

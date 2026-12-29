@@ -130,13 +130,13 @@ final class AppEnvironment {
 
     @ObservationIgnored private var devicesPanel: NSPanel?
 
-    func showConsoleDevices() {
-        guard let id = consoleTargetID, let record = vms.first(where: { $0.id == id }) else { return }
+    func showConsoleDevices(vmID: UUID? = nil) {
+        guard let id = vmID ?? consoleTargetID, let record = vms.first(where: { $0.id == id }) else { return }
         devicesPanel?.close()
         let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 640, height: 540),
                             styleMask: [.titled, .closable, .resizable, .utilityWindow],
                             backing: .buffered, defer: false)
-        panel.title = "\(record.name) — Devices"
+        panel.title = "\(record.name) — Settings"
         panel.contentViewController = NSHostingController(rootView: DeviceManagerView(record: record) { [weak panel] in
             panel?.close()
         }.environment(self))
@@ -176,10 +176,13 @@ final class AppEnvironment {
     var storageMessage: String?
     var networkMessage: String?
     var deviceMessage: String?
-    var attachedUSBDevices: [UUID] = []
+    var attachedUSBDevices: [UUID: [UUID]] = [:]
+    var liveMediaNames: [UUID: String] = [:]
     var checkpoints: [CheckpointManifest] = []
     var checkpointCompatibility: [UUID: CheckpointCompatibility] = [:]
     var checkpointMessage: String?
+    /// Observed clipboard-sharing preference per VM, read from each manifest.
+    var clipboardSharingByVM: [UUID: Bool] = [:]
     var capabilityReports: [CapabilityReport] = []
     var lifecycleMessage: String?
     var presets: [VMPreset] = []
@@ -292,6 +295,33 @@ final class AppEnvironment {
         disks = try catalog.disks()
         networks = try catalog.networks()
         presets = try catalog.presets()
+        clipboardSharingByVM = Dictionary(uniqueKeysWithValues: vms.compactMap { record in
+            definition(for: record).map { ($0.id, $0.isClipboardSharingEnabled) }
+        })
+    }
+
+    /// Persists the per-VM clipboard preference through the journaled manifest
+    /// commit path. The SPICE agent port is boot-time configuration, so a
+    /// running VM must be stopped and started again to apply the change.
+    @discardableResult
+    func setClipboardSharing(vmID: UUID, enabled: Bool) -> Bool {
+        guard let catalog, let deviceCoordinator,
+              let record = try? catalog.vm(id: vmID),
+              var definition = definition(for: record)
+        else { return false }
+        guard definition.isClipboardSharingEnabled != enabled else { return true }
+        definition.sharesClipboard = enabled
+        do {
+            _ = try deviceCoordinator.stageForNextBoot(definition, bundleRoot: bundleRoot(for: record))
+            try refresh()
+            deviceMessage = enabled
+                ? "Clipboard sharing enabled for \(record.name). Restart the VM to apply."
+                : "Clipboard sharing disabled for \(record.name). Restart the VM to apply."
+            return true
+        } catch {
+            deviceMessage = error.localizedDescription
+            return false
+        }
     }
 
     @discardableResult
@@ -612,7 +642,7 @@ final class AppEnvironment {
     }
 
     func refreshAttachedUSB(vmID: UUID) async {
-        attachedUSBDevices = await lifecycle?.deviceRuntime(vmID: vmID)?.attachedUSBDevices() ?? []
+        attachedUSBDevices[vmID] = await lifecycle?.deviceRuntime(vmID: vmID)?.attachedUSBDevices() ?? []
     }
 
     func attachUSB(vmID: UUID, diskURL: URL, readOnly: Bool) async {
@@ -625,10 +655,11 @@ final class AppEnvironment {
                 readOnly: readOnly,
                 runtime: runtime
             )
+            liveMediaNames[uuid] = diskURL.lastPathComponent
             await refreshAttachedUSB(vmID: vmID)
             deviceMessage = "Attached media \(uuid.uuidString.prefix(8)). Eject in the guest before detaching."
         } catch {
-            deviceMessage = String(describing: error)
+            deviceMessage = error.localizedDescription
         }
     }
 
@@ -637,10 +668,11 @@ final class AppEnvironment {
               let runtime = await lifecycle?.deviceRuntime(vmID: vmID) else { return }
         do {
             try await deviceCoordinator.detachUSBMassStorage(vmID: vmID, uuid: uuid, runtime: runtime)
+            liveMediaNames.removeValue(forKey: uuid)
             await refreshAttachedUSB(vmID: vmID)
             deviceMessage = nil
         } catch {
-            deviceMessage = String(describing: error)
+            deviceMessage = error.localizedDescription
         }
     }
 

@@ -38,6 +38,8 @@ struct ManifestFixtureTests {
         #expect(definition.adapters[0].mode == .nat)
         #expect(definition.shares.count == 1)
         #expect(definition.shares[0].readOnly == true)
+        #expect(definition.sharesClipboard == nil)
+        #expect(!definition.isClipboardSharingEnabled)
         if case .iso = definition.boot.source {} else {
             Issue.record("Expected boot source to be an ISO reference")
         }

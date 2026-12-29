@@ -99,6 +99,24 @@ struct VMRepositoryTests {
         #expect(loaded.adapters.isEmpty)
         #expect(loaded.shares.isEmpty)
         #expect(loaded.disks.count == 1)
+        #expect(loaded.sharesClipboard == nil)
+    }
+
+    @Test("Clipboard sharing preference survives a manifest save and load")
+    func persistsClipboardSharingPreference() throws {
+        let bundle = try makeBundle()
+        defer { try? FileManager.default.removeItem(at: bundle) }
+        var definition = makeDefinition()
+        definition.sharesClipboard = true
+
+        try repository.save(definition, bundleRoot: bundle)
+        let loaded = try repository.load(bundleRoot: bundle)
+        #expect(loaded.sharesClipboard == true)
+        #expect(loaded.isClipboardSharingEnabled)
+
+        definition.sharesClipboard = false
+        try repository.save(definition, bundleRoot: bundle)
+        #expect(try repository.load(bundleRoot: bundle).sharesClipboard == false)
     }
 
     @Test("Manifests from a newer build are rejected with a clear message")

@@ -20,6 +20,8 @@ struct DeviceManagerView: View {
     @State private var diskSizeGB = 64
     @State private var isSaving = false
     @State private var isAddingAdapter = false
+    @State private var adapterMessage: String?
+    @State private var isChangingLiveMedia = false
 
     init(record: CatalogVMRecord, onClose: (() -> Void)? = nil) {
         self.record = record
@@ -53,7 +55,7 @@ struct DeviceManagerView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Devices — \(record.name)").font(.title2).fontWeight(.semibold)
+            Text("Virtual Machine Settings — \(record.name)").font(.title2).fontWeight(.semibold)
 
             if let message = environment.deviceMessage {
                 Label(message, systemImage: "info.circle")
@@ -62,6 +64,7 @@ struct DeviceManagerView: View {
             }
 
             List {
+                liveMediaSection
                 Section("Disks") {
                     ForEach(desired.disks) { disk in
                         HStack {
@@ -110,18 +113,7 @@ struct DeviceManagerView: View {
                     Button("Add ISO File…") { chooseISO() }
                     Text("Additional ISOs are read-only and attach at next boot.")
                         .font(.caption).foregroundStyle(.secondary)
-                    Menu("Hot-plug ISO") {
-                        ForEach(environment.isos) { iso in
-                            Button(iso.name) {
-                                Task { await environment.attachUSB(vmID: record.id, diskURL: URL(fileURLWithPath: iso.path), readOnly: true) }
-                            }
-                        }
-                    }
-                    .disabled(environment.lifecycleStore.snapshots[record.id]?.state != .running)
-                    Button("Hot-plug ISO File…") { chooseLiveISO() }
-                        .disabled(environment.lifecycleStore.snapshots[record.id]?.state != .running)
-                    Text("Live media appears as USB storage on Apple and as an optical drive on QEMU. Eject it in the guest before detaching.")
-                        .font(.caption).foregroundStyle(.secondary)
+
                 }
                 windowsStorageSection
                 networkAdaptersSection
@@ -171,23 +163,7 @@ struct DeviceManagerView: View {
                     }
                 }
 
-                Section("Live Media") {
-                    Toggle("Attach new USB disks read-only", isOn: $readOnlyUSB)
-                    Button("Attach USB Disk…") { chooseUSBDisk() }
-                    ForEach(environment.attachedUSBDevices, id: \.self) { uuid in
-                        HStack {
-                            Text("Media \(uuid.uuidString.prefix(8))")
-                            Spacer()
-                            Button("Detach") {
-                                Task { await environment.detachUSB(vmID: record.id, uuid: uuid) }
-                            }
-                            .buttonStyle(.borderless)
-                        }
-                    }
-                    Text("Eject live media inside the guest before detaching. Live attachments are temporary.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
+
             }
 
             HStack {
@@ -243,12 +219,65 @@ struct DeviceManagerView: View {
                 }
     }
 
+    private var isRunning: Bool {
+        environment.lifecycleStore.snapshots[record.id]?.state == .running
+    }
+
+    private var liveMediaSection: some View {
+        Section("Live Devices") {
+            if let devices = environment.attachedUSBDevices[record.id], !devices.isEmpty {
+                ForEach(devices, id: \.self) { uuid in
+                    HStack {
+                        Label(environment.liveMediaNames[uuid] ?? "Media \(uuid.uuidString.prefix(8))",
+                              systemImage: environment.liveMediaNames[uuid]?.lowercased().hasSuffix(".iso") == true
+                                  ? "opticaldisc" : "externaldrive")
+                        Spacer()
+                        Button("Detach") {
+                            changeLiveMedia { await environment.detachUSB(vmID: record.id, uuid: uuid) }
+                        }
+                        .buttonStyle(.borderless)
+                    }
+                }
+            }
+            Menu("Connect Catalog ISO") {
+                ForEach(environment.isos) { iso in
+                    Button(iso.name) {
+                        changeLiveMedia {
+                            await environment.attachUSB(vmID: record.id, diskURL: URL(fileURLWithPath: iso.path), readOnly: true)
+                        }
+                    }
+                }
+            }
+            Button("Connect ISO File…") { chooseLiveISO() }
+            Toggle("Connect USB disks read-only", isOn: $readOnlyUSB)
+            Button("Connect USB Disk…") { chooseUSBDisk() }
+            Text("Live devices are temporary. Eject media in the guest before detaching.")
+                .font(.caption).foregroundStyle(.secondary)
+            if !isRunning {
+                Text("Start the VM to connect live devices.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .disabled(!isRunning || isChangingLiveMedia)
+    }
+
+    private func changeLiveMedia(_ operation: @escaping @MainActor () async -> Void) {
+        guard !isChangingLiveMedia else { return }
+        isChangingLiveMedia = true
+        Task { @MainActor in
+            defer { isChangingLiveMedia = false }
+            await operation()
+        }
+    }
+
     private var isWindowsRunning: Bool {
         record.guestKind == .windows && environment.lifecycleStore.snapshots[record.id]?.state == .running
     }
 
     private var networkAdaptersSection: some View {
-        Section("Network Adapters") {
+        Section {
+            Text("Connection selects the mode for each adapter. Use Add Adapter to create another.")
+                .font(.caption).foregroundStyle(.secondary)
             ForEach(desired.adapters) { adapter in
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
@@ -280,11 +309,27 @@ struct DeviceManagerView: View {
                 }
                 .padding(.vertical, 4)
             }
-            Button(isAddingAdapter ? "Connecting…" : "Add Network Adapter") { addNetworkAdapter() }
+            if let adapterMessage {
+                Text(adapterMessage)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             Text(isWindowsRunning
-                 ? "New adapters connect immediately when there are no other pending changes. Removing an adapter or changing its MAC requires a restart."
+                 ? "New adapters connect immediately. Removing an adapter or changing its MAC requires a restart."
                  : "Changes are saved with Done. Some changes require a restart.")
                 .font(.caption).foregroundStyle(.secondary)
+        } header: {
+            HStack {
+                Text("Network Adapters (\(desired.adapters.count))")
+                Spacer()
+                Button {
+                    addNetworkAdapter()
+                } label: {
+                    Label(isAddingAdapter ? "Connecting…" : "Add Adapter", systemImage: "plus")
+                }
+                .buttonStyle(.borderless)
+                .disabled(isAddingAdapter || isSaving)
+            }
         }
         .disabled(isAddingAdapter || isSaving)
     }
@@ -306,17 +351,24 @@ struct DeviceManagerView: View {
 
     private func addNetworkAdapter() {
         guard !isAddingAdapter else { return }
-        var candidate = desired
-        candidate.adapters.append(NetworkAdapter())
-        guard isWindowsRunning && changes.isEmpty else {
-            desired = candidate
+        let adapter = NetworkAdapter()
+        guard isWindowsRunning, var candidate = current else {
+            desired.adapters.append(adapter)
             return
         }
+        // Apply only the new adapter to the running VM. Keep unrelated edits
+        // in the form until the user presses Done.
+        candidate.adapters.append(adapter)
         isAddingAdapter = true
+        adapterMessage = nil
         Task { @MainActor in
             defer { isAddingAdapter = false }
             if await environment.applyDeviceChanges(desired: candidate, bundleRoot: environment.bundleRoot(for: record), live: true) {
-                desired = environment.definition(for: record) ?? candidate
+                desired.adapters.append(adapter)
+                if let loaded = environment.definition(for: record) { desired.revision = loaded.revision }
+                adapterMessage = "Adapter connected to QEMU."
+            } else {
+                adapterMessage = environment.deviceMessage ?? "Could not connect the adapter."
             }
         }
     }
@@ -342,7 +394,7 @@ struct DeviceManagerView: View {
         panel.allowedContentTypes = [UTType(filenameExtension: "iso") ?? .data]
         guard panel.runModal() == .OK else { return }
         let urls = panel.urls
-        Task {
+        changeLiveMedia {
             for url in urls { await environment.attachUSB(vmID: record.id, diskURL: url, readOnly: true) }
         }
     }
@@ -389,6 +441,6 @@ struct DeviceManagerView: View {
         panel.canChooseDirectories = false
         panel.allowedContentTypes = [.data]
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        Task { await environment.attachUSB(vmID: record.id, diskURL: url, readOnly: readOnlyUSB) }
+        changeLiveMedia { await environment.attachUSB(vmID: record.id, diskURL: url, readOnly: readOnlyUSB) }
     }
 }

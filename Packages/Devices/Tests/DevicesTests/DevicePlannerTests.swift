@@ -72,6 +72,25 @@ struct DevicePlannerTests {
         #expect(planner.plan(desired: desired, current: current).contains { $0.category == .network && $0.decision == .restartRequired })
     }
 
+    @Test("Clipboard sharing preference changes require a restart")
+    func clipboardSharingChange() {
+        let current = definition()
+        var desired = current
+        desired.sharesClipboard = true
+
+        let enabled = planner.plan(desired: desired, current: current)
+        #expect(enabled.count == 1)
+        #expect(enabled[0].category == .clipboard)
+        #expect(enabled[0].decision == .restartRequired)
+        #expect(enabled[0].guestAction?.contains("spice-vdagent") == true)
+
+        let disabled = planner.plan(desired: current, current: desired)
+        #expect(disabled.count == 1)
+        #expect(disabled[0].category == .clipboard)
+        #expect(disabled[0].decision == .restartRequired)
+        #expect(disabled[0].guestAction == nil)
+    }
+
     @Test("Disabled capabilities surface unavailable decisions")
     func unavailableCapability() {
         let caps = DeviceCapabilities(liveDirectoryShareUpdate: false, usbMassStorage: false)

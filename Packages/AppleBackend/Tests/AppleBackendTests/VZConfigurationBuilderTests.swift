@@ -49,6 +49,12 @@ struct VZConfigurationBuilderTests {
             )
         }
 
+        var artifactsWithoutLog: ResolvedArtifacts {
+            var resolved = artifacts
+            resolved.consoleLogURL = nil
+            return resolved
+        }
+
         var definition: VMDefinition {
             VMDefinition(
                 name: "Linux Installer",
@@ -68,6 +74,12 @@ struct VZConfigurationBuilderTests {
     /// entitlement path is exercised by the signed host smoke runner.
     private func actionableErrors(_ issues: [ValidationIssue]) -> [ValidationIssue] {
         issues.filter { $0.severity == .error && $0.field != "backend.entitlement" }
+    }
+
+    private func virtioConsoles(
+        in configuration: VZVirtualMachineConfiguration
+    ) -> [VZVirtioConsoleDeviceConfiguration] {
+        configuration.consoleDevices.compactMap { $0 as? VZVirtioConsoleDeviceConfiguration }
     }
 
     @Test("A valid Linux definition builds a complete VZ configuration")
@@ -212,5 +224,86 @@ struct VZConfigurationBuilderTests {
         let fields = Set(builder.validate(definition: definition, artifacts: fixture.artifacts).map(\.field))
         #expect(fields.contains("guest"))
         #expect(fields.contains("disks[0]"))
+    }
+
+    @Test("Enabling clipboard sharing adds the SPICE port without losing the console log")
+    func addsSpiceClipboardPortAlongsideConsoleLog() throws {
+        let fixture = try Fixture()
+        defer { fixture.cleanup() }
+
+        var definition = fixture.definition
+        definition.sharesClipboard = true
+        #expect(actionableErrors(builder.validate(definition: definition, artifacts: fixture.artifacts)).isEmpty)
+
+        let configuration = try builder.buildValidated(definition: definition, artifacts: fixture.artifacts)
+        let consoles = virtioConsoles(in: configuration)
+        #expect(consoles.count == 2)
+        #expect(configuration.consoleDevices.count == consoles.count)
+
+        let logPort = try #require(consoles[0].ports[0])
+        #expect(logPort.isConsole == true)
+        #expect(logPort.attachment is VZFileHandleSerialPortAttachment)
+
+        let spicePort = try #require(consoles[1].ports[0])
+        #expect(spicePort.name == VZSpiceAgentPortAttachment.spiceAgentPortName)
+        #expect(spicePort.isConsole == false)
+        let spiceAttachment = try #require(spicePort.attachment as? VZSpiceAgentPortAttachment)
+        #expect(spiceAttachment.sharesClipboard == true)
+    }
+
+    @Test("Clipboard sharing configures only the SPICE port when no console log is resolved")
+    func addsSpiceClipboardPortWithoutConsoleLog() throws {
+        let fixture = try Fixture()
+        defer { fixture.cleanup() }
+
+        var definition = fixture.definition
+        definition.sharesClipboard = true
+        #expect(actionableErrors(builder.validate(definition: definition, artifacts: fixture.artifactsWithoutLog)).isEmpty)
+
+        let configuration = try builder.buildValidated(definition: definition, artifacts: fixture.artifactsWithoutLog)
+        let consoles = virtioConsoles(in: configuration)
+        #expect(consoles.count == 1)
+        let port = try #require(consoles[0].ports[0])
+        #expect(port.name == VZSpiceAgentPortAttachment.spiceAgentPortName)
+        #expect(port.attachment is VZSpiceAgentPortAttachment)
+    }
+
+    @Test("Disabled or absent clipboard preference leaves console devices unchanged")
+    func disabledClipboardLeavesConsoleDevicesUnchanged() throws {
+        let fixture = try Fixture()
+        defer { fixture.cleanup() }
+
+        for preference in [nil, false] {
+            var definition = fixture.definition
+            definition.sharesClipboard = preference
+            #expect(actionableErrors(builder.validate(definition: definition, artifacts: fixture.artifacts)).isEmpty)
+            #expect(actionableErrors(builder.validate(definition: definition, artifacts: fixture.artifactsWithoutLog)).isEmpty)
+
+            let withLog = try builder.buildValidated(definition: definition, artifacts: fixture.artifacts)
+            let logConsoles = virtioConsoles(in: withLog)
+            #expect(logConsoles.count == 1)
+            #expect(logConsoles[0].ports[0]?.isConsole == true)
+
+            let withoutLog = try builder.buildValidated(definition: definition, artifacts: fixture.artifactsWithoutLog)
+            #expect(virtioConsoles(in: withoutLog).isEmpty)
+        }
+    }
+
+    @Test("Clipboard preference warns and is ignored for non-Linux guests")
+    func warnsForNonLinuxGuests() throws {
+        let fixture = try Fixture()
+        defer { fixture.cleanup() }
+
+        for kind in [GuestKind.windows, .other] {
+            var definition = fixture.definition
+            definition.guest = GuestProfile(kind: kind, label: kind.rawValue)
+            definition.sharesClipboard = true
+            let issues = builder.validate(definition: definition, artifacts: fixture.artifactsWithoutLog)
+            #expect(actionableErrors(issues).isEmpty)
+            #expect(issues.contains { $0.field == "sharesClipboard" && $0.severity == .warning })
+
+            let configuration = try builder.buildValidated(definition: definition, artifacts: fixture.artifactsWithoutLog)
+            #expect(configuration.consoleDevices.isEmpty)
+        }
     }
 }

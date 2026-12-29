@@ -16,8 +16,8 @@ struct VMDetailView: View {
     @State private var consolePresentation = ConsolePresentation()
     let focusController: ConsoleFocusController
     @Binding var showConsole: Bool
-    @State private var showDevices = false
     @State private var deleteConfirmation = false
+    @State private var clipboardSharing = false
     let record: CatalogVMRecord
 
     private var snapshot: LifecycleSnapshot? {
@@ -58,7 +58,7 @@ struct VMDetailView: View {
                         .foregroundStyle(.orange)
                 }
                 summary
-                Divider()
+                clipboardSection
                 CheckpointPanel(record: record, state: state)
                 Divider()
                 history
@@ -68,11 +68,15 @@ struct VMDetailView: View {
         .onChange(of: showConsole) { _, shown in
             if shown { focusController.focus() }
         }
+        .onChange(of: environment.clipboardSharingByVM[record.id] ?? false) { _, persisted in
+            clipboardSharing = persisted
+        }
         .task(id: record.id) {
             // Windows ARM64 graphics are still experimental. Keep the initial
             // Virtio scanout mode instead of resizing it as the console attaches;
             // Windows' display driver may not handle a live mode switch at boot.
             consolePresentation.automaticallyReconfiguresDisplay = ConsolePresentation.supportsAutomaticDisplayResize(for: record.guestKind)
+            clipboardSharing = environment.clipboardSharingByVM[record.id] ?? false
             await environment.loadVM(vmID: record.id)
             consoleAttachment = await environment.lifecycle?.consoleAttachment(vmID: record.id)
             windowsConsole = await environment.lifecycle?.windowsConsole(vmID: record.id)
@@ -222,7 +226,7 @@ struct VMDetailView: View {
             .disabled(state != .running && state != .paused)
 
             Spacer()
-            Button("Devices…") { showDevices = true }
+            Button("Settings…") { environment.showConsoleDevices(vmID: record.id) }
             Button("Export…") { chooseExportDestination() }
             Button("Delete…", role: .destructive) { deleteConfirmation = true }
                 .disabled(state != .stopped && state != .failed)
@@ -231,10 +235,6 @@ struct VMDetailView: View {
                       : "Stop the virtual machine before deleting it.")
         }
         .accessibilityLabel("Virtual machine lifecycle controls")
-        .sheet(isPresented: $showDevices) {
-            DeviceManagerView(record: record)
-                .environment(environment)
-        }
     }
 
     private var summary: some View {
@@ -251,6 +251,51 @@ struct VMDetailView: View {
         }
         .font(.subheadline)
         .textSelection(.enabled)
+    }
+
+    private var persistedClipboardSharing: Bool {
+        environment.clipboardSharingByVM[record.id] ?? false
+    }
+
+    @ViewBuilder
+    private var clipboardSection: some View {
+        if record.guestKind == .linux {
+            VStack(alignment: .leading, spacing: 16) {
+                Divider()
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Clipboard Sharing").font(.headline)
+                    Toggle("Share clipboard with Linux guest (SPICE)", isOn: $clipboardSharing)
+                    HStack(spacing: 8) {
+                        Label(clipboardStatus, systemImage: clipboardSharing != persistedClipboardSharing
+                              ? "arrow.clockwise" : (persistedClipboardSharing ? "checkmark.circle" : "minus.circle"))
+                            .font(.caption)
+                            .foregroundStyle(clipboardSharing != persistedClipboardSharing ? .orange : .secondary)
+                        Spacer()
+                        if clipboardSharing != persistedClipboardSharing {
+                            Button("Apply") {
+                                if !environment.setClipboardSharing(vmID: record.id, enabled: clipboardSharing) {
+                                    clipboardSharing = persistedClipboardSharing
+                                }
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .controlSize(.small)
+                        }
+                    }
+                    Text("Install and run spice-vdagent in a Linux desktop session (X11 first; Wayland depends on the compositor). The host cannot verify the guest agent, and clipboard contents are never stored. Stop and start the VM to apply changes.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+                }
+                Divider()
+            }
+        }
+    }
+
+    private var clipboardStatus: String {
+        if clipboardSharing != persistedClipboardSharing {
+            return "Restart required to apply"
+        }
+        return persistedClipboardSharing ? "Configured; guest agent not verified" : "Disabled"
     }
 
     private var history: some View {

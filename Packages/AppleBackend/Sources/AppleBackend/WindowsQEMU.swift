@@ -67,7 +67,7 @@ public final class WindowsQEMU: VMRuntime, @unchecked Sendable {
             "-drive", "if=pflash,format=raw,readonly=on,file=\(path(code))",
             "-drive", "if=pflash,format=raw,file=\(path(vars))",
             "-device", "ramfb", "-device", "qemu-xhci", "-device", "usb-kbd",
-            "-device", "usb-tablet", "-device", "virtio-scsi-pci,id=hotScsi",
+            "-device", "usb-tablet",
             "-display", "none", "-qmp", "stdio",
             "-serial", "none", "-net", "none"
         ]
@@ -191,19 +191,26 @@ public final class WindowsQEMU: VMRuntime, @unchecked Sendable {
 
     public func attachMedia(url: URL, readOnly: Bool) async throws -> UUID {
         let uuid = UUID()
-        let node = "media" + uuid.uuidString.replacingOccurrences(of: "-", with: "")
+        // QEMU limits block node names to 31 bytes.
+        let node = "m" + String(uuid.uuidString.replacingOccurrences(of: "-", with: "").prefix(28))
         let device = "dev" + uuid.uuidString.replacingOccurrences(of: "-", with: "")
+        let isISO = url.pathExtension.lowercased() == "iso"
+        let bridge = "usb" + uuid.uuidString.replacingOccurrences(of: "-", with: "")
         try await request("blockdev-add", arguments: [
-            "driver": "raw", "node-name": node, "read-only": readOnly,
-            "file": ["driver": "file", "filename": url.path, "read-only": readOnly]
+            "driver": "raw", "node-name": node, "read-only": isISO || readOnly,
+            "file": ["driver": "file", "filename": url.path, "read-only": isISO || readOnly]
         ])
         do {
-            let driver = url.pathExtension.lowercased() == "iso" ? "scsi-cd" : "scsi-hd"
+            // USB mass storage uses the guest's USB storage driver, whereas
+            // the virtio SCSI controller may need a separate Windows driver.
+            try await request("device_add", arguments: ["driver": "usb-bot", "id": bridge])
             try await request("device_add", arguments: [
-                "driver": driver, "id": device, "drive": node, "bus": "hotScsi.0"
+                "driver": isISO ? "scsi-cd" : "scsi-hd", "id": device, "drive": node,
+                "bus": bridge + ".0"
             ])
-            lock.withLock { hotDevices[uuid] = device + ":" + node }
+            lock.withLock { hotDevices[uuid] = device + ":" + node + ":" + bridge }
         } catch {
+            try? await request("device_del", arguments: ["id": bridge])
             try? await request("blockdev-del", arguments: ["node-name": node])
             throw error
         }
@@ -214,7 +221,7 @@ public final class WindowsQEMU: VMRuntime, @unchecked Sendable {
         guard let entry = lock.withLock({ hotDevices[uuid] }) else {
             throw DeviceBackendError.usbDeviceNotFound(uuid)
         }
-        let parts = entry.split(separator: ":").map(String.init)
+        let parts = entry.split(separator: ":", omittingEmptySubsequences: false).map(String.init)
         if !lock.withLock({ pendingDetach.contains(uuid) }) {
             try await request("device_del", arguments: ["id": parts[0]])
             _ = lock.withLock { pendingDetach.insert(uuid) }
@@ -224,6 +231,9 @@ public final class WindowsQEMU: VMRuntime, @unchecked Sendable {
         for _ in 0..<50 {
             do {
                 try await request("blockdev-del", arguments: ["node-name": parts[1]])
+                if parts.count > 2, !parts[2].isEmpty {
+                    try? await request("device_del", arguments: ["id": parts[2]])
+                }
                 lock.withLock {
                     hotDevices.removeValue(forKey: uuid)
                     pendingDetach.remove(uuid)

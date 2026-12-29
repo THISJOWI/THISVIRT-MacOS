@@ -29,6 +29,7 @@ public struct DeviceCapabilities: Sendable, Equatable {
 
 public enum DeviceCategory: String, Sendable, Hashable {
     case directoryShare
+    case clipboard
     case usbMassStorage
     case disk
     case compute
@@ -133,6 +134,17 @@ public struct DevicePlanner: Sendable {
             ))
         }
 
+        if desired.sharesClipboard != current.sharesClipboard {
+            changes.append(DeviceChange(
+                id: "sharing.clipboard",
+                category: .clipboard,
+                decision: .restartRequired,
+                label: desired.isClipboardSharingEnabled ? "Enable clipboard sharing" : "Disable clipboard sharing",
+                reason: "The SPICE agent console port is built when the VM is loaded; restart the VM to apply.",
+                guestAction: desired.isClipboardSharingEnabled && desired.guest.kind == .linux
+                    ? "Install and run spice-vdagent in a Linux desktop session." : nil
+            ))
+        }
         if desired.cpuCount != current.cpuCount {
             changes.append(DeviceChange(
                 id: "compute.cpu",

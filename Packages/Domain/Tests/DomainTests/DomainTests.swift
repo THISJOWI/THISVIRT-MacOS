@@ -63,6 +63,47 @@ struct DomainTests {
         #expect(decoded.schemaVersion > VMDefinition.currentSchemaVersion)
     }
 
+    @Test("Clipboard sharing is optional and defaults to disabled for legacy manifests")
+    func clipboardSharingDefaultsToDisabled() throws {
+        let definition = VMDefinition(
+            name: "Legacy VM",
+            guest: GuestProfile(kind: .linux, label: "Linux"),
+            cpuCount: 2,
+            memoryBytes: 2_147_483_648
+        )
+        #expect(definition.sharesClipboard == nil)
+        #expect(!definition.isClipboardSharingEnabled)
+
+        let encoded = try JSONEncoder().encode(definition)
+        let parsed = try JSONSerialization.jsonObject(with: encoded)
+        let object = try #require(parsed as? [String: Any])
+        #expect(object["sharesClipboard"] == nil)
+
+        let legacyJSON = try JSONSerialization.data(withJSONObject: object)
+        let decoded = try JSONDecoder().decode(VMDefinition.self, from: legacyJSON)
+        #expect(decoded.sharesClipboard == nil)
+    }
+
+    @Test("Clipboard sharing preference round-trips as true and false")
+    func clipboardSharingRoundTrip() throws {
+        for value in [true, false] {
+            var definition = VMDefinition(
+                name: "Shared Clipboard",
+                guest: GuestProfile(kind: .linux, label: "Linux"),
+                cpuCount: 2,
+                memoryBytes: 2_147_483_648,
+                sharesClipboard: value
+            )
+            let encoded = try JSONEncoder().encode(definition)
+            let decoded = try JSONDecoder().decode(VMDefinition.self, from: encoded)
+            #expect(decoded.sharesClipboard == value)
+            #expect(decoded.isClipboardSharingEnabled == value)
+
+            definition.sharesClipboard = nil
+            #expect(!definition.isClipboardSharingEnabled)
+        }
+    }
+
     @Test("Capability reports keep their reasons")
     func capabilityReportCoding() throws {
         let report = CapabilityReport(

@@ -249,6 +249,14 @@ public final class VZConfigurationBuilder: Sendable {
             }
         }
 
+        if definition.isClipboardSharingEnabled && definition.guest.kind != .linux {
+            issues.append(ValidationIssue(
+                field: "sharesClipboard",
+                message: "Clipboard sharing through the SPICE agent is currently configured for Linux guests only; this setting has no effect for \(definition.guest.kind.rawValue) guests.",
+                severity: .warning
+            ))
+        }
+
         return issues
     }
 
@@ -262,7 +270,7 @@ public final class VZConfigurationBuilder: Sendable {
         try configurePlatform(definition: definition, artifacts: artifacts, configuration: configuration)
         try configureStorage(definition: definition, artifacts: artifacts, configuration: configuration)
         try configureNetwork(definition: definition, artifacts: artifacts, configuration: configuration)
-        try configureConsole(artifacts: artifacts, configuration: configuration)
+        try configureConsole(definition: definition, artifacts: artifacts, configuration: configuration)
         Self.configureGraphics(definition: definition, configuration: configuration)
         try configureShares(definition: definition, configuration: configuration)
         configureUSB(configuration: configuration)
@@ -393,31 +401,57 @@ public final class VZConfigurationBuilder: Sendable {
         configuration.networkDevices = devices
     }
 
-    /// Opens the console log for append so repeated builds never truncate
-    /// diagnostics (finding F18). Surfaces a warning when logging cannot be
-    /// initialized instead of silently dropping the console device.
-    private func configureConsole(artifacts: ResolvedArtifacts, configuration: VZVirtualMachineConfiguration) throws {
-        guard let consoleURL = artifacts.consoleLogURL else { return }
-        let fileManager = FileManager.default
-        if !fileManager.fileExists(atPath: consoleURL.path) {
-            fileManager.createFile(atPath: consoleURL.path, contents: nil)
+    /// Configures the boot-time virtio console devices: the append-only serial
+    /// log port and, when enabled for a Linux guest, Apple's SPICE agent port
+    /// for bidirectional clipboard sharing (docs/THISVIRT-portapapeles.md §5).
+    ///
+    /// Both devices are appended to `consoleDevices` so enabling the clipboard
+    /// never replaces the existing console log device (finding: collection
+    /// replacement). The SPICE port must keep `isConsole = false` and be named
+    /// `VZSpiceAgentPortAttachment.spiceAgentPortName`.
+    private func configureConsole(
+        definition: VMDefinition,
+        artifacts: ResolvedArtifacts,
+        configuration: VZVirtualMachineConfiguration
+    ) throws {
+        var consoleDevices: [VZVirtioConsoleDeviceConfiguration] = []
+
+        if let consoleURL = artifacts.consoleLogURL {
+            let fileManager = FileManager.default
+            if !fileManager.fileExists(atPath: consoleURL.path) {
+                fileManager.createFile(atPath: consoleURL.path, contents: nil)
+            }
+            guard let handle = try? FileHandle(forWritingTo: consoleURL) else {
+                throw VZConfigurationError.invalidDefinition([
+                    ValidationIssue(field: "console", message: "Cannot open console log for append: \(consoleURL.path). Console diagnostics will be unavailable.")
+                ])
+            }
+            // Seek to end so each build appends rather than truncates.
+            handle.seekToEndOfFile()
+            let console = VZVirtioConsoleDeviceConfiguration()
+            let port = VZVirtioConsolePortConfiguration()
+            port.isConsole = true
+            port.attachment = VZFileHandleSerialPortAttachment(
+                fileHandleForReading: nil,
+                fileHandleForWriting: handle
+            )
+            console.ports[0] = port
+            consoleDevices.append(console)
         }
-        guard let handle = try? FileHandle(forWritingTo: consoleURL) else {
-            throw VZConfigurationError.invalidDefinition([
-                ValidationIssue(field: "console", message: "Cannot open console log for append: \(consoleURL.path). Console diagnostics will be unavailable.")
-            ])
+
+        if definition.isClipboardSharingEnabled && definition.guest.kind == .linux {
+            let spice = VZVirtioConsoleDeviceConfiguration()
+            let port = VZVirtioConsolePortConfiguration()
+            port.name = VZSpiceAgentPortAttachment.spiceAgentPortName
+            port.isConsole = false
+            let attachment = VZSpiceAgentPortAttachment()
+            attachment.sharesClipboard = true
+            port.attachment = attachment
+            spice.ports[0] = port
+            consoleDevices.append(spice)
         }
-        // Seek to end so each build appends rather than truncates.
-        handle.seekToEndOfFile()
-        let console = VZVirtioConsoleDeviceConfiguration()
-        let port = VZVirtioConsolePortConfiguration()
-        port.isConsole = true
-        port.attachment = VZFileHandleSerialPortAttachment(
-            fileHandleForReading: nil,
-            fileHandleForWriting: handle
-        )
-        console.ports[0] = port
-        configuration.consoleDevices = [console]
+
+        configuration.consoleDevices = consoleDevices
     }
 
     static func configureGraphics(definition: VMDefinition, configuration: VZVirtualMachineConfiguration) {

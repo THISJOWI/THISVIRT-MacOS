@@ -11,7 +11,6 @@ struct VirtualMachinesView: View {
     @Environment(AppEnvironment.self) private var environment
     @State private var selectedID: UUID?
     @State private var showConsole = false
-    @State private var showDevices = false
     @State private var windowsConsole: WindowsQEMU?
 
     private var focusController: ConsoleFocusController { environment.consoleFocus }
@@ -65,11 +64,6 @@ struct VirtualMachinesView: View {
             guard !Task.isCancelled else { return }
             windowsConsole = await environment.lifecycle?.windowsConsole(vmID: selectedID)
         }
-        .sheet(isPresented: $showDevices) {
-            if let selected {
-                DeviceManagerView(record: selected).environment(environment)
-            }
-        }
         .toolbar {
             ToolbarItemGroup(placement: .automatic) {
                 Button {
@@ -119,8 +113,10 @@ struct VirtualMachinesView: View {
                     sendKeys(.secureAttention)
                 } label: { Label("Ctrl+Alt+Del", systemImage: "control") }
                 .disabled(selectedID == nil || !showConsole || snapshot?.state != .running)
-                Button { showDevices = true } label: {
-                    Label("Settings", systemImage: "externaldrive.connected.to.line.below")
+                Button {
+                    if let id = selectedID { environment.showConsoleDevices(vmID: id) }
+                } label: {
+                    Label("Settings", systemImage: "gearshape")
                 }
                 .disabled(selectedID == nil)
             }
