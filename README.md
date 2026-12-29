@@ -53,6 +53,16 @@ swift test --package-path Packages/Domain
 ./Scripts/package-release.sh 0.1.0-dev
 ```
 
+### GitHub Releases
+
+Push a version tag (for example, `git tag v0.1.0 && git push origin v0.1.0`) to
+run `.github/workflows/release.yml`. The workflow builds the Release app and
+publishes `ThisVirt-0.1.0.zip` plus its `.sha256` checksum to the matching
+GitHub Release. The ZIP contains `ThisVirt.app`; GitHub Releases cannot upload
+an `.app` bundle as a directory. This workflow currently uses ad-hoc signing
+and does not notarize the app, so it is intended for development releases, not
+frictionless public distribution.
+
 ## Status
 
 - **Phase 1 (Foundation)** — done: xcodegen project, 11 package scaffolds,
