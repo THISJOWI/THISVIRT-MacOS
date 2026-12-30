@@ -5,12 +5,12 @@
       "name" : "Monitoring",
       "path" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring",
       "projects" : [
-        "b347a9166dfa87e08d220bf7c49b11b0e0f289ffb7b55e429df80b446ded4bb8",
+        "eca721c990801c8e67dbe63da3d055ed82ea0f8c39a782bcbde5cd1e404a525b",
         "2ef69c78f8198812eaee48f0d30e7bc07b4b263f3cbb6b4aa69fd27c51ac0575",
         "35b25c04860459a1ea52548358c8c7b79fc35afdd247b5a0f1326622e8614b22"
       ]
     },
-    "signature" : "52c5cca4408c294a65c597e28fd44d5059914f046c1631de46bb9a63f1f8efa5",
+    "signature" : "aaa2fa2f1b9e9f2a568779fd5c93938bd48f5bf9a7826b3b423e91013be8c7bd",
     "type" : "workspace"
   },
   {
@@ -218,6 +218,14 @@
               {
                 "fileType" : "sourcecode.swift",
                 "guid" : "PACKAGE:domain::MAINGROUP::REF_2::REF_1",
+                "name" : "HardwareCatalog.swift",
+                "path" : "HardwareCatalog.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:domain::MAINGROUP::REF_2::REF_2",
                 "name" : "RuntimeState.swift",
                 "path" : "RuntimeState.swift",
                 "sourceTree" : "<group>",
@@ -225,7 +233,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:domain::MAINGROUP::REF_2::REF_2",
+                "guid" : "PACKAGE:domain::MAINGROUP::REF_2::REF_3",
                 "name" : "VMDefinition.swift",
                 "path" : "VMDefinition.swift",
                 "sourceTree" : "<group>",
@@ -233,7 +241,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:domain::MAINGROUP::REF_2::REF_3",
+                "guid" : "PACKAGE:domain::MAINGROUP::REF_2::REF_4",
                 "name" : "Validation.swift",
                 "path" : "Validation.swift",
                 "sourceTree" : "<group>",
@@ -259,6 +267,14 @@
               {
                 "fileType" : "sourcecode.swift",
                 "guid" : "PACKAGE:domain::MAINGROUP::REF_3::REF_1",
+                "name" : "HardwareCatalog.swift",
+                "path" : "HardwareCatalog.swift",
+                "sourceTree" : "<group>",
+                "type" : "file"
+              },
+              {
+                "fileType" : "sourcecode.swift",
+                "guid" : "PACKAGE:domain::MAINGROUP::REF_3::REF_2",
                 "name" : "RuntimeState.swift",
                 "path" : "RuntimeState.swift",
                 "sourceTree" : "<group>",
@@ -266,7 +282,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:domain::MAINGROUP::REF_3::REF_2",
+                "guid" : "PACKAGE:domain::MAINGROUP::REF_3::REF_3",
                 "name" : "VMDefinition.swift",
                 "path" : "VMDefinition.swift",
                 "sourceTree" : "<group>",
@@ -274,7 +290,7 @@
               },
               {
                 "fileType" : "sourcecode.swift",
-                "guid" : "PACKAGE:domain::MAINGROUP::REF_3::REF_3",
+                "guid" : "PACKAGE:domain::MAINGROUP::REF_3::REF_4",
                 "name" : "Validation.swift",
                 "path" : "Validation.swift",
                 "sourceTree" : "<group>",
@@ -302,12 +318,12 @@
       "targets" : [
         "d71dcf7223149f4c24c57cc96e24e8074daff9e4cc4c17152c7865ccedfcff98",
         "73e26c1582a62b501bd5b47120662e0b67483166d9cee69dd0570eefc3d28d31",
-        "db7165f0ab104c6355b0840bc0bdbda613efb51f956a5c5cc56960f2c4f871ae",
-        "9f7bf418feb9561c2843f0a59f57641aa2c65f309661e06d56afbf826f5fd034",
+        "255d3f5a36fef6cbd7492b9b88effff83844e278c602fd3bdbfd42c3fc1b7b28",
+        "4b622ec9ce4dc302853999d9092657444d96873c64289348704cd4f5ec5dd823",
         "57bc95e40f96067c499b2dcc63814a03962cff76c70b75c673ebf13b3bc3ebef"
       ]
     },
-    "signature" : "b347a9166dfa87e08d220bf7c49b11b0e0f289ffb7b55e429df80b446ded4bb8",
+    "signature" : "eca721c990801c8e67dbe63da3d055ed82ea0f8c39a782bcbde5cd1e404a525b",
     "type" : "project"
   },
   {
@@ -529,6 +545,15 @@
 
               ],
               "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:domain::MAINGROUP::REF_2::REF_4",
+              "guid" : "PACKAGE-TARGET:Domain::BUILDPHASE_0::4",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-TARGET:Domain::BUILDPHASE_0",
@@ -555,7 +580,7 @@
       "productTypeIdentifier" : "org.swift.product-type.library.static",
       "type" : "standard"
     },
-    "signature" : "db7165f0ab104c6355b0840bc0bdbda613efb51f956a5c5cc56960f2c4f871ae",
+    "signature" : "255d3f5a36fef6cbd7492b9b88effff83844e278c602fd3bdbfd42c3fc1b7b28",
     "type" : "target"
   },
   {
@@ -849,6 +874,15 @@
 
               ],
               "removeHeadersOnCopy" : "false"
+            },
+            {
+              "codeSignOnCopy" : "false",
+              "fileReference" : "PACKAGE:domain::MAINGROUP::REF_3::REF_4",
+              "guid" : "PACKAGE-TARGET:Domain-17E53062B3BFDE-dynamic::BUILDPHASE_0::4",
+              "platformFilters" : [
+
+              ],
+              "removeHeadersOnCopy" : "false"
             }
           ],
           "guid" : "PACKAGE-TARGET:Domain-17E53062B3BFDE-dynamic::BUILDPHASE_0",
@@ -874,7 +908,7 @@
       "productTypeIdentifier" : "com.apple.product-type.library.dynamic",
       "type" : "standard"
     },
-    "signature" : "9f7bf418feb9561c2843f0a59f57641aa2c65f309661e06d56afbf826f5fd034",
+    "signature" : "4b622ec9ce4dc302853999d9092657444d96873c64289348704cd4f5ec5dd823",
     "type" : "target"
   },
   {

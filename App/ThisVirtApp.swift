@@ -2,10 +2,8 @@ import SwiftUI
 import Console
 import Application
 
-/// Application entry point.
-///
-/// Phase 3 wires the creation wizard and Phase 4 connects lifecycle controls
-/// and the quit guard; later phases add console, storage and networking.
+/// Application entry point: main library window, dedicated VM workspace
+/// windows by UUID, native menus and Settings scene (plan §5, §6.13, Fase 2/4).
 @main
 struct ThisVirtApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
@@ -23,10 +21,15 @@ struct ThisVirtApp: App {
         }
         .commands {
             CommandGroup(replacing: .newItem) {
-                Button("New Virtual Machine…") {
-                    environment.showCreationWizard = true
+                Menu("New Virtual Machine") {
+                    Button("New Virtual Machine…") {
+                        environment.showCreationWizard = true
+                    }
+                    .keyboardShortcut("n")
+                    Button("From Template…") {
+                        environment.navigateToSection = AppNavigationSection.templates.rawValue
+                    }
                 }
-                .keyboardShortcut("n")
                 Button("Import Virtual Machine Bundle…") {
                     environment.importBundleFromPanel()
                 }
@@ -36,14 +39,26 @@ struct ThisVirtApp: App {
             }
             ConsoleCommands(environment: environment)
             CommandMenu("Navigate") {
-                Button("Overview") { environment.navigateToSection = "Overview" }
+                Button("Virtual Machines") { environment.navigateToSection = AppNavigationSection.virtualMachines.rawValue }
                     .keyboardShortcut("1")
-                Button("Virtual Machines") { environment.navigateToSection = "Virtual Machines" }
+                Button("Overview") { environment.navigateToSection = AppNavigationSection.overview.rawValue }
                     .keyboardShortcut("2")
-                Button("Activity") { environment.navigateToSection = "Activity" }
+                Button("Activity") { environment.navigateToSection = AppNavigationSection.activity.rawValue }
                     .keyboardShortcut("3")
+                Divider()
+                Button("Templates") { environment.navigateToSection = AppNavigationSection.templates.rawValue }
             }
+        }
 
+        WindowGroup("Virtual Machine", id: "vm-workspace", for: VMWorkspaceID.self) { $workspace in
+            if let workspace {
+                VMWorkspaceView(vmID: workspace.vmID)
+                    .environment(environment)
+                    .task {
+                        terminationController.environment = environment
+                        appDelegate.controller = terminationController
+                    }
+            }
         }
 
         Settings {
@@ -55,6 +70,7 @@ struct ThisVirtApp: App {
 
 private struct ConsoleCommands: Commands {
     let environment: AppEnvironment
+    @Environment(\.openWindow) private var openWindow
     @AppStorage(QEMUGuestKeyboardLayout.defaultsKey) private var keyboardLayout = QEMUGuestKeyboardLayout.us
 
     private var snapshot: LifecycleSnapshot? {
@@ -63,6 +79,14 @@ private struct ConsoleCommands: Commands {
 
     var body: some Commands {
         CommandMenu("Virtual Machine") {
+            Button("Open Virtual Machine") {
+                if let id = environment.consoleTargetID {
+                    environment.selectedVMID = id
+                    openWindow(value: VMWorkspaceID(vmID: id))
+                }
+            }
+            .disabled(environment.consoleTargetID == nil)
+            Divider()
             Button("Start Up") { environment.sendToSelectedVM(.start) }
                 .disabled(snapshot?.capabilities.canStart != true)
             if snapshot?.state == .paused {
@@ -103,13 +127,13 @@ private struct ConsoleCommands: Commands {
 
         CommandGroup(after: .toolbar) {
             Divider()
-            Button("Zoom In") { environment.consoleZoom.zoomIn() }
+            Button("Zoom In") { environment.activeConsoleZoom.zoomIn() }
                 .keyboardShortcut("+", modifiers: [.command])
-                .disabled(!environment.consoleZoom.canZoomIn)
-            Button("Zoom Out") { environment.consoleZoom.zoomOut() }
+                .disabled(!environment.activeConsoleZoom.canZoomIn)
+            Button("Zoom Out") { environment.activeConsoleZoom.zoomOut() }
                 .keyboardShortcut("-", modifiers: [.command])
-                .disabled(!environment.consoleZoom.canZoomOut)
-            Button("Actual Size") { environment.consoleZoom.reset() }
+                .disabled(!environment.activeConsoleZoom.canZoomOut)
+            Button("Actual Size") { environment.activeConsoleZoom.reset() }
                 .keyboardShortcut("0", modifiers: [.command])
             Button("Enter Console Full Screen") {
                 if let id = environment.consoleTargetID {
@@ -118,6 +142,9 @@ private struct ConsoleCommands: Commands {
             }
             .disabled(snapshot?.state != .running || environment.consoleFullScreen.isOpen)
             Button("Exit Console Full Screen") { environment.consoleFullScreen.close() }
+                .disabled(!environment.consoleFullScreen.isOpen)
+            Button("Show Console Tools") { environment.consoleFullScreen.revealBar() }
+                .keyboardShortcut("t", modifiers: [.command, .shift])
                 .disabled(!environment.consoleFullScreen.isOpen)
         }
     }

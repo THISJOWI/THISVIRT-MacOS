@@ -7,3 +7,5 @@
 /Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Sources/AppleBackend/VZMachine+Checkpoints.swift
 /Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Sources/AppleBackend/VZMachine+Devices.swift
 /Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Sources/AppleBackend/VZRuntime.swift
+/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Sources/AppleBackend/WindowsQEMU.swift
+/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Sources/AppleBackend/WindowsQEMUArguments.swift

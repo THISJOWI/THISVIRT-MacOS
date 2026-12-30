@@ -20,9 +20,13 @@ public struct ISOCatalog: Sendable {
     }
 
     private let store: CatalogStore
+    /// Root used to resolve library-relative bundle paths when checking
+    /// whether an ISO is still referenced by a VM manifest.
+    private let libraryRoot: URL?
 
-    public init(store: CatalogStore) {
+    public init(store: CatalogStore, libraryRoot: URL? = nil) {
         self.store = store
+        self.libraryRoot = libraryRoot
     }
 
     /// Registers an existing ISO without copying or modifying it. Re-adding the
@@ -63,5 +67,23 @@ public struct ISOCatalog: Sendable {
     public func unregister(id: UUID) throws {
         guard try iso(id: id) != nil else { throw Error.unknownISO(id) }
         try store.removeISO(id: id)
+    }
+
+    /// VMs whose manifest still boots from or attaches this ISO (plan §10 Fase 3:
+    /// "La retirada de un medio debe respetar referencias de otras VM").
+    public func referencedVMIDs(id: UUID) throws -> [UUID] {
+        let repository = VMRepository()
+        return try store.vms().compactMap { record in
+            let root: URL?
+            if record.bundlePath.hasPrefix("/") {
+                root = URL(fileURLWithPath: record.bundlePath)
+            } else {
+                root = libraryRoot?.appendingPathComponent(record.bundlePath)
+            }
+            guard let root, let definition = try? repository.load(bundleRoot: root) else { return nil }
+            if case .iso(let bootID) = definition.boot.source, bootID == id { return definition.id }
+            if definition.additionalISOs?.contains(id) == true { return definition.id }
+            return nil
+        }
     }
 }

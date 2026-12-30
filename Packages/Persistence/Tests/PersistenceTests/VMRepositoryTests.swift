@@ -102,6 +102,42 @@ struct VMRepositoryTests {
         #expect(loaded.sharesClipboard == nil)
     }
 
+    @Test("A version 1 manifest migrates to explicit VirtIO NIC models")
+    func migratesVersion1AdaptersToVirtIO() throws {
+        let bundle = try makeBundle()
+        defer { try? FileManager.default.removeItem(at: bundle) }
+        let manifest: [String: Any] = [
+            "id": UUID().uuidString,
+            "schemaVersion": 1,
+            "revision": 4,
+            "name": "Legacy Windows",
+            "notes": "",
+            "guest": ["kind": "windows", "label": "Windows 11 ARM64", "architecture": "arm64"],
+            "cpuCount": 4,
+            "memoryBytes": 8_589_934_592,
+            "boot": ["source": "disk"],
+            "disks": [],
+            "adapters": [
+                ["id": UUID().uuidString, "mode": "nat", "macAddress": "02:11:22:33:44:55"]
+            ],
+            "shares": []
+        ]
+        try JSONSerialization.data(withJSONObject: manifest)
+            .write(to: bundle.appendingPathComponent(VMRepository.manifestFileName))
+
+        let loaded = try repository.load(bundleRoot: bundle)
+        #expect(loaded.schemaVersion == VMDefinition.currentSchemaVersion)
+        #expect(loaded.adapters.count == 1)
+        #expect(loaded.adapters[0].model == .virtio)
+        #expect(loaded.adapters[0].effectiveNICModel == .virtio)
+        #expect(loaded.adapters[0].selectionPolicy == .manual)
+        #expect(loaded.adapters[0].macAddress == "02:11:22:33:44:55")
+
+        // Re-saving and reloading preserves the explicit model.
+        try repository.save(loaded, bundleRoot: bundle)
+        #expect(try repository.load(bundleRoot: bundle) == loaded)
+    }
+
     @Test("Clipboard sharing preference survives a manifest save and load")
     func persistsClipboardSharingPreference() throws {
         let bundle = try makeBundle()

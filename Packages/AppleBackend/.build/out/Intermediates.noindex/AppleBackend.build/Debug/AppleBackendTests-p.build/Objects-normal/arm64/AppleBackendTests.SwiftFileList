@@ -2,3 +2,4 @@
 /Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Tests/AppleBackendTests/AppleBackendSmokeTests.swift
 /Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Tests/AppleBackendTests/VZCapabilityProviderTests.swift
 /Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Tests/AppleBackendTests/VZConfigurationBuilderTests.swift
+/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Tests/AppleBackendTests/WindowsQEMUArgumentsTests.swift

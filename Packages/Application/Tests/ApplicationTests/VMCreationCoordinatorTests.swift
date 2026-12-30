@@ -155,6 +155,89 @@ struct VMCreationCoordinatorTests {
         #expect(duplicate.contains { $0.field == "name" })
     }
 
+    @Test("A new Windows VM automatically attaches the local ARM64 driver ISO")
+    func autoAttachesWindowsDriverMedia() async throws {
+        let context = try Context()
+        defer { context.cleanup() }
+
+        let driverISO = context.root.appendingPathComponent("virtio-win-0.1.240.iso")
+        try Data(repeating: 0xAB, count: 2048).write(to: driverISO)
+        let driverID = try context.isoCatalog.addISO(at: driverISO).id
+        let driverStore = context.root.appendingPathComponent("DriverISOs/driver-catalog.json")
+        try FileManager.default.createDirectory(at: driverStore.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let record = DriverISORecord(
+            id: driverID,
+            path: driverISO.path,
+            name: driverISO.lastPathComponent,
+            sizeBytes: 2048,
+            source: "local",
+            version: "0.1.240",
+            channel: .stable,
+            architectures: [.arm64],
+            windowsVersions: ["w11"],
+            families: [.netKVM],
+            compatiblePCIIDs: [NICModel.virtio.expectedPCIID]
+        )
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        try encoder.encode([record]).write(to: driverStore)
+
+        let drivers = VirtIODriverManager(
+            catalog: DriverISOManager(storeURL: driverStore, isoCatalog: context.isoCatalog)
+        )
+        let coordinator = VMCreationCoordinator(
+            catalog: context.catalog,
+            artifacts: ArtifactStore(efiFactory: VZEFIVariableStoreFactory()),
+            libraryRoot: context.libraryRoot,
+            driverManager: drivers
+        )
+
+        var request = try context.request(name: "Windows 11")
+        request.guest = GuestProfile(kind: .windows, label: "Windows 11 ARM64 (Experimental)")
+        request.adapters = [NetworkAdapter(mode: .nat, model: .virtio, selectionPolicy: .automatic)]
+
+        let created = try await coordinator.create(request)
+        #expect(created.definition.additionalISOs == [driverID])
+        #expect(created.definition.adapters[0].effectiveNICModel == .virtio)
+        #expect(created.definition.disks[0].controller == .nvme)
+        let resolved = coordinator.resolveArtifacts(
+            definition: created.definition,
+            layout: created.layout
+        )
+        #expect(resolved.additionalISOURLs == [driverISO])
+
+        var optedOut = request
+        optedOut.name = "Windows No Media"
+        optedOut.attachDriverMedia = false
+        let withoutMedia = try await coordinator.create(optedOut)
+        #expect(withoutMedia.definition.additionalISOs == nil)
+
+        var linuxRequest = try context.request(name: "Linux VM")
+        let linux = try await coordinator.create(linuxRequest)
+        #expect(linux.definition.additionalISOs == nil)
+    }
+
+    @Test("Preflight warns when a Windows VM has no ARM64 driver medium")
+    func warnsOnMissingDriverMedia() async throws {
+        let context = try Context()
+        defer { context.cleanup() }
+        let driverStore = context.root.appendingPathComponent("DriverISOs/driver-catalog.json")
+        let drivers = VirtIODriverManager(
+            catalog: DriverISOManager(storeURL: driverStore, isoCatalog: context.isoCatalog)
+        )
+        let coordinator = VMCreationCoordinator(
+            catalog: context.catalog,
+            artifacts: ArtifactStore(efiFactory: VZEFIVariableStoreFactory()),
+            libraryRoot: context.libraryRoot,
+            driverManager: drivers
+        )
+        var request = try context.request(name: "Windows Offline")
+        request.guest = GuestProfile(kind: .windows, label: "Windows 11 ARM64 (Experimental)")
+        let issues = await coordinator.validate(request: request)
+        #expect(issues.contains { $0.field == "additionalISOs" && $0.severity == .warning })
+        #expect(!issues.contains { $0.severity == .error })
+    }
+
     @Test("Completing installation switches boot source from ISO to disk")
     func completeInstallationEjectsISO() async throws {
         let context = try Context()

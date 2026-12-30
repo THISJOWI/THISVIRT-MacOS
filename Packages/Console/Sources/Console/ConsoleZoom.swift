@@ -18,9 +18,13 @@ public final class ConsoleZoom {
     /// display starts enlarged without requiring the user to touch the menu.
     public static let defaultScale: CGFloat = 1.25
 
-    public private(set) var scale: CGFloat = defaultScale
+    public private(set) var scale: CGFloat
+    private let initialScale: CGFloat
 
-    public init() {}
+    public init(initialScale: CGFloat = defaultScale) {
+        self.initialScale = min(max(initialScale, Self.minimum), Self.maximum)
+        self.scale = self.initialScale
+    }
 
     public var percentage: Int { Int((scale * 100).rounded()) }
 
@@ -36,7 +40,7 @@ public final class ConsoleZoom {
     }
 
     public func reset() {
-        scale = Self.defaultScale
+        scale = initialScale
     }
 
     /// Computes the guest framebuffer size for a console view.

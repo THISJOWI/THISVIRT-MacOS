@@ -1,50 +1,22 @@
 import SwiftUI
 
-/// Main window: `NavigationSplitView` with the screen inventory from plan §15.
-///
-/// Phase 1 ships the navigation skeleton with placeholder detail panes so the
-/// shell, keyboard navigation and window restoration can be smoke-tested.
-/// Each pane is replaced by its feature phase.
+/// Main window: task-grouped `NavigationSplitView` with typed destinations
+/// (plan §5, Fase 1–2). Workspace windows are separate and identified by VM ID.
 struct ContentView: View {
     @Environment(AppEnvironment.self) private var environment
-    @State private var section: Section? = .virtualMachines
-
-    enum Section: String, CaseIterable, Identifiable {
-        case overview = "Overview"
-        case virtualMachines = "Virtual Machines"
-        case networks = "Networks"
-        case storage = "Storage"
-        case isoImages = "ISO Images"
-        case activity = "Activity"
-
-        var id: String { rawValue }
-
-        var systemImage: String {
-            switch self {
-            case .overview: "square.grid.2x2"
-            case .virtualMachines: "desktopcomputer"
-            case .networks: "network"
-            case .storage: "internaldrive"
-            case .isoImages: "opticaldisc"
-            case .activity: "list.bullet.rectangle"
-            }
-        }
-    }
+    @Environment(\.openWindow) private var openWindow
+    @State private var navigation = AppNavigationState()
+    @AppStorage(AppearancePreference.storageKey) private var appearance = AppearancePreference.system
+    @State private var errorMessage: String?
 
     var body: some View {
-        // Note (Phase 1 API inventory): current SwiftUI SDKs no longer expose
-        // `NavigationSplitView(selection:)`; selection lives on the sidebar List.
         NavigationSplitView {
-            List(Section.allCases, id: \.self, selection: $section) { section in
-                Label(section.rawValue, systemImage: section.systemImage)
-                    .tag(section)
-            }
-            .navigationTitle("THISVIRT")
-            .navigationSplitViewColumnWidth(min: 200, ideal: 220)
+            AppSidebar(section: $navigation.section)
         } detail: {
-            detail(for: section)
+            detail(for: navigation.section)
         }
         .frame(minWidth: 900, minHeight: 560)
+        .preferredColorScheme(appearance.colorScheme)
         .sheet(isPresented: Bindable(environment).showCreationWizard) {
             CreationWizardView()
                 .environment(environment)
@@ -54,8 +26,15 @@ struct ContentView: View {
         } message: {
             Text(errorMessage ?? "")
         }
-        .onChange(of: environment.navigateToSection) { _, value in
-            if let value, let target = Section(rawValue: value) { section = target }
+        .onChange(of: environment.navigateToSection, initial: true) { _, value in
+            guard let value else { return }
+            navigation.applyLegacySection(value)
+            environment.navigateToSection = nil
+        }
+        .onChange(of: environment.workspaceRequestID) { _, id in
+            guard let id else { return }
+            openWindow(value: VMWorkspaceID(vmID: id))
+            environment.workspaceRequestID = nil
         }
         .task {
             if let error = environment.setupError {
@@ -64,48 +43,26 @@ struct ContentView: View {
         }
     }
 
-    @State private var errorMessage: String?
-
     @ViewBuilder
-    private func detail(for section: Section?) -> some View {
+    private func detail(for section: AppNavigationSection?) -> some View {
         switch section {
         case .virtualMachines:
             VirtualMachinesView()
-        case .isoImages:
-            ISOImagesView()
-        case .storage:
-            StorageView()
-        case .networks:
-            NetworksView()
         case .overview:
             OverviewView()
+        case .templates:
+            TemplatesView()
+        case .storage:
+            StorageView()
+        case .isoImages:
+            ISOImagesView()
+        case .networks:
+            NetworksView()
         case .activity:
             ActivityView()
         case nil:
             ContentUnavailableView("Select a section", systemImage: "sidebar.left")
         }
-    }
-}
-
-/// Settings scene placeholder (plan §15 — Settings: general, library location,
-/// appearance, resource defaults and diagnostics; managed migration in Phase 10+).
-struct SettingsView: View {
-    @Environment(AppEnvironment.self) private var environment
-
-    var body: some View {
-        Form {
-            Section("General") {
-                LabeledContent("Library", value: environment.libraryRoot.path)
-                LabeledContent("Host", value: environment.hostSummary)
-            }
-            Section("Backend Capabilities") {
-                ForEach(environment.capabilityReports) { report in
-                    LabeledContent(report.id, value: report.level.rawValue)
-                }
-            }
-        }
-        .formStyle(.grouped)
-        .frame(width: 520, height: 420)
     }
 }
 

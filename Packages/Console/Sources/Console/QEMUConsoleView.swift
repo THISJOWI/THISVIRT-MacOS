@@ -16,17 +16,21 @@ public enum QEMUGuestKeyboardLayout: String, CaseIterable {
 public struct QEMUConsoleView: NSViewRepresentable {
     let runtime: WindowsQEMU
     let zoom: ConsoleZoom?
-    public init(runtime: WindowsQEMU, zoom: ConsoleZoom? = nil) {
+    let upscalesToFit: Bool
+    public init(runtime: WindowsQEMU, zoom: ConsoleZoom? = nil, upscalesToFit: Bool = true) {
         self.runtime = runtime
         self.zoom = zoom
+        self.upscalesToFit = upscalesToFit
     }
     public func makeNSView(context: Context) -> QEMUFramebufferView {
         let view = QEMUFramebufferView(runtime: runtime)
         view.zoomScale = zoom?.scale ?? 1
+        view.upscalesToFit = upscalesToFit
         return view
     }
     public func updateNSView(_ view: QEMUFramebufferView, context: Context) {
         view.zoomScale = zoom?.scale ?? 1
+        view.upscalesToFit = upscalesToFit
     }
     public static func dismantleNSView(_ view: QEMUFramebufferView, coordinator: ()) {
         view.stopPolling()
@@ -34,6 +38,9 @@ public struct QEMUConsoleView: NSViewRepresentable {
 }
 
 public final class QEMUFramebufferView: NSView {
+    var upscalesToFit = true {
+        didSet { needsDisplay = true }
+    }
     var zoomScale: CGFloat = 1 {
         didSet { needsDisplay = true }
     }
@@ -152,7 +159,8 @@ public final class QEMUFramebufferView: NSView {
     }
     private var imageRect: NSRect {
         guard let frame = framebuffer, frame.size.width > 0, frame.size.height > 0 else { return bounds }
-        let scale = min(bounds.width / frame.size.width, bounds.height / frame.size.height) * zoomScale
+        let fit = min(bounds.width / frame.size.width, bounds.height / frame.size.height)
+        let scale = (upscalesToFit ? fit : min(1, fit)) * zoomScale
         let size = NSSize(width: frame.size.width * scale, height: frame.size.height * scale)
         return NSRect(x: (bounds.width - size.width) / 2, y: (bounds.height - size.height) / 2,
                       width: size.width, height: size.height)

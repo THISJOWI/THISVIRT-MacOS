@@ -68,7 +68,24 @@ public struct ManifestMigrator: Sendable {
         }
     }
 
-    public static let standard: [Migration] = [legacyDraftToVersion1]
+    /// Version 1 adapters had no explicit NIC model. Pin them to VirtIO so the
+    /// migration never changes the PCI hardware seen by an installed guest
+    /// (plan §8 "La migración de VM existentes debe preservar VirtIO").
+    public static let version1ToVersion2 = Migration(from: 1, to: 2) { manifest in
+        manifest["schemaVersion"] = 2
+        guard var adapters = manifest["adapters"] as? [[String: Any]] else { return }
+        for index in adapters.indices {
+            if adapters[index]["model"] == nil {
+                adapters[index]["model"] = NICModel.virtio.rawValue
+            }
+            if adapters[index]["selectionPolicy"] == nil {
+                adapters[index]["selectionPolicy"] = NICSelectionPolicy.manual.rawValue
+            }
+        }
+        manifest["adapters"] = adapters
+    }
+
+    public static let standard: [Migration] = [legacyDraftToVersion1, version1ToVersion2]
 
     public var migrations: [Migration]
 

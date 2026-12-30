@@ -2,49 +2,62 @@ import SwiftUI
 import AppKit
 import UniformTypeIdentifiers
 
-/// Host overview with live metrics and quick actions (plan §15 Overview; §18
-/// Phase 10).
+/// Host overview with adaptive metric grid, library summary and quick actions
+/// (plan §6.2, Fase 9): 4 → 2 → 1 columns as width shrinks, explicit "No data"
+/// state and cancelable sampling.
 struct OverviewView: View {
     @Environment(AppEnvironment.self) private var environment
 
+    private var metrics: [(title: String, value: String, detail: String)] {
+        let sample = environment.hostSample
+        return [
+            ("Virtual Machines", "\(environment.vms.count)", "\(environment.runningVMCount) active"),
+            ("Host CPU", sample?.cpuUsagePercent.map { String(format: "%.0f%%", $0) } ?? "—",
+             "\(ProcessInfo.processInfo.activeProcessorCount) cores"),
+            ("Memory Free", sample?.freeMemoryBytes.map { DesignTokens.memoryText($0) } ?? "—",
+             sample.map { "of \(DesignTokens.memoryText($0.physicalMemoryBytes))" } ?? "No sample"),
+            ("Allocated to Guests", sample?.allocation.map { DesignTokens.memoryText($0.allocatedMemoryBytes) } ?? "—",
+             sample?.allocation.map { "\($0.allocatedCPUCount) vCPU assigned" } ?? "No sample")
+        ]
+    }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: DesignTokens.Spacing.s20) {
                 Text("Overview").font(.largeTitle).fontWeight(.semibold)
 
-                HStack(spacing: 16) {
-                    metricCard(
-                        "Virtual Machines",
-                        value: "\(environment.vms.count)",
-                        detail: "\(environment.runningVMCount) active"
-                    )
-                    metricCard(
-                        "Host CPU",
-                        value: environment.hostSample?.cpuUsagePercent.map { String(format: "%.0f%%", $0) } ?? "—",
-                        detail: "\(ProcessInfo.processInfo.activeProcessorCount) cores"
-                    )
-                    metricCard(
-                        "Memory Free",
-                        value: (environment.hostSample?.freeMemoryBytes)
-                            .map { "\($0 / (1024 * 1024 * 1024)) GB" } ?? "—",
-                        detail: "of \((environment.hostSample?.physicalMemoryBytes).map { "\($0 / (1024 * 1024 * 1024)) GB" } ?? "—")"
-                    )
-                    metricCard(
-                        "Allocated to Guests",
-                        value: environment.hostSample?.allocation
-                            .map { "\($0.allocatedMemoryBytes / (1024 * 1024 * 1024)) GB" } ?? "—",
-                        detail: environment.hostSample?.allocation
-                            .map { "\($0.allocatedCPUCount) vCPU" } ?? "—"
-                    )
+                if let message = environment.hostMessage {
+                    InlineFeedback(level: .warning, message: message, recoveryTitle: "Retry") {
+                        Task { await environment.sampleHost() }
+                    }
+                } else if environment.hostSample == nil {
+                    InlineFeedback(level: .info, message: "No host metrics sampled yet.")
                 }
 
-                if let message = environment.hostMessage {
-                    Label(message, systemImage: "exclamationmark.triangle")
-                        .foregroundStyle(.orange)
+                LazyVGrid(
+                    columns: [GridItem(.adaptive(minimum: 200), spacing: DesignTokens.Spacing.s16)],
+                    spacing: DesignTokens.Spacing.s16
+                ) {
+                    ForEach(metrics, id: \.title) { metric in
+                        GroupBox(metric.title) {
+                            VStack(alignment: .leading, spacing: DesignTokens.Spacing.s4) {
+                                Text(metric.value)
+                                    .font(.title)
+                                    .fontWeight(.semibold)
+                                    .monospacedDigit()
+                                Text(metric.detail)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityLabel("\(metric.title): \(metric.value), \(metric.detail)")
+                    }
                 }
 
                 GroupBox("Library") {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: DesignTokens.Spacing.s8) {
                         LabeledContent("Location", value: environment.libraryRoot.path)
                         LabeledContent("ISO Images", value: "\(environment.isos.count)")
                         LabeledContent("Disks", value: "\(environment.disks.count)")
@@ -52,28 +65,24 @@ struct OverviewView: View {
                         LabeledContent("Presets", value: "\(environment.presets.count)")
                         LabeledContent("Host Uptime", value: environment.hostSample
                             .map { String(format: "%.1f hours", $0.uptimeSeconds / 3600) } ?? "—")
+                        LabeledContent("Last Updated", value: environment.hostSample
+                            .map { $0.timestamp.formatted(date: .omitted, time: .shortened) } ?? "—")
                     }
                     .font(.subheadline)
                     .textSelection(.enabled)
                 }
 
-                HStack {
+                HStack(spacing: DesignTokens.Spacing.s8) {
                     Button("New Virtual Machine…") { environment.showCreationWizard = true }
-                    Button("Add ISO Image…") {
-                        let panel = NSOpenPanel()
-                        panel.title = "Add Installation ISO"
-                        panel.allowedContentTypes = [UTType(filenameExtension: "iso") ?? .data]
-                        guard panel.runModal() == .OK else { return }
-                        for url in panel.urls { _ = try? environment.addISO(at: url) }
-                    }
-                    Button("Refresh Metrics") {
-                        Task { await environment.sampleHost() }
-                    }
+                        .buttonStyle(.borderedProminent)
+                    Button("Add ISO Image…") { addISO() }
+                    Button("Refresh Metrics") { Task { await environment.sampleHost() } }
                 }
                 Spacer()
             }
-            .padding(20)
+            .padding(DesignTokens.contentMargin)
         }
+        .navigationTitle("Overview")
         .task {
             while !Task.isCancelled {
                 await environment.sampleHost()
@@ -82,15 +91,11 @@ struct OverviewView: View {
         }
     }
 
-    private func metricCard(_ title: String, value: String, detail: String) -> some View {
-        GroupBox(title) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(value).font(.title).fontWeight(.semibold).monospacedDigit()
-                Text(detail).font(.caption).foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(title): \(value), \(detail)")
+    private func addISO() {
+        let panel = NSOpenPanel()
+        panel.title = "Add Installation ISO"
+        panel.allowedContentTypes = [UTType(filenameExtension: "iso") ?? .data]
+        guard panel.runModal() == .OK else { return }
+        for url in panel.urls { _ = try? environment.addISO(at: url) }
     }
 }

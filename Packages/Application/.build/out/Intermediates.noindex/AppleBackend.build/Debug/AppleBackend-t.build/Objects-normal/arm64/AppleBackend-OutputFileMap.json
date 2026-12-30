@@ -95,5 +95,25 @@
     "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/VZRuntime.o",
     "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/VZRuntime.swiftdeps",
     "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/VZRuntime~partial.swiftmodule"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Sources/AppleBackend/WindowsQEMU.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/WindowsQEMU.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/WindowsQEMU.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/WindowsQEMU.dia",
+    "index-unit-output-path" : "/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/WindowsQEMU.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/WindowsQEMU.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/WindowsQEMU.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/WindowsQEMU.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/WindowsQEMU~partial.swiftmodule"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Sources/AppleBackend/WindowsQEMUArguments.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/WindowsQEMUArguments.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/WindowsQEMUArguments.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/WindowsQEMUArguments.dia",
+    "index-unit-output-path" : "/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/WindowsQEMUArguments.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/WindowsQEMUArguments.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/WindowsQEMUArguments.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/WindowsQEMUArguments.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/WindowsQEMUArguments~partial.swiftmodule"
   }
 }

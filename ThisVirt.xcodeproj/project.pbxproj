@@ -9,9 +9,11 @@
 /* Begin PBXBuildFile section */
 		0349423372270AAA5BEE0B26 /* VMDefinition.v1.json in Resources */ = {isa = PBXBuildFile; fileRef = E1915888E7489533E7CC8C96 /* VMDefinition.v1.json */; };
 		045398C6AAF33FE25C5AC65F /* Activity in Frameworks */ = {isa = PBXBuildFile; productRef = 40F5026894F829FA562328B7 /* Activity */; };
+		079DAA417C9FFEA0FD5F156A /* VMConsolePane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FBF023ECE4DEE0A6DB51058 /* VMConsolePane.swift */; };
 		0CC6B1C6500A02D28A646EB4 /* CreationWizardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCA9AF16322FFDA3AB1274F0 /* CreationWizardView.swift */; };
 		1542BD212ECCD1CF89C71572 /* Networking in Frameworks */ = {isa = PBXBuildFile; productRef = D0F87B4A4061D1FEA93D27FA /* Networking */; };
 		1BC5F33CA45C2C0F00CCD156 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 59721BA704D2A41BDD4A39CF /* Assets.xcassets */; };
+		22F754C5304EE454B0FA6053 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAF70FB9FBF2342F31514A3F /* DesignSystem.swift */; };
 		27F807D7FD199773F0151B26 /* OverviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 734E0160E992741DAB2088FF /* OverviewView.swift */; };
 		34A62CA341E6C99583E5A40C /* TemplatesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D42B8721EE50A26042F81BB /* TemplatesView.swift */; };
 		494B7A63AB4336457DA451C8 /* StorageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C23D4F2C5F854DD36993D45 /* StorageView.swift */; };
@@ -27,6 +29,9 @@
 		7C707F110E017FEFEF869FF2 /* VirtualMachinesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8806C1BA52963DB9904F3D8B /* VirtualMachinesView.swift */; };
 		9AA79FE0101F6EC2D2361493 /* Persistence in Frameworks */ = {isa = PBXBuildFile; productRef = 631E1B0E55A2C16FB74542B7 /* Persistence */; };
 		A22433AEFC07D9F8B750E455 /* Storage in Frameworks */ = {isa = PBXBuildFile; productRef = CBA976044F1B5BA23B0553B3 /* Storage */; };
+		A2D3925902AADA62E6E0D34F /* LibraryPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE47CF213838BE00A91FF5B6 /* LibraryPresentation.swift */; };
+		A56E8F371F225BA2843506C1 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC86BF410352DC17B3CE2F1D /* SettingsView.swift */; };
+		A6BED425E6A9272668BA81BC /* AppNavigation.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7D2D112976048F184803917 /* AppNavigation.swift */; };
 		AE59998E1DC0F208C6F32410 /* CheckpointPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11B96A3D7EC22FBB48D08C9 /* CheckpointPanel.swift */; };
 		B4D21D10AD76D4DE72A1AD00 /* ThisVirtApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A49A24F0AD8B1E717546555 /* ThisVirtApp.swift */; };
 		B67D6862C4E3AECC41C09085 /* ISOImagesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CEA7D08F5D7E25EF0822D84 /* ISOImagesView.swift */; };
@@ -39,6 +44,7 @@
 		F355005442B60B74084519E8 /* VMDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1291AB7052626EBF1784F1AE /* VMDetailView.swift */; };
 		F45F727022E6331C503FBE87 /* ConsoleFullScreenWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03559498EBDD53E0DAB25F0A /* ConsoleFullScreenWindow.swift */; };
 		FC3D6944A033BEFCDBD85F75 /* Application in Frameworks */ = {isa = PBXBuildFile; productRef = C2C112F2A824D9E4F42073AE /* Application */; };
+		FC840FA11AAEAA9D15DA5D7C /* VMWorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E5951B9BAC6140A4C8804CD /* VMWorkspaceView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -60,6 +66,8 @@
 		1291AB7052626EBF1784F1AE /* VMDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VMDetailView.swift; sourceTree = "<group>"; };
 		1CEA7D08F5D7E25EF0822D84 /* ISOImagesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ISOImagesView.swift; sourceTree = "<group>"; };
 		2A0A202E4DBE1F83A084B442 /* Domain */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Domain; path = Packages/Domain; sourceTree = SOURCE_ROOT; };
+		2FBF023ECE4DEE0A6DB51058 /* VMConsolePane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VMConsolePane.swift; sourceTree = "<group>"; };
+		3E5951B9BAC6140A4C8804CD /* VMWorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VMWorkspaceView.swift; sourceTree = "<group>"; };
 		3E6AD596DC1A34A17C2B2E32 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		411DA6EC5E4BCC0F3F3F8788 /* ThisVirtTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ThisVirtTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		45E6A34A9F6F3F1C4940326D /* Activity */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Activity; path = Packages/Activity; sourceTree = SOURCE_ROOT; };
@@ -80,9 +88,13 @@
 		894028B510BA1555989C275F /* Application */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Application; path = Packages/Application; sourceTree = SOURCE_ROOT; };
 		8F0A443FCB622297D192C0ED /* ThisVirt.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ThisVirt.entitlements; sourceTree = "<group>"; };
 		9222C916FBDFBA198EF4FAE9 /* ThisVirt.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ThisVirt.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AC86BF410352DC17B3CE2F1D /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		AEACC265F288360B94981B65 /* Monitoring */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Monitoring; path = Packages/Monitoring; sourceTree = SOURCE_ROOT; };
 		B11B96A3D7EC22FBB48D08C9 /* CheckpointPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckpointPanel.swift; sourceTree = "<group>"; };
+		C7D2D112976048F184803917 /* AppNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppNavigation.swift; sourceTree = "<group>"; };
 		C80DA505E5A746B3503DAA75 /* NetworksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworksView.swift; sourceTree = "<group>"; };
+		CE47CF213838BE00A91FF5B6 /* LibraryPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryPresentation.swift; sourceTree = "<group>"; };
+		DAF70FB9FBF2342F31514A3F /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
 		E09B8E9B6C42C887E42174FE /* Installation */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Installation; path = Packages/Installation; sourceTree = SOURCE_ROOT; };
 		E1915888E7489533E7CC8C96 /* VMDefinition.v1.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = VMDefinition.v1.json; sourceTree = "<group>"; };
 		F2CCBD1531EBE9A5CD5E7A91 /* Console */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Console; path = Packages/Console; sourceTree = SOURCE_ROOT; };
@@ -119,6 +131,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		2D7F64D8FBDCA8E699376E63 /* Library */ = {
+			isa = PBXGroup;
+			children = (
+				CE47CF213838BE00A91FF5B6 /* LibraryPresentation.swift */,
+			);
+			path = Library;
+			sourceTree = "<group>";
+		};
 		3267BDC27123C9D6C898C716 /* Tests */ = {
 			isa = PBXGroup;
 			children = (
@@ -157,6 +177,11 @@
 		6ECA6FA89EA0E41F00000909 /* App */ = {
 			isa = PBXGroup;
 			children = (
+				D5F3161CABDCF2AD865EF3FB /* DesignSystem */,
+				2D7F64D8FBDCA8E699376E63 /* Library */,
+				DCD2CFCD8E58A5FFDA00C331 /* Navigation */,
+				E4B3756BA849AF9213E92FBA /* Settings */,
+				87A07982D132174080ED920C /* Workspace */,
 				54ACA0003DD25F19D90C27CC /* ActivityView.swift */,
 				3E6AD596DC1A34A17C2B2E32 /* AppIcon.icon */,
 				604E1F67CBE77A02441C3A81 /* AppQuitGuard.swift */,
@@ -179,6 +204,15 @@
 				1291AB7052626EBF1784F1AE /* VMDetailView.swift */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		87A07982D132174080ED920C /* Workspace */ = {
+			isa = PBXGroup;
+			children = (
+				2FBF023ECE4DEE0A6DB51058 /* VMConsolePane.swift */,
+				3E5951B9BAC6140A4C8804CD /* VMWorkspaceView.swift */,
+			);
+			path = Workspace;
 			sourceTree = "<group>";
 		};
 		A758C56239033B4AF688C333 = {
@@ -206,6 +240,30 @@
 				411DA6EC5E4BCC0F3F3F8788 /* ThisVirtTests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		D5F3161CABDCF2AD865EF3FB /* DesignSystem */ = {
+			isa = PBXGroup;
+			children = (
+				DAF70FB9FBF2342F31514A3F /* DesignSystem.swift */,
+			);
+			path = DesignSystem;
+			sourceTree = "<group>";
+		};
+		DCD2CFCD8E58A5FFDA00C331 /* Navigation */ = {
+			isa = PBXGroup;
+			children = (
+				C7D2D112976048F184803917 /* AppNavigation.swift */,
+			);
+			path = Navigation;
+			sourceTree = "<group>";
+		};
+		E4B3756BA849AF9213E92FBA /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				AC86BF410352DC17B3CE2F1D /* SettingsView.swift */,
+			);
+			path = Settings;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -338,20 +396,26 @@
 			buildActionMask = 2147483647;
 			files = (
 				7BF631DB4FAEB30E4C780B59 /* ActivityView.swift in Sources */,
+				A6BED425E6A9272668BA81BC /* AppNavigation.swift in Sources */,
 				562E038E752DEAB3AE64EAF2 /* AppQuitGuard.swift in Sources */,
 				AE59998E1DC0F208C6F32410 /* CheckpointPanel.swift in Sources */,
 				4AE77932B77962C64539D230 /* Composition.swift in Sources */,
 				F45F727022E6331C503FBE87 /* ConsoleFullScreenWindow.swift in Sources */,
 				D19EEE2024A64EF59F5F8673 /* ContentView.swift in Sources */,
 				0CC6B1C6500A02D28A646EB4 /* CreationWizardView.swift in Sources */,
+				22F754C5304EE454B0FA6053 /* DesignSystem.swift in Sources */,
 				B91B165241A3BCAEADD947B4 /* DevicesView.swift in Sources */,
 				B67D6862C4E3AECC41C09085 /* ISOImagesView.swift in Sources */,
+				A2D3925902AADA62E6E0D34F /* LibraryPresentation.swift in Sources */,
 				CECFDE4D30AF0B8B4785A3C3 /* NetworksView.swift in Sources */,
 				27F807D7FD199773F0151B26 /* OverviewView.swift in Sources */,
+				A56E8F371F225BA2843506C1 /* SettingsView.swift in Sources */,
 				494B7A63AB4336457DA451C8 /* StorageView.swift in Sources */,
 				34A62CA341E6C99583E5A40C /* TemplatesView.swift in Sources */,
 				B4D21D10AD76D4DE72A1AD00 /* ThisVirtApp.swift in Sources */,
+				079DAA417C9FFEA0FD5F156A /* VMConsolePane.swift in Sources */,
 				F355005442B60B74084519E8 /* VMDetailView.swift in Sources */,
+				FC840FA11AAEAA9D15DA5D7C /* VMWorkspaceView.swift in Sources */,
 				7C707F110E017FEFEF869FF2 /* VirtualMachinesView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -382,7 +446,6 @@
 				CODE_SIGN_ENTITLEMENTS = App/ThisVirt.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
 				INFOPLIST_FILE = App/Info.plist;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -561,7 +624,6 @@
 				CODE_SIGN_ENTITLEMENTS = App/ThisVirt.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
 				INFOPLIST_FILE = App/Info.plist;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",

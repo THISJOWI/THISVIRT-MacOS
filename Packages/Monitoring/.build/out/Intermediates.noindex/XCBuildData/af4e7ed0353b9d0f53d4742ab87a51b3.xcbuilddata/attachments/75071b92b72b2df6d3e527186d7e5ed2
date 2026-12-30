@@ -1,0 +1,29 @@
+{
+  "" : {
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/MonitoringTests-p.build/Objects-normal/arm64/MonitoringTests-primary.dia",
+    "emit-module-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/MonitoringTests-p.build/Objects-normal/arm64/MonitoringTests-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/MonitoringTests-p.build/Objects-normal/arm64/MonitoringTests-primary-emit-module.dia",
+    "pch" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/MonitoringTests-p.build/Objects-normal/arm64/MonitoringTests-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/MonitoringTests-p.build/Objects-normal/arm64/MonitoringTests-primary.swiftdeps"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/MonitoringTests-p.build/DerivedSources/test_entry_point.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/MonitoringTests-p.build/Objects-normal/arm64/test_entry_point.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/MonitoringTests-p.build/Objects-normal/arm64/test_entry_point.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/MonitoringTests-p.build/Objects-normal/arm64/test_entry_point.dia",
+    "index-unit-output-path" : "/Monitoring.build/Debug/MonitoringTests-p.build/Objects-normal/arm64/test_entry_point.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/MonitoringTests-p.build/Objects-normal/arm64/test_entry_point.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/MonitoringTests-p.build/Objects-normal/arm64/test_entry_point.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/MonitoringTests-p.build/Objects-normal/arm64/test_entry_point.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/MonitoringTests-p.build/Objects-normal/arm64/test_entry_point~partial.swiftmodule"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/Tests/MonitoringTests/HostSamplerTests.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/MonitoringTests-p.build/Objects-normal/arm64/HostSamplerTests.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/MonitoringTests-p.build/Objects-normal/arm64/HostSamplerTests.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/MonitoringTests-p.build/Objects-normal/arm64/HostSamplerTests.dia",
+    "index-unit-output-path" : "/Monitoring.build/Debug/MonitoringTests-p.build/Objects-normal/arm64/HostSamplerTests.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/MonitoringTests-p.build/Objects-normal/arm64/HostSamplerTests.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/MonitoringTests-p.build/Objects-normal/arm64/HostSamplerTests.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/MonitoringTests-p.build/Objects-normal/arm64/HostSamplerTests.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Monitoring/.build/out/Intermediates.noindex/Monitoring.build/Debug/MonitoringTests-p.build/Objects-normal/arm64/HostSamplerTests~partial.swiftmodule"
+  }
+}

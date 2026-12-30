@@ -7,8 +7,9 @@ public struct QEMUError: LocalizedError, Sendable {
     public var errorDescription: String? { message }
 }
 
-/// Windows runs with HVF and a native NVMe controller. The monitor is connected
-/// only to the child process's pipes; no listening port is opened.
+/// Windows runs with HVF and the guest-visible hardware recorded in the
+/// manifest (NVMe or VirtIO Block; the selected QEMU NIC model). The monitor is
+/// connected only to the child process's pipes; no listening port is opened.
 public final class WindowsQEMU: VMRuntime, @unchecked Sendable {
     private let lock = NSLock()
     private let definition: VMDefinition
@@ -52,46 +53,25 @@ public final class WindowsQEMU: VMRuntime, @unchecked Sendable {
     public func start() async throws {
         let (bin, code, template) = try installation()
         let configuredAdapters = lock.withLock { activeAdapters }
-        guard definition.shares.isEmpty,
-              configuredAdapters.allSatisfy({ $0.mode == .nat || $0.mode == .none }),
-              let root = artifacts.consoleLogURL?.deletingLastPathComponent()
-        else { throw QEMUError("Windows QEMU requires a VM bundle with NAT or disconnected networking and no shared folders.") }
+        guard let root = artifacts.consoleLogURL?.deletingLastPathComponent()
+        else { throw QEMUError("Windows QEMU requires a VM bundle with a console log path.") }
         let vars = root.appendingPathComponent("efi/qemu-variables.fd")
         if !FileManager.default.fileExists(atPath: vars.path) {
             try FileManager.default.copyItem(at: template, to: vars)
         }
-        func path(_ url: URL) -> String { url.path.replacingOccurrences(of: ",", with: ",,") }
-        var args = [
-            "-machine", "virt,accel=hvf", "-cpu", "host", "-smp", String(definition.cpuCount),
-            "-m", String(definition.memoryBytes / 1048576),
-            "-drive", "if=pflash,format=raw,readonly=on,file=\(path(code))",
-            "-drive", "if=pflash,format=raw,file=\(path(vars))",
-            "-device", "ramfb", "-device", "qemu-xhci", "-device", "usb-kbd",
-            "-device", "usb-tablet",
-            "-display", "none", "-qmp", "stdio",
-            "-serial", "none", "-net", "none"
-        ]
-        if case .iso = definition.boot.source {
-            guard let iso = artifacts.bootISOURL else { throw QEMUError("Installation ISO is missing.") }
-            args += ["-drive", "if=none,id=install,format=raw,media=cdrom,readonly=on,file=\(path(iso))",
-                     "-device", "usb-storage,drive=install,bootindex=1"]
-        }
-        for (i, iso) in artifacts.additionalISOURLs.enumerated() {
-            args += ["-drive", "if=none,id=extraISO\(i),format=raw,media=cdrom,readonly=on,file=\(path(iso))",
-                     "-device", "usb-storage,drive=extraISO\(i)"]
-        }
-        for (i, disk) in definition.disks.enumerated() {
-            guard let url = artifacts.diskURLs[disk.diskID] else { throw QEMUError("Disk image is missing.") }
-            args += ["-drive", "if=none,id=d\(i),format=raw,file=\(path(url))" + (disk.readOnly ? ",readonly=on" : ""),
-                     "-device", "nvme,drive=d\(i),serial=THISVIRT\(i),bootindex=\(i + 2)"]
-        }
-        for (i, adapter) in configuredAdapters.enumerated() {
-            args += ["-netdev", "user,id=n\(i)", "-device", "usb-net,id=nic\(i),netdev=n\(i)" + (adapter.macAddress.map { ",mac=\($0)" } ?? "")]
-        }
+        var runtimeDefinition = definition
+        runtimeDefinition.adapters = configuredAdapters
+        let plan = try WindowsQEMUArguments.build(
+            definition: runtimeDefinition,
+            artifacts: artifacts,
+            efiCodeURL: code,
+            efiVarsURL: vars,
+            bundleRoot: root
+        )
         let process = Process()
         let pipe = Pipe()
         process.executableURL = bin
-        process.arguments = args
+        process.arguments = plan.arguments
         process.standardInput = pipe
         let output = Pipe()
         // Drain QMP replies and asynchronous events so the child never blocks.
@@ -112,9 +92,7 @@ public final class WindowsQEMU: VMRuntime, @unchecked Sendable {
         try lock.withLock {
             guard child == nil else { throw QEMUError("VM already running.") }
             try process.run()
-            adapterDevices = Dictionary(uniqueKeysWithValues: configuredAdapters.enumerated().map {
-                ($0.element.id, "nic\($0.offset)")
-            })
+            adapterDevices = plan.adapterDevices
             child = process
             monitor = pipe.fileHandleForWriting
             state = .running
@@ -320,12 +298,16 @@ extension WindowsQEMU: DeviceRuntime {
     public func attachedUSBDevices() async -> [UUID] { lock.withLock { Array(hotDevices.keys) } }
     public func updateNetworkAttachments(_ adapters: [NetworkAdapter], attachments: NetworkAttachmentSet) async throws {
         let previous = lock.withLock { activeAdapters }
-        guard Array(adapters.prefix(previous.count)).map(\.id) == previous.map(\.id),
-              zip(previous, adapters).allSatisfy({ $0.macAddress == $1.macAddress }),
+        // The virt machine's root PCIe bus does not support hot-plugging
+        // endpoints without preconfigured root ports. Apply additions at boot.
+        guard adapters.count == previous.count,
+              Array(adapters.prefix(previous.count)).map(\.id) == previous.map(\.id),
+              zip(previous, adapters).allSatisfy({
+                  $0.macAddress == $1.macAddress && $0.effectiveNICModel == $1.effectiveNICModel
+              }),
               adapters.allSatisfy({ ($0.mode == .nat || $0.mode == .none) && $0.networkID == nil })
         else { throw DeviceBackendError.liveUpdateUnsupported }
         var changed: [NetworkAdapter] = []
-        var added: [(UUID, String, String)] = []
         do {
             for i in previous.indices where previous[i].mode != adapters[i].mode {
                 guard i < previous.count,
@@ -334,29 +316,7 @@ extension WindowsQEMU: DeviceRuntime {
                 try await request("set_link", arguments: ["name": device, "up": adapters[i].mode == .nat])
                 changed.append(previous[i])
             }
-            for adapter in adapters.dropFirst(previous.count) {
-                let suffix = adapter.id.uuidString.replacingOccurrences(of: "-", with: "")
-                let device = "nic" + suffix
-                let netdev = "net" + suffix
-                try await request("netdev_add", arguments: ["type": "user", "id": netdev])
-                do {
-                    var args: [String: Any] = ["driver": "usb-net", "id": device, "netdev": netdev]
-                    if let mac = adapter.macAddress { args["mac"] = mac }
-                    try await request("device_add", arguments: args)
-                } catch {
-                    try? await request("netdev_del", arguments: ["id": netdev])
-                    throw error
-                }
-                added.append((adapter.id, device, netdev))
-                if adapter.mode == .none {
-                    try await request("set_link", arguments: ["name": device, "up": false])
-                }
-            }
         } catch {
-            for (_, device, netdev) in added.reversed() {
-                try? await request("device_del", arguments: ["id": device])
-                try? await request("netdev_del", arguments: ["id": netdev])
-            }
             for adapter in changed {
                 if let device = lock.withLock({ adapterDevices[adapter.id] }) {
                     try? await request("set_link", arguments: ["name": device, "up": adapter.mode == .nat])
@@ -365,7 +325,6 @@ extension WindowsQEMU: DeviceRuntime {
             throw error
         }
         lock.withLock {
-            for (id, device, _) in added { adapterDevices[id] = device }
             activeAdapters = adapters
         }
     }

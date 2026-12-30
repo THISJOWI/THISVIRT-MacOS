@@ -7,12 +7,19 @@ on:
 
 jobs:
   build-and-test:
-    # Requires a runner image providing Xcode 27.3 / macOS SDK 27.3 (minimum host macOS 26.0).
-    runs-on: macos-latest
+    # Requires Apple Silicon and Xcode 27.3 / macOS SDK 27.3 (minimum host macOS 26.0).
+    # `macos-latest` is macOS 26 / Xcode 26 and lacks the macOS 27 Virtualization APIs.
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v4
       - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode.app
+        run: sudo xcode-select -s /Applications/Xcode_27.3.app
+      - name: Verify toolchain
+        run: |
+          test "$(uname -m)" = "arm64"
+          test "$(xcrun --show-sdk-version)" = "27.3"
+          swift --version
+          xcodebuild -version
       - name: Install xcodegen
         run: brew install xcodegen
       - name: Run CI suite

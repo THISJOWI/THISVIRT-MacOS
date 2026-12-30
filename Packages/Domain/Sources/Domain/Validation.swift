@@ -103,6 +103,43 @@ public extension VMDefinition {
                     )
                 )
             }
+            if guest.kind == .windows {
+                if adapter.mode != .nat && adapter.mode != .none {
+                    issues.append(
+                        ValidationIssue(
+                            field: "adapters[\(index)].mode",
+                            message: "Windows QEMU supports NAT or disconnected networking only."
+                        )
+                    )
+                }
+                let model = adapter.effectiveNICModel
+                if model.windowsARM64Status == .unverified {
+                    issues.append(
+                        ValidationIssue(
+                            field: "adapters[\(index)].model",
+                            message: "\(model.displayName) has not been validated on Windows ARM64; a clean-install test is required.",
+                            severity: .warning
+                        )
+                    )
+                } else if model.requiresGuestDriver {
+                    issues.append(
+                        ValidationIssue(
+                            field: "adapters[\(index)].model",
+                            message: "VirtIO Net requires the NetKVM ARM64 driver. Keep the VirtIO driver ISO available during installation.",
+                            severity: .warning
+                        )
+                    )
+                }
+            }
+        }
+
+        if guest.kind == .windows && !shares.isEmpty {
+            issues.append(
+                ValidationIssue(
+                    field: "shares",
+                    message: "Shared folders are not available for Windows QEMU guests."
+                )
+            )
         }
 
         for (index, share) in shares.enumerated() {

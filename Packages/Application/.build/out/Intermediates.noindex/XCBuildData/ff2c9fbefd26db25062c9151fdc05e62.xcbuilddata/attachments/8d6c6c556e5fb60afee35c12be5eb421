@@ -1,0 +1,59 @@
+{
+  "" : {
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/Domain-primary.dia",
+    "emit-module-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/Domain-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/Domain-primary-emit-module.dia",
+    "pch" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/Domain-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/Domain-primary.swiftdeps"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/Sources/Domain/Capability.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/Capability.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/Capability.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/Capability.dia",
+    "index-unit-output-path" : "/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/Capability.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/Capability.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/Capability.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/Capability.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/Capability~partial.swiftmodule"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/Sources/Domain/HardwareCatalog.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/HardwareCatalog.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/HardwareCatalog.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/HardwareCatalog.dia",
+    "index-unit-output-path" : "/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/HardwareCatalog.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/HardwareCatalog.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/HardwareCatalog.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/HardwareCatalog.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/HardwareCatalog~partial.swiftmodule"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/Sources/Domain/RuntimeState.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/RuntimeState.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/RuntimeState.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/RuntimeState.dia",
+    "index-unit-output-path" : "/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/RuntimeState.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/RuntimeState.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/RuntimeState.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/RuntimeState.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/RuntimeState~partial.swiftmodule"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/Sources/Domain/VMDefinition.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/VMDefinition.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/VMDefinition.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/VMDefinition.dia",
+    "index-unit-output-path" : "/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/VMDefinition.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/VMDefinition.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/VMDefinition.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/VMDefinition.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/VMDefinition~partial.swiftmodule"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/Sources/Domain/Validation.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/Validation.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/Validation.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/Validation.dia",
+    "index-unit-output-path" : "/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/Validation.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/Validation.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/Validation.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/Validation.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Domain.build/Debug/Domain-t.build/Objects-normal/arm64/Validation~partial.swiftmodule"
+  }
+}

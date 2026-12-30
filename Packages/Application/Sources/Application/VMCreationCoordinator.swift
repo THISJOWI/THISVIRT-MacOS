@@ -24,6 +24,9 @@ public struct CreationRequest: Sendable, Equatable {
     public var adapters: [NetworkAdapter]
     public var shares: [DirectoryShare]
     public var libraryRoot: URL
+    /// When true and a local ARM64 driver medium is available, a Windows VM
+    /// automatically gets the medium attached as read-only USB storage.
+    public var attachDriverMedia: Bool
 
     public init(
         name: String,
@@ -38,7 +41,8 @@ public struct CreationRequest: Sendable, Equatable {
         diskCount: Int = 1,
         adapters: [NetworkAdapter] = [NetworkAdapter(mode: .nat)],
         shares: [DirectoryShare] = [],
-        libraryRoot: URL
+        libraryRoot: URL,
+        attachDriverMedia: Bool = true
     ) {
         self.name = name
         self.notes = notes
@@ -53,6 +57,7 @@ public struct CreationRequest: Sendable, Equatable {
         self.adapters = adapters
         self.shares = shares
         self.libraryRoot = libraryRoot
+        self.attachDriverMedia = attachDriverMedia
     }
 }
 
@@ -91,6 +96,8 @@ public final class VMCreationCoordinator: Sendable {
     public let builder: VZConfigurationBuilder
     public let installation: MacOSInstallationCoordinator
     public let isoCatalog: ISOCatalog
+    public let compatibilityManager: HardwareCompatibilityManager
+    public let driverManager: VirtIODriverManager?
     /// Root of the VM library, used to resolve bundle-relative catalog paths.
     public let libraryRoot: URL?
 
@@ -101,7 +108,9 @@ public final class VMCreationCoordinator: Sendable {
         artifacts: ArtifactStore? = nil,
         builder: VZConfigurationBuilder = VZConfigurationBuilder(),
         installation: MacOSInstallationCoordinator = MacOSInstallationCoordinator(),
-        libraryRoot: URL? = nil
+        libraryRoot: URL? = nil,
+        driverManager: VirtIODriverManager? = nil,
+        compatibilityManager: HardwareCompatibilityManager = HardwareCompatibilityManager()
     ) {
         self.repository = repository
         self.catalog = catalog
@@ -110,7 +119,9 @@ public final class VMCreationCoordinator: Sendable {
         self.builder = builder
         self.installation = installation
         self.libraryRoot = libraryRoot
-        self.isoCatalog = ISOCatalog(store: catalog)
+        self.isoCatalog = ISOCatalog(store: catalog, libraryRoot: libraryRoot)
+        self.driverManager = driverManager
+        self.compatibilityManager = compatibilityManager
     }
 
     /// Preflight validation for the creation wizard's review step.
@@ -165,6 +176,21 @@ public final class VMCreationCoordinator: Sendable {
         if FileManager.default.fileExists(atPath: root.path) {
             issues.append(ValidationIssue(field: "name", message: "A VM bundle with this name already exists."))
         }
+        if request.guest.kind == .windows, let driverManager {
+            let readiness = driverManager.readiness(
+                for: draftDefinition(from: request),
+                architecture: request.guest.architecture
+            )
+            if !readiness.missingFamilies.isEmpty {
+                issues.append(ValidationIssue(
+                    field: "additionalISOs",
+                    message: "No ARM64 driver medium is available yet for: " +
+                        readiness.missingFamilies.map(\.displayName).joined(separator: ", ") +
+                        ". Add a local virtio-win ISO before installing Windows.",
+                    severity: .warning
+                ))
+            }
+        }
         return issues
     }
 
@@ -218,6 +244,7 @@ public final class VMCreationCoordinator: Sendable {
 
             var finalDefinition = definition
             finalDefinition.boot.efiVariablesPath = created.efiVariablesPath
+            prepareDriverMedia(for: &finalDefinition, request: request)
 
             if definition.guest.kind == .macos, case .restoreImage(let path) = definition.boot.source {
                 let platform = try await installation.prepareArtifacts(
@@ -344,19 +371,59 @@ public final class VMCreationCoordinator: Sendable {
            let record = try? isoCatalog.iso(id: isoID) {
             isoURL = URL(fileURLWithPath: record.path)
         }
+        let extraURLs = (definition.additionalISOs ?? []).compactMap { id in
+            try? isoCatalog.iso(id: id).map { URL(fileURLWithPath: $0.path) }
+        }
         return resolveVMArtifacts(
             definition: definition,
             layout: layout,
             isoURL: isoURL,
+            additionalISOURLs: extraURLs,
             networkAttachments: networkAttachments
         )
     }
 
     // MARK: - Helpers
 
+    /// Attaches the matching local VirtIO driver ISO to a new Windows VM when
+    /// the configured hardware requires a driver (plan §6.B "Primera entrega").
+    /// Existing VMs are never modified by this method.
+    private func prepareDriverMedia(for definition: inout VMDefinition, request: CreationRequest) {
+        guard definition.guest.kind == .windows, request.attachDriverMedia,
+              let driverManager else { return }
+        let readiness = driverManager.readiness(
+            for: definition,
+            architecture: definition.guest.architecture
+        )
+        guard let mediaID = readiness.preferredISOID else { return }
+        if case .iso(let bootID) = definition.boot.source, bootID == mediaID { return }
+        var additional = definition.additionalISOs ?? []
+        if !additional.contains(mediaID) {
+            additional.append(mediaID)
+            definition.additionalISOs = additional
+        }
+    }
+
     private func draftDefinition(from request: CreationRequest) -> VMDefinition {
+        let profile = compatibilityManager.profile(for: request.guest)
         let disks = (0..<max(1, request.diskCount)).map { _ in
-            DiskAttachment(diskID: UUID(), controller: request.guest.kind == .windows ? .nvme : .virtioBlock)
+            DiskAttachment(
+                diskID: UUID(),
+                controller: request.guest.kind == .windows ? profile.storageController : .virtioBlock
+            )
+        }
+        // Resolve automatic selection to a concrete model at creation time so
+        // future profile updates cannot silently change a VM's PCI hardware.
+        let adapters = request.adapters.map { adapter -> NetworkAdapter in
+            var resolved = adapter
+            if request.guest.kind == .windows {
+                if resolved.selectionPolicy == .automatic {
+                    resolved.model = resolved.model ?? profile.nicModel
+                } else if resolved.model == nil {
+                    resolved.model = .virtio
+                }
+            }
+            return resolved
         }
         return VMDefinition(
             name: request.name,
@@ -366,7 +433,7 @@ public final class VMCreationCoordinator: Sendable {
             memoryBytes: request.memoryBytes,
             boot: BootSpec(source: request.bootSource),
             disks: disks,
-            adapters: request.adapters,
+            adapters: adapters,
             shares: request.shares
         )
     }

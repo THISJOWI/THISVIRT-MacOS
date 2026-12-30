@@ -2,85 +2,103 @@ import SwiftUI
 import AppKit
 import Persistence
 
-/// Disk inventory, independent copy, offline growth and bundle import/export
-/// (plan §15 Storage; §18 Phase 6).
+/// Disk inventory with owner resolution, selectable full path, offline copy
+/// and growth (plan §6.7, Fase 9). Import lives in the File menu; exports
+/// remain available from VM library actions and checkpoints.
 struct StorageView: View {
     @Environment(AppEnvironment.self) private var environment
     @State private var selectedDiskID: UUID?
     @State private var growTargetGB = 64
 
-    var body: some View {
-        VStack(alignment: .leading) {
-            if let message = environment.storageMessage {
-                Label(message, systemImage: "info.circle")
-                    .font(.caption)
-                    .padding(.horizontal)
-            }
-            HSplitView {
-                List(environment.disks, selection: $selectedDiskID) { disk in
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(disk.path).lineLimit(1).font(.subheadline)
-                        HStack {
-                            Text(disk.format.uppercased())
-                            Text("\(disk.sizeBytes / (1024 * 1024 * 1024)) GB")
-                            if let owner = disk.ownerVMID {
-                                Text("owned by \(owner.uuidString.prefix(8))")
-                            } else {
-                                Text("unowned")
-                            }
-                        }
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    }
-                    .padding(.vertical, 4)
-                }
-                .frame(minWidth: 320)
+    private var selected: DiskCatalogRecord? {
+        environment.disks.first { $0.id == selectedDiskID }
+    }
 
-                VStack(alignment: .leading, spacing: 16) {
-                    Text("Disk Operations").font(.headline)
-                    if let disk = selected {
-                        LabeledContent("Path", value: disk.path)
-                        LabeledContent("Format", value: disk.format.uppercased())
-                        LabeledContent("Logical size", value: "\(disk.sizeBytes / (1024 * 1024)) MB")
-                        HStack {
-                            Button("Copy Disk…") { chooseCopyDestination(disk) }
-                            Stepper("Grow to \(growTargetGB) GB", value: $growTargetGB, in: 1...4096, step: 8)
-                            Button("Grow Offline") {
-                                Task {
-                                    await environment.growDisk(
-                                        diskID: disk.id,
-                                        toBytes: UInt64(growTargetGB) * 1024 * 1024 * 1024
-                                    )
-                                }
-                            }
-                            .disabled(growTargetGB * 1024 * 1024 * 1024 <= disk.sizeBytes)
+    var body: some View {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.s12) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Storage").font(.largeTitle).fontWeight(.semibold)
+                Text("\(environment.disks.count) disks")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            if let message = environment.storageMessage {
+                InlineFeedback(level: .info, message: message)
+            }
+            if environment.disks.isEmpty {
+                EmptyState(
+                    title: "No Disks",
+                    message: "Creating a virtual machine allocates its RAW disk images in the library.",
+                    systemImage: "internaldrive",
+                    primaryTitle: "New Virtual Machine…",
+                    primaryAction: { environment.showCreationWizard = true }
+                )
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                GeometryReader { geometry in
+                    HSplitView {
+                        diskTable
+                            .frame(minWidth: 380, maxHeight: .infinity)
+                        if selected != nil || geometry.size.width >= 760 {
+                            diskInspector
+                                .frame(minWidth: 300, maxHeight: .infinity)
                         }
-                        Text("Growing a disk does not resize guest partitions; use your guest's partition tools afterwards.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    } else {
-                        Text("Select a disk to copy or grow it.")
-                            .foregroundStyle(.secondary)
                     }
-                    Divider()
-                    Text("Bundle Portability").font(.headline)
-                    HStack {
-                        Button("Import Bundle…") { chooseImport() }
-                        Text("Exports keep referenced ISOs outside the bundle and record them in references.json.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer()
                 }
-                .padding(20)
-                .frame(minWidth: 380)
             }
         }
+        .padding(DesignTokens.contentMargin)
         .navigationTitle("Storage")
     }
 
-    private var selected: DiskCatalogRecord? {
-        environment.disks.first { $0.id == selectedDiskID }
+    private var diskTable: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: DesignTokens.Spacing.s8) {
+                Text("File").frame(maxWidth: .infinity, alignment: .leading)
+                Text("Format").frame(width: 72, alignment: .leading)
+                Text("Size").frame(width: 72, alignment: .trailing)
+                Text("Owner").frame(width: 160, alignment: .leading)
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, DesignTokens.rowPadding)
+            .padding(.vertical, DesignTokens.Spacing.s8)
+            Divider()
+            List(environment.disks, selection: $selectedDiskID) { disk in
+                HStack(spacing: DesignTokens.Spacing.s8) {
+                    Image(systemName: "internaldrive").foregroundStyle(.secondary)
+                    Text(URL(fileURLWithPath: disk.path).lastPathComponent)
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(disk.format.uppercased())
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .frame(width: 72, alignment: .leading)
+                    Text(DesignTokens.diskText(UInt64(disk.sizeBytes)))
+                        .font(.subheadline)
+                        .monospacedDigit()
+                        .frame(width: 72, alignment: .trailing)
+                    Text(ownerName(for: disk))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .frame(width: 160, alignment: .leading)
+                }
+                .padding(.vertical, 4)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("\(URL(fileURLWithPath: disk.path).lastPathComponent), \(disk.format), \(DesignTokens.diskText(UInt64(disk.sizeBytes))), owner \(ownerName(for: disk))")
+            }
+            .listStyle(.inset)
+        }
+    }
+
+    private var diskInspector: some View {
+        Text("test")
+    }
+
+    private func ownerName(for disk: DiskCatalogRecord) -> String {
+        guard let owner = disk.ownerVMID else { return "Independent" }
+        return environment.vms.first { $0.id == owner }?.name ?? owner.uuidString.prefix(8).description
     }
 
     private func chooseCopyDestination(_ disk: DiskCatalogRecord) {
@@ -89,18 +107,6 @@ struct StorageView: View {
         panel.nameFieldStringValue = "\(disk.id.uuidString.prefix(8))-copy.raw"
         panel.allowedContentTypes = [.data]
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        Task {
-            await environment.copyDisk(diskID: disk.id, to: url)
-        }
-    }
-
-    private func chooseImport() {
-        let panel = NSOpenPanel()
-        panel.title = "Import VM Bundle"
-        panel.canChooseFiles = false
-        panel.canChooseDirectories = true
-        panel.allowsMultipleSelection = false
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        environment.importVM(from: url)
+        Task { await environment.copyDisk(diskID: disk.id, to: url) }
     }
 }

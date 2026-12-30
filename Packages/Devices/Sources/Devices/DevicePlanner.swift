@@ -180,17 +180,24 @@ public struct DevicePlanner: Sendable {
         }
         if desired.adapters != current.adapters {
             let keepsExisting = Array(desired.adapters.prefix(current.adapters.count)).map(\.id) == current.adapters.map(\.id)
-            let canAddLive = capabilities.liveNetworkHotPlug && keepsExisting
-                && zip(current.adapters, desired.adapters).allSatisfy { $0.macAddress == $1.macAddress }
+            let sameHardware = zip(current.adapters, desired.adapters).allSatisfy {
+                $0.macAddress == $1.macAddress && $0.effectiveNICModel == $1.effectiveNICModel
+            }
+            let canAddLive = capabilities.liveNetworkHotPlug && keepsExisting && sameHardware
                 && desired.adapters.allSatisfy { ($0.mode == .nat || $0.mode == .none) && $0.networkID == nil }
+            let canRelinkLive = capabilities.liveNetworkUpdate
+                && desired.adapters.map(\.id) == current.adapters.map(\.id) && sameHardware
             changes.append(DeviceChange(
                 id: "adapters",
                 category: .network,
-                decision: canAddLive || (capabilities.liveNetworkUpdate && desired.adapters.map(\.id) == current.adapters.map(\.id)
-                    && zip(desired.adapters, current.adapters).allSatisfy { $0.macAddress == $1.macAddress }
-                    ) ? .liveUpdate : .restartRequired,
+                decision: canAddLive || canRelinkLive ? .liveUpdate : .restartRequired,
                 label: "Network adapter changes",
-                reason: canAddLive ? "QEMU can attach new adapters while the VM runs." : "Existing adapters can reconnect live. Adding or removing adapters may require a restart."
+                reason: canAddLive
+                    ? "QEMU can attach new adapters while the VM runs."
+                    : "Changing a NIC model creates a new PCI device in Windows and requires a restart; existing adapters with unchanged hardware can reconnect live.",
+                guestAction: !sameHardware
+                    ? "Reconfigure networking in the guest after restart if Windows creates a new adapter instance."
+                    : nil
             ))
         }
         if !capabilities.usbMassStorage {

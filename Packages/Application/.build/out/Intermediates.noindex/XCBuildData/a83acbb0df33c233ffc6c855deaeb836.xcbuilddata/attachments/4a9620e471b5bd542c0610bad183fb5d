@@ -1,0 +1,79 @@
+{
+  "" : {
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/Installation-primary.dia",
+    "emit-module-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/Installation-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/Installation-primary-emit-module.dia",
+    "pch" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/Installation-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/Installation-primary.swiftdeps"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/Sources/Installation/DriverISOCatalog.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/DriverISOCatalog.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/DriverISOCatalog.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/DriverISOCatalog.dia",
+    "index-unit-output-path" : "/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/DriverISOCatalog.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/DriverISOCatalog.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/DriverISOCatalog.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/DriverISOCatalog.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/DriverISOCatalog~partial.swiftmodule"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/Sources/Installation/HardwareCompatibilityManager.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/HardwareCompatibilityManager.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/HardwareCompatibilityManager.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/HardwareCompatibilityManager.dia",
+    "index-unit-output-path" : "/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/HardwareCompatibilityManager.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/HardwareCompatibilityManager.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/HardwareCompatibilityManager.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/HardwareCompatibilityManager.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/HardwareCompatibilityManager~partial.swiftmodule"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/Sources/Installation/ISOCatalog.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/ISOCatalog.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/ISOCatalog.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/ISOCatalog.dia",
+    "index-unit-output-path" : "/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/ISOCatalog.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/ISOCatalog.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/ISOCatalog.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/ISOCatalog.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/ISOCatalog~partial.swiftmodule"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/Sources/Installation/Installation.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/Installation.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/Installation.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/Installation.dia",
+    "index-unit-output-path" : "/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/Installation.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/Installation.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/Installation.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/Installation.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/Installation~partial.swiftmodule"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/Sources/Installation/MacOSInstallationCoordinator.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/MacOSInstallationCoordinator.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/MacOSInstallationCoordinator.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/MacOSInstallationCoordinator.dia",
+    "index-unit-output-path" : "/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/MacOSInstallationCoordinator.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/MacOSInstallationCoordinator.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/MacOSInstallationCoordinator.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/MacOSInstallationCoordinator.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/MacOSInstallationCoordinator~partial.swiftmodule"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/Sources/Installation/VirtIODriverManager.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/VirtIODriverManager.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/VirtIODriverManager.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/VirtIODriverManager.dia",
+    "index-unit-output-path" : "/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/VirtIODriverManager.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/VirtIODriverManager.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/VirtIODriverManager.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/VirtIODriverManager.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/VirtIODriverManager~partial.swiftmodule"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Installation/Sources/Installation/WindowsInstallationAssistant.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/WindowsInstallationAssistant.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/WindowsInstallationAssistant.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/WindowsInstallationAssistant.dia",
+    "index-unit-output-path" : "/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/WindowsInstallationAssistant.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/WindowsInstallationAssistant.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/WindowsInstallationAssistant.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/WindowsInstallationAssistant.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/.build/out/Intermediates.noindex/Installation.build/Debug/Installation-t.build/Objects-normal/arm64/WindowsInstallationAssistant~partial.swiftmodule"
+  }
+}

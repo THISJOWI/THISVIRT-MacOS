@@ -26,6 +26,16 @@
     "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/.build/out/Intermediates.noindex/Domain.build/Debug/DomainTests-p.build/Objects-normal/arm64/DomainTests.swiftdeps",
     "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/.build/out/Intermediates.noindex/Domain.build/Debug/DomainTests-p.build/Objects-normal/arm64/DomainTests~partial.swiftmodule"
   },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/Tests/DomainTests/HardwareCatalogTests.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/.build/out/Intermediates.noindex/Domain.build/Debug/DomainTests-p.build/Objects-normal/arm64/HardwareCatalogTests.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/.build/out/Intermediates.noindex/Domain.build/Debug/DomainTests-p.build/Objects-normal/arm64/HardwareCatalogTests.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/.build/out/Intermediates.noindex/Domain.build/Debug/DomainTests-p.build/Objects-normal/arm64/HardwareCatalogTests.dia",
+    "index-unit-output-path" : "/Domain.build/Debug/DomainTests-p.build/Objects-normal/arm64/HardwareCatalogTests.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/.build/out/Intermediates.noindex/Domain.build/Debug/DomainTests-p.build/Objects-normal/arm64/HardwareCatalogTests.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/.build/out/Intermediates.noindex/Domain.build/Debug/DomainTests-p.build/Objects-normal/arm64/HardwareCatalogTests.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/.build/out/Intermediates.noindex/Domain.build/Debug/DomainTests-p.build/Objects-normal/arm64/HardwareCatalogTests.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/.build/out/Intermediates.noindex/Domain.build/Debug/DomainTests-p.build/Objects-normal/arm64/HardwareCatalogTests~partial.swiftmodule"
+  },
   "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/Tests/DomainTests/ValidationTests.swift" : {
     "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/.build/out/Intermediates.noindex/Domain.build/Debug/DomainTests-p.build/Objects-normal/arm64/ValidationTests.swiftconstvalues",
     "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/.build/out/Intermediates.noindex/Domain.build/Debug/DomainTests-p.build/Objects-normal/arm64/ValidationTests.d",

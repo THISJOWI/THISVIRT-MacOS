@@ -72,6 +72,24 @@ struct DevicePlannerTests {
         #expect(planner.plan(desired: desired, current: current).contains { $0.category == .network && $0.decision == .restartRequired })
     }
 
+    @Test("Changing a NIC model requires a restart with a guest networking note")
+    func nicModelChangeRequiresRestart() {
+        var current = definition()
+        current.adapters = [NetworkAdapter(mode: .nat, model: .virtio, selectionPolicy: .manual)]
+        var desired = current
+        desired.adapters[0].model = .e1000
+        let changes = planner.plan(desired: desired, current: current)
+        #expect(changes.count == 1)
+        #expect(changes[0].category == .network)
+        #expect(changes[0].decision == .restartRequired)
+        #expect(changes[0].guestAction?.contains("Reconfigure networking") == true)
+
+        // Link-only changes on identical NIC hardware remain live.
+        desired = current
+        desired.adapters[0].mode = .none
+        #expect(planner.plan(desired: desired, current: current)[0].decision == .liveUpdate)
+    }
+
     @Test("Clipboard sharing preference changes require a restart")
     func clipboardSharingChange() {
         let current = definition()

@@ -31,6 +31,9 @@ struct CreationWizardView: View {
     @State private var diskCount = 1
     @State private var networkMode: AttachmentMode = .nat
     @State private var networkID: UUID?
+    @State private var nicSelection: NICSelectionPolicy = .automatic
+    @State private var nicModel: NICModel = .virtio
+    @State private var attachDriverMedia = true
     @State private var shares: [DirectoryShare] = []
     @State private var issues: [ValidationIssue] = []
     @State private var isValidating = false
@@ -38,6 +41,8 @@ struct CreationWizardView: View {
     @State private var creationProgress = 0.0
     @State private var errorMessage: String?
     @State private var createdName: String?
+    @State private var createdVMID: UUID?
+    @State private var stepErrors: [String] = []
 
     private let cancelFlag = CancellationFlag()
 
@@ -57,6 +62,16 @@ struct CreationWizardView: View {
             case .hardware: "cpu"
             case .storage: "internaldrive"
             case .review: "checklist"
+            }
+        }
+
+        var helpText: String {
+            switch self {
+            case .guest: "Choose the guest system and give this virtual machine a name."
+            case .boot: "Select compatible installation media for the chosen guest."
+            case .hardware: "Allocate virtual CPUs and memory from host resources."
+            case .storage: "Configure disks, networking and optional shared folders."
+            case .review: "Review your choices and fix any validation issues before creating."
             }
         }
     }
@@ -92,6 +107,12 @@ struct CreationWizardView: View {
             restoreURL = URL(fileURLWithPath: restoreImagePath)
         }
         let profile = GuestProfile(kind: guestKind, label: guestLabel)
+        let adapter = NetworkAdapter(
+            mode: networkMode,
+            networkID: networkID,
+            model: guestKind == .windows ? (nicSelection == .automatic ? windowsProfile.nicModel : nicModel) : nil,
+            selectionPolicy: guestKind == .windows ? nicSelection : nil
+        )
         return CreationRequest(
             name: name,
             notes: notes,
@@ -103,68 +124,108 @@ struct CreationWizardView: View {
             restoreImageURL: restoreURL,
             diskSizeBytes: UInt64(diskSizeGB) * 1024 * 1024 * 1024,
             diskCount: diskCount,
-            adapters: [NetworkAdapter(mode: networkMode, networkID: networkID)],
+            adapters: [adapter],
             shares: shares,
-            libraryRoot: environment.libraryRoot
+            libraryRoot: environment.libraryRoot,
+            attachDriverMedia: attachDriverMedia
+        )
+    }
+
+    private var windowsProfile: HardwareProfile {
+        environment.hardwareCompatibility.profile(
+            for: GuestProfile(kind: guestKind, label: guestLabel)
+        )
+    }
+
+    private var windowsDriverReadiness: DriverReadiness? {
+        guard guestKind == .windows, let manager = environment.driverManager else { return nil }
+        return manager.readiness(
+            for: draftDefinitionForAttachments(),
+            architecture: .arm64
         )
     }
 
     var body: some View {
-        HSplitView {
-            List(Step.allCases, id: \.self, selection: $step) { step in
-                Label(step.rawValue, systemImage: step.symbol)
-                    .tag(step)
-            }
-            .frame(minWidth: 190, idealWidth: 210)
-            .navigationTitle("New Virtual Machine")
-
-            VStack(alignment: .leading, spacing: 0) {
-                Form {
-                    switch step {
-                    case .guest: guestStep
-                    case .boot: bootStep
-                    case .hardware: hardwareStep
-                    case .storage: storageStep
-                    case .review: reviewStep
+        Group {
+            if let createdVMID, let createdName {
+                EmptyState(
+                    title: "Virtual Machine Created",
+                    message: "\(createdName) is ready in your library.",
+                    systemImage: "checkmark.circle.fill",
+                    primaryTitle: "Open Virtual Machine",
+                    primaryAction: {
+                        environment.openWorkspace(vmID: createdVMID)
+                        dismiss()
+                    },
+                    secondaryTitle: "Back to Library",
+                    secondaryAction: { dismiss() }
+                )
+                .frame(width: 760, height: 560)
+            } else {
+                HSplitView {
+                    List(Step.allCases, id: \.self, selection: $step) { item in
+                        Label(item.rawValue, systemImage: item.symbol)
+                            .tag(item)
+                            .accessibilityLabel(item.rawValue)
                     }
-                }
-                .formStyle(.grouped)
+                    .frame(minWidth: 190, idealWidth: 210)
+                    .navigationTitle("New Virtual Machine")
 
-                Divider()
-                HStack {
-                    if let errorMessage {
-                        Label(errorMessage, systemImage: "exclamationmark.triangle")
-                            .foregroundStyle(.red)
-                            .lineLimit(2)
-                    } else if isCreating {
-                        ProgressView(value: creationProgress)
-                            .frame(maxWidth: 220)
-                        Text("Creating…")
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Button("Cancel") { dismiss() }
-                        .keyboardShortcut(.cancelAction)
-                    if step != .review {
-                        Button("Continue") {
-                            if let next = Step.allCases.dropFirst(Step.allCases.firstIndex(of: step)! + 1).first {
-                                step = next
+                    VStack(alignment: .leading, spacing: 0) {
+                        VStack(alignment: .leading, spacing: DesignTokens.Spacing.s4) {
+                            Text(step.rawValue).font(.title2).fontWeight(.semibold)
+                            Text(step.helpText).font(.caption).foregroundStyle(.secondary)
+                        }
+                        .padding(.horizontal, DesignTokens.sheetPadding)
+                        .padding(.top, DesignTokens.sheetPadding)
+
+                        if !stepErrors.isEmpty {
+                            ForEach(stepErrors, id: \.self) { message in
+                                InlineFeedback(level: .error, message: message)
+                                    .padding(.horizontal, DesignTokens.sheetPadding)
+                                    .padding(.top, DesignTokens.Spacing.s8)
                             }
                         }
-                        .keyboardShortcut(.defaultAction)
-                    } else {
-                        Button("Create Virtual Machine") {
-                            Task { await create() }
+                        if let errorMessage {
+                            InlineFeedback(level: .error, message: errorMessage)
+                                .padding(.horizontal, DesignTokens.sheetPadding)
+                                .padding(.top, DesignTokens.Spacing.s8)
                         }
-                        .disabled(isCreating || issues.contains { $0.severity == .error })
-                        .keyboardShortcut(.defaultAction)
+
+                        Form {
+                            switch step {
+                            case .guest: guestStep
+                            case .boot: bootStep
+                            case .hardware: hardwareStep
+                            case .storage: storageStep
+                            case .review: reviewStep
+                            }
+                        }
+                        .formStyle(.grouped)
+
+                        Divider()
+                        WizardFooter(
+                            onCancel: { dismiss() },
+                            onBack: step == .guest ? nil : {
+                                stepErrors = []
+                                if let index = Step.allCases.firstIndex(of: step), index > 0 {
+                                    step = Step.allCases[index - 1]
+                                }
+                            },
+                            primaryTitle: step == .review ? "Create Virtual Machine" : "Continue",
+                            primaryEnabled: step == .review
+                                ? !issues.contains { $0.severity == .error }
+                                : stepErrors.isEmpty,
+                            isBusy: isCreating,
+                            progress: isCreating ? creationProgress : nil,
+                            onPrimary: advance
+                        )
                     }
+                    .frame(minWidth: 460)
                 }
-                .padding(12)
+                .frame(width: 800, height: 580)
             }
-            .frame(minWidth: 460)
         }
-        .frame(width: 760, height: 560)
         .task(id: environment.selectedPreset?.id) {
             guard let preset = environment.selectedPreset else { return }
             guestKind = preset.guest.kind
@@ -177,14 +238,10 @@ struct CreationWizardView: View {
             bootMode = preset.guest.kind == .macos ? .restoreImage : .iso
         }
         .task(id: step) {
+            stepErrors = validateCurrentStep()
             if step == .review { await runValidation() }
         }
         .onChange(of: selectedISOID) { if step == .review { Task { await runValidation() } } }
-        .alert("Virtual Machine Created", isPresented: .constant(createdName != nil)) {
-            Button("OK") { dismiss() }
-        } message: {
-            Text("\(createdName ?? "") is ready in your library.")
-        }
     }
 
     // MARK: - Steps
@@ -209,6 +266,34 @@ struct CreationWizardView: View {
             Text("Only ARM64 guests are supported on Apple Silicon hosts.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+        }
+
+        if guestKind == .windows {
+            Section("Windows Compatibility") {
+                Label("Compatibilidad automática", systemImage: "sparkles.circle")
+                    .font(.subheadline.weight(.medium))
+                Text(windowsProfile.summary)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Toggle("Preparar medio de controladores automáticamente", isOn: $attachDriverMedia)
+                    .accessibilityLabel("Prepare driver media automatically")
+                if let readiness = windowsDriverReadiness {
+                    if readiness.isReady, let id = readiness.preferredISOID,
+                       let record = environment.driverRecords.first(where: { $0.id == id }) {
+                        Label("Medio ARM64 disponible sin conexión: \(record.name)\(record.version.map { " (\($0))" } ?? "")",
+                              systemImage: "checkmark.circle")
+                            .font(.caption)
+                            .foregroundStyle(.green)
+                    } else {
+                        Label("Sin medio ARM64 local: añada una ISO VirtIO-Win para NetKVM.",
+                              systemImage: "exclamationmark.triangle")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                    }
+                }
+                Button("Añadir ISO de controladores…") { chooseDriverISO() }
+                    .accessibilityLabel("Add VirtIO driver ISO from disk")
+            }
         }
 
         Section("Identity") {
@@ -341,14 +426,31 @@ struct CreationWizardView: View {
             Picker("Adapter mode", selection: $networkMode) {
                 Text("NAT (shared with host)").tag(AttachmentMode.nat)
                 Text("Disconnected").tag(AttachmentMode.none)
-                if !bridgedNetworks.isEmpty { Text("Bridged").tag(AttachmentMode.bridged) }
-                if !logicalNetworks.isEmpty { Text("Custom vmnet").tag(AttachmentMode.vmnet) }
+                if guestKind != .windows && !bridgedNetworks.isEmpty { Text("Bridged").tag(AttachmentMode.bridged) }
+                if guestKind != .windows && !logicalNetworks.isEmpty { Text("Custom vmnet").tag(AttachmentMode.vmnet) }
             }
             .accessibilityLabel("Network adapter mode")
-            .onChange(of: networkMode) { _, mode in
-                networkID = (mode == .bridged ? bridgedNetworks : logicalNetworks).first?.id
+            if guestKind == .windows {
+                Picker("Hardware de red", selection: $nicSelection) {
+                    Text("Compatibilidad automática").tag(NICSelectionPolicy.automatic)
+                    Text("Modelo avanzado").tag(NICSelectionPolicy.manual)
+                }
+                .accessibilityLabel("Network hardware selection policy")
+                if nicSelection == .manual {
+                    Picker("Modelo de NIC", selection: $nicModel) {
+                        ForEach(NICModel.allCases) { Text($0.displayName).tag($0) }
+                    }
+                    .accessibilityLabel("Network adapter hardware model")
+                } else {
+                    LabeledContent("Modelo previsto", value: windowsProfile.nicModel.displayName)
+                }
+                let selectedModel = nicSelection == .automatic ? windowsProfile.nicModel : nicModel
+                Text(selectedModel.windowsARM64Status == .requiresDriver
+                     ? "Requiere NetKVM ARM64 durante la instalación de Windows; la ISO se montará automáticamente si está disponible."
+                     : "Modelo emulado experimental: su compatibilidad nativa con Windows ARM64 aún no está validada.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
-
             if networkMode == .bridged {
                 Picker("Bridged interface", selection: $networkID) {
                     ForEach(bridgedNetworks) { Text($0.name).tag(Optional($0.id)) }
@@ -363,6 +465,9 @@ struct CreationWizardView: View {
             Text("Custom vmnet networks are created in the Networks section and must be owned by this process.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+        }
+        .onChange(of: networkMode) { _, mode in
+            networkID = (mode == .bridged ? bridgedNetworks : logicalNetworks).first?.id
         }
 
         Section("Shared Folders") {
@@ -390,6 +495,10 @@ struct CreationWizardView: View {
             LabeledContent("CPU / Memory", value: "\(cpuCount) vCPU · \(memoryGB) GB")
             LabeledContent("Disk", value: "\(diskCount) × \(diskSizeGB) GB (RAW)")
             LabeledContent("Network", value: networkMode == .nat ? "NAT" : "Disconnected")
+            if guestKind == .windows {
+                LabeledContent("NIC", value: (nicSelection == .automatic ? windowsProfile.nicModel : nicModel).displayName)
+                LabeledContent("Driver ISO", value: attachDriverMedia ? "Preparar automáticamente si está disponible" : "Sin montaje automático")
+            }
             LabeledContent("Library", value: environment.libraryRoot.path)
         }
 
@@ -401,19 +510,22 @@ struct CreationWizardView: View {
                     .foregroundStyle(.green)
             } else {
                 ForEach(issues) { issue in
-                    Label {
-                        VStack(alignment: .leading) {
+                    HStack(alignment: .top, spacing: 8) {
+                        Image(systemName: issue.severity == .error
+                              ? "exclamationmark.triangle.fill" : "info.circle")
+                            .foregroundStyle(issue.severity == .error ? .red : .orange)
+                        VStack(alignment: .leading, spacing: 2) {
                             Text(issue.message)
                             Text(issue.field)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
+                            if issue.severity == .error, let target = step(for: issue.field) {
+                                Button("Go to \(target.rawValue)") { step = target }
+                                    .buttonStyle(.borderless)
+                                    .controlSize(.small)
+                            }
                         }
-                    } icon: {
-                        let symbol = issue.severity == .error
-                            ? "exclamationmark.triangle.fill" : "info.circle"
-                        Image(systemName: symbol)
                     }
-                    .foregroundStyle(issue.severity == .error ? .red : .orange)
                 }
             }
         }
@@ -438,6 +550,58 @@ struct CreationWizardView: View {
 
     // MARK: - Actions
 
+    private func validateCurrentStep() -> [String] {
+        var errors: [String] = []
+        switch step {
+        case .guest:
+            if name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                errors.append("Enter a name for the virtual machine.")
+            }
+        case .boot:
+            switch bootMode {
+            case .iso:
+                if selectedISO == nil { errors.append("Select an ARM64 installation ISO or add one to the library.") }
+            case .restoreImage:
+                if restoreImagePath.isEmpty || !FileManager.default.fileExists(atPath: restoreImagePath) {
+                    errors.append("Choose a local macOS restore image (IPSW).")
+                }
+            case .disk, .none:
+                break
+            }
+        case .hardware:
+            if cpuCount < 1 { errors.append("Allocate at least one virtual CPU.") }
+            if memoryGB < 2 { errors.append("Allocate at least 2 GB of memory.") }
+        case .storage:
+            if diskSizeGB < 8 { errors.append("The boot disk must be at least 8 GB.") }
+            if diskCount < 1 { errors.append("At least one disk is required.") }
+        case .review:
+            break
+        }
+        return errors
+    }
+
+    private func step(for field: String) -> Step? {
+        if field == "name" || field == "guest" { return .guest }
+        if field.hasPrefix("boot") || field.contains("iso") || field.contains("restoreImage") { return .boot }
+        if field == "cpuCount" || field == "memoryBytes" { return .hardware }
+        if field.hasPrefix("disk") || field.hasPrefix("adapters") || field == "shares" { return .storage }
+        return nil
+    }
+
+    private func advance() {
+        let errors = validateCurrentStep()
+        stepErrors = errors
+        guard errors.isEmpty else { return }
+        if step == .review {
+            Task { await create() }
+            return
+        }
+        if let index = Step.allCases.firstIndex(of: step),
+           let next = Step.allCases.dropFirst(index + 1).first {
+            step = next
+        }
+    }
+
     private var bridgedNetworks: [NetworkCatalogRecord] {
         environment.networks.filter { $0.mode == NetworkMode.bridged.rawValue }
     }
@@ -461,7 +625,13 @@ struct CreationWizardView: View {
             guest: GuestProfile(kind: guestKind, label: guestLabel),
             cpuCount: cpuCount,
             memoryBytes: UInt64(memoryGB) * 1024 * 1024 * 1024,
-            adapters: [NetworkAdapter(mode: networkMode, networkID: networkID)]
+            disks: [DiskAttachment(diskID: UUID(), controller: guestKind == .windows ? .nvme : .virtioBlock)],
+            adapters: [NetworkAdapter(
+                mode: networkMode,
+                networkID: networkID,
+                model: guestKind == .windows ? (nicSelection == .automatic ? windowsProfile.nicModel : nicModel) : nil,
+                selectionPolicy: guestKind == .windows ? nicSelection : nil
+            )]
         )
     }
 
@@ -483,6 +653,23 @@ struct CreationWizardView: View {
     private func updatePreset(for kind: GuestKind) {
         guestLabel = presets(for: kind).first ?? "ARM64 Guest"
         if kind != .macos && bootMode == .restoreImage { bootMode = .iso }
+        if kind == .windows {
+            nicSelection = .automatic
+            nicModel = .virtio
+        }
+    }
+
+    private func chooseDriverISO() {
+        let panel = NSOpenPanel()
+        panel.title = "Add VirtIO Driver ISO"
+        panel.canChooseDirectories = false
+        panel.allowedContentTypes = [UTType(filenameExtension: "iso") ?? .data]
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            _ = try environment.registerDriverISO(at: url)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
     }
 
     private func runValidation() async {
@@ -497,7 +684,7 @@ struct CreationWizardView: View {
     }
 
     private func create() async {
-        guard let coordinator = environment.creationCoordinator else { return }
+        guard let coordinator = environment.creationCoordinator, !isCreating else { return }
         isCreating = true
         errorMessage = nil
         creationProgress = 0
@@ -512,6 +699,7 @@ struct CreationWizardView: View {
             )
             try environment.refresh()
             createdName = created.definition.name
+            createdVMID = created.definition.id
         } catch {
             errorMessage = String(describing: error)
         }

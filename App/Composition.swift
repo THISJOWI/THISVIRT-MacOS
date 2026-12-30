@@ -105,10 +105,36 @@ final class AppEnvironment {
     let lifecycleStore = LifecycleStore()
     let consoleFullScreen = ConsoleFullScreenController()
     let consoleZoom = ConsoleZoom()
+    let qemuConsoleZoom = ConsoleZoom(initialScale: 1)
     let consoleFocus = ConsoleFocusController()
     var selectedVMID: UUID?
+    /// Set when a view requests a dedicated VM workspace window; consumed by
+    /// the root scene via `openWindow(value:)` (plan §5, Fase 4).
+    var workspaceRequestID: UUID?
+
+    /// Internal development fallback: keep the legacy embedded detail pane in
+    /// the library instead of dedicated workspace windows (plan §5).
+    var integratedDetailEnabled: Bool {
+        UserDefaults.standard.bool(forKey: "dev.thisvirt.integratedDetail")
+    }
+
+    func openWorkspace(vmID: UUID) {
+        selectedVMID = vmID
+        workspaceRequestID = vmID
+    }
+
+    func isOwnedBundle(for record: CatalogVMRecord) -> Bool {
+        bundleRoot(for: record).path.hasPrefix(libraryRoot.path + "/")
+    }
 
     var consoleTargetID: UUID? { consoleFullScreen.openVMID ?? selectedVMID }
+
+    var activeConsoleZoom: ConsoleZoom {
+        if let id = consoleTargetID, vms.first(where: { $0.id == id })?.guestKind == .windows {
+            return qemuConsoleZoom
+        }
+        return consoleZoom
+    }
 
     func sendToSelectedVM(_ command: LifecycleCommand) {
         guard let id = consoleTargetID else { return }
@@ -133,7 +159,7 @@ final class AppEnvironment {
     func showConsoleDevices(vmID: UUID? = nil) {
         guard let id = vmID ?? consoleTargetID, let record = vms.first(where: { $0.id == id }) else { return }
         devicesPanel?.close()
-        let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 640, height: 540),
+        let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 760, height: 560),
                             styleMask: [.titled, .closable, .resizable, .utilityWindow],
                             backing: .buffered, defer: false)
         panel.title = "\(record.name) — Settings"
@@ -165,6 +191,10 @@ final class AppEnvironment {
     let leaseCoordinator = OfflineLeaseCoordinator()
     let installation: MacOSInstallationCoordinator
     let capabilityProvider = VZCapabilityProvider()
+    let hardwareCompatibility = HardwareCompatibilityManager()
+    let guestToolsManager = GuestToolsManager()
+    var driverISOManager: DriverISOManager?
+    var driverManager: VirtIODriverManager?
     let setupError: String?
 
     var vms: [CatalogVMRecord] = []
@@ -183,6 +213,10 @@ final class AppEnvironment {
     var checkpointMessage: String?
     /// Observed clipboard-sharing preference per VM, read from each manifest.
     var clipboardSharingByVM: [UUID: Bool] = [:]
+    var driverRecords: [DriverISORecord] = []
+    var windowsPlans: [UUID: WindowsInstallationPlan] = [:]
+    var guestReports: [UUID: GuestDriverReport] = [:]
+    var guestToolsConfirmed: Set<UUID> = []
     var capabilityReports: [CapabilityReport] = []
     var lifecycleMessage: String?
     var presets: [VMPreset] = []
@@ -208,10 +242,23 @@ final class AppEnvironment {
             let catalog = try CatalogStore(
                 directory: supportRoot.appendingPathComponent("Catalog", isDirectory: true)
             )
+            let sharedISOCatalog = ISOCatalog(store: catalog, libraryRoot: libraryRoot)
+            let driverCatalog = DriverISOManager(
+                storeURL: supportRoot.appendingPathComponent("DriverISOs/driver-catalog.json"),
+                isoCatalog: sharedISOCatalog,
+                isReferenced: { id in
+                    (try? sharedISOCatalog.referencedVMIDs(id: id).isEmpty == false) ?? false
+                }
+            )
+            try? driverCatalog.syncWithISOCatalog()
+            let drivers = VirtIODriverManager(catalog: driverCatalog)
+            self.driverISOManager = driverCatalog
+            self.driverManager = drivers
             let coordinator = VMCreationCoordinator(
                 catalog: catalog,
                 installation: installation,
-                libraryRoot: libraryRoot
+                libraryRoot: libraryRoot,
+                driverManager: drivers
             )
             let lifecycle = VMLifecycleCoordinator(
                 journal: OperationJournal(catalog: catalog),
@@ -283,6 +330,8 @@ final class AppEnvironment {
             self.networkRegistry = nil
             self.deviceCoordinator = nil
             self.checkpointCoordinator = nil
+            self.driverISOManager = nil
+            self.driverManager = nil
             self.setupError = error.localizedDescription
         }
         capabilityReports = capabilityProvider.reports()
@@ -298,6 +347,39 @@ final class AppEnvironment {
         clipboardSharingByVM = Dictionary(uniqueKeysWithValues: vms.compactMap { record in
             definition(for: record).map { ($0.id, $0.isClipboardSharingEnabled) }
         })
+        driverRecords = (try? driverISOManager?.records()) ?? []
+        if let driverManager {
+            let assistant = WindowsInstallationAssistant(
+                compatibility: hardwareCompatibility,
+                drivers: driverManager,
+                tools: guestToolsManager
+            )
+            var plans: [UUID: WindowsInstallationPlan] = [:]
+            for record in vms where record.guestKind == .windows {
+                guard let definition = definition(for: record) else { continue }
+                let hardwareChanged = windowsPlans[record.id].map { plan in
+                    plan.expectedDevices != hardwareCompatibility.expectedDevices(for: definition)
+                } ?? false
+                plans[record.id] = assistant.plan(
+                    for: definition,
+                    installingFromISO: {
+                        if case .iso = definition.boot.source { return true }
+                        return false
+                    }(),
+                    report: guestReports[record.id],
+                    userConfirmed: guestToolsConfirmed.contains(record.id),
+                    hardwareChanged: hardwareChanged
+                )
+            }
+            windowsPlans = plans
+        }
+    }
+
+    /// Recomputes the assistant state for a VM after a guest-side confirmation.
+    func confirmWindowsTools(vmID: UUID) {
+        guestToolsConfirmed.insert(vmID)
+        try? refresh()
+        deviceMessage = "Windows tools marked as confirmed for this VM."
     }
 
     /// Persists the per-VM clipboard preference through the journaled manifest
@@ -331,15 +413,39 @@ final class AppEnvironment {
                 NSLocalizedDescriptionKey: "Catalog is unavailable."
             ])
         }
-        let record = try ISOCatalog(store: catalog).addISO(at: url)
+        let record = try ISOCatalog(store: catalog, libraryRoot: libraryRoot).addISO(at: url)
+        // Recognise VirtIO driver media by inspecting ISO contents, not by name.
+        _ = try? driverISOManager?.register(at: url)
         try refresh()
         return record
     }
 
     func removeISO(id: UUID) throws {
         guard let catalog else { return }
-        try ISOCatalog(store: catalog).unregister(id: id)
+        let isoCatalog = ISOCatalog(store: catalog, libraryRoot: libraryRoot)
+        let referenced = try isoCatalog.referencedVMIDs(id: id)
+        guard referenced.isEmpty else {
+            deviceMessage = "This ISO is used by \(referenced.count) VM(s); detach it from those VMs first."
+            return
+        }
+        try? driverISOManager?.unregister(id: id)
+        try isoCatalog.unregister(id: id)
         try refresh()
+    }
+
+    /// Registers a local VirtIO-Win ISO in the dedicated driver catalog and
+    /// makes it available for automatic mounting in new Windows VMs.
+    @discardableResult
+    func registerDriverISO(at url: URL) throws -> DriverISORecord {
+        guard let driverISOManager else {
+            throw NSError(domain: "ThisVirt", code: 2, userInfo: [
+                NSLocalizedDescriptionKey: "Driver catalog is unavailable."
+            ])
+        }
+        let record = try driverISOManager.register(at: url, source: "user")
+        try refresh()
+        deviceMessage = "Registered driver medium \(record.name) (version \(record.version ?? "unknown"))."
+        return record
     }
 
     /// Loads the manifest of a cataloged VM from its bundle (without trusting
@@ -442,7 +548,7 @@ final class AppEnvironment {
     func openConsoleFullScreen(vmID: UUID, capturesSystemKeys: Bool = true) async {
         if let windows = await lifecycle?.windowsConsole(vmID: vmID) {
             let name = (try? catalog?.vm(id: vmID))?.name ?? "Virtual Machine"
-            consoleFullScreen.openWindows(runtime: windows, vmID: vmID, title: name, zoom: consoleZoom)
+            consoleFullScreen.openWindows(runtime: windows, vmID: vmID, title: name, zoom: qemuConsoleZoom, environment: self)
             return
         }
         guard let attachment = await lifecycle?.consoleAttachment(vmID: vmID) else {
@@ -456,6 +562,7 @@ final class AppEnvironment {
             vmID: vmID,
             title: name,
             zoom: consoleZoom,
+            environment: self,
             capturesSystemKeys: capturesSystemKeys,
             automaticallyReconfiguresDisplay: vmRecord.map {
                 ConsolePresentation.supportsAutomaticDisplayResize(for: $0.guestKind)
@@ -647,7 +754,10 @@ final class AppEnvironment {
 
     func attachUSB(vmID: UUID, diskURL: URL, readOnly: Bool) async {
         guard let deviceCoordinator,
-              let runtime = await lifecycle?.deviceRuntime(vmID: vmID) else { return }
+              let runtime = await lifecycle?.deviceRuntime(vmID: vmID) else {
+            deviceMessage = "The VM must be running to connect media."
+            return
+        }
         do {
             let uuid = try await deviceCoordinator.attachUSBMassStorage(
                 vmID: vmID,
@@ -657,7 +767,7 @@ final class AppEnvironment {
             )
             liveMediaNames[uuid] = diskURL.lastPathComponent
             await refreshAttachedUSB(vmID: vmID)
-            deviceMessage = "Attached media \(uuid.uuidString.prefix(8)). Eject in the guest before detaching."
+            deviceMessage = "Connected \(diskURL.lastPathComponent). Eject in the guest before detaching."
         } catch {
             deviceMessage = error.localizedDescription
         }

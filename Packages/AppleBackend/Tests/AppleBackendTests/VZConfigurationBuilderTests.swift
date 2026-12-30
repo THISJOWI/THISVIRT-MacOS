@@ -299,11 +299,16 @@ struct VZConfigurationBuilderTests {
             definition.guest = GuestProfile(kind: kind, label: kind.rawValue)
             definition.sharesClipboard = true
             let issues = builder.validate(definition: definition, artifacts: fixture.artifactsWithoutLog)
-            #expect(actionableErrors(issues).isEmpty)
             #expect(issues.contains { $0.field == "sharesClipboard" && $0.severity == .warning })
-
-            let configuration = try builder.buildValidated(definition: definition, artifacts: fixture.artifactsWithoutLog)
-            #expect(configuration.consoleDevices.isEmpty)
+            // Windows QEMU does not implement shared folders: validation rejects
+            // that combination before start instead of failing in the backend.
+            if kind == .windows {
+                #expect(issues.contains { $0.field == "shares" && $0.severity == .error })
+            } else {
+                #expect(actionableErrors(issues).isEmpty)
+                let configuration = try builder.buildValidated(definition: definition, artifacts: fixture.artifactsWithoutLog)
+                #expect(configuration.consoleDevices.isEmpty)
+            }
         }
     }
 }

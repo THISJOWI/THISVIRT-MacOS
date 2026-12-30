@@ -344,6 +344,7 @@ extern "C" {
 #if __has_warning("-Watimport-in-framework-header")
 #pragma clang diagnostic ignored "-Watimport-in-framework-header"
 #endif
+@import AppKit;
 @import Foundation;
 @import Virtualization;
 #endif
@@ -378,6 +379,7 @@ extern "C" {
 /// and swallow keystrokes before they reach the guest.
 SWIFT_CLASS("_TtC7Console13ConsoleNSView")
 @interface ConsoleNSView : VZVirtualMachineView
+- (void)viewDidMoveToWindow;
 @property (nonatomic, readonly) BOOL acceptsFirstResponder;
 - (BOOL)acceptsFirstMouse:(NSEvent * _Nullable)event SWIFT_WARN_UNUSED_RESULT;
 - (void)mouseDown:(NSEvent * _Nonnull)event;
@@ -389,6 +391,30 @@ SWIFT_CLASS("_TtC7Console13ConsoleNSView")
 - (BOOL)performKeyEquivalent:(NSEvent * _Nonnull)event SWIFT_WARN_UNUSED_RESULT;
 - (nonnull instancetype)initWithFrame:(NSRect)frameRect OBJC_DESIGNATED_INITIALIZER;
 - (nullable instancetype)initWithCoder:(NSCoder * _Nonnull)coder OBJC_DESIGNATED_INITIALIZER;
+@end
+
+SWIFT_CLASS("_TtC7Console19QEMUFramebufferView")
+@interface QEMUFramebufferView : NSView
+- (nullable instancetype)initWithCoder:(NSCoder * _Nonnull)coder SWIFT_UNAVAILABLE;
+@property (nonatomic, readonly) BOOL acceptsFirstResponder;
+@property (nonatomic, readonly, getter=isFlipped) BOOL flipped;
+- (void)resetCursorRects;
+- (void)viewDidMoveToWindow;
+- (void)updateTrackingAreas;
+- (void)drawRect:(NSRect)dirtyRect;
+- (void)mouseMoved:(NSEvent * _Nonnull)event;
+- (void)mouseDragged:(NSEvent * _Nonnull)event;
+- (void)rightMouseDragged:(NSEvent * _Nonnull)event;
+- (void)mouseDown:(NSEvent * _Nonnull)event;
+- (void)mouseUp:(NSEvent * _Nonnull)event;
+- (void)rightMouseDown:(NSEvent * _Nonnull)event;
+- (void)rightMouseUp:(NSEvent * _Nonnull)event;
+- (void)scrollWheel:(NSEvent * _Nonnull)event;
+- (BOOL)resignFirstResponder SWIFT_WARN_UNUSED_RESULT;
+- (void)keyDown:(NSEvent * _Nonnull)event;
+- (void)keyUp:(NSEvent * _Nonnull)event;
+- (void)flagsChanged:(NSEvent * _Nonnull)event;
+- (nonnull instancetype)initWithFrame:(NSRect)frameRect SWIFT_UNAVAILABLE;
 @end
 
 #endif // defined(__OBJC__)

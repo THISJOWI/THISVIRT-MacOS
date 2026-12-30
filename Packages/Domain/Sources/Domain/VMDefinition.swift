@@ -44,8 +44,9 @@ public struct VMDefinition: Codable, Identifiable, Equatable, Sendable {
     /// Effective clipboard-sharing state: off unless explicitly enabled.
     public var isClipboardSharingEnabled: Bool { sharesClipboard == true }
 
-    /// Current manifest schema written by this build.
-    public static let currentSchemaVersion = 1
+    /// Current manifest schema written by this build (v2 adds explicit NIC
+    /// model and selection policy while preserving VirtIO for legacy manifests).
+    public static let currentSchemaVersion = 2
 
     public init(
         id: UUID = UUID(),
@@ -254,17 +255,26 @@ public struct NetworkAdapter: Codable, Identifiable, Equatable, Sendable {
     public var networkID: UUID?
     /// Optional requested MAC address; `nil` lets the host assign one.
     public var macAddress: String?
+    /// Exposed PCI network hardware. `nil` in manifests written before schema 2
+    /// means `.virtio`, so existing VMs keep their effective hardware.
+    public var model: NICModel?
+    /// Whether the model came from the compatibility profile or user selection.
+    public var selectionPolicy: NICSelectionPolicy?
 
     public init(
         id: UUID = UUID(),
         mode: AttachmentMode = .nat,
         networkID: UUID? = nil,
-        macAddress: String? = nil
+        macAddress: String? = nil,
+        model: NICModel? = nil,
+        selectionPolicy: NICSelectionPolicy? = nil
     ) {
         self.id = id
         self.mode = mode
         self.networkID = networkID
         self.macAddress = macAddress
+        self.model = model
+        self.selectionPolicy = selectionPolicy
     }
 }
 

@@ -36,6 +36,16 @@
     "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/ConsoleHostView.swiftdeps",
     "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/ConsoleHostView~partial.swiftmodule"
   },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/Sources/Console/ConsoleKeyboardToolbar.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/ConsoleKeyboardToolbar.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/ConsoleKeyboardToolbar.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/ConsoleKeyboardToolbar.dia",
+    "index-unit-output-path" : "/Console.build/Debug/Console-t.build/Objects-normal/arm64/ConsoleKeyboardToolbar.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/ConsoleKeyboardToolbar.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/ConsoleKeyboardToolbar.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/ConsoleKeyboardToolbar.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/ConsoleKeyboardToolbar~partial.swiftmodule"
+  },
   "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/Sources/Console/ConsoleZoom.swift" : {
     "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/ConsoleZoom.swiftconstvalues",
     "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/ConsoleZoom.d",
@@ -45,5 +55,25 @@
     "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/ConsoleZoom.o",
     "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/ConsoleZoom.swiftdeps",
     "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/ConsoleZoom~partial.swiftmodule"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/Sources/Console/QEMUConsoleView.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/QEMUConsoleView.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/QEMUConsoleView.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/QEMUConsoleView.dia",
+    "index-unit-output-path" : "/Console.build/Debug/Console-t.build/Objects-normal/arm64/QEMUConsoleView.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/QEMUConsoleView.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/QEMUConsoleView.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/QEMUConsoleView.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/QEMUConsoleView~partial.swiftmodule"
+  },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/Sources/Console/QEMUKeyboardTranslation.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/QEMUKeyboardTranslation.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/QEMUKeyboardTranslation.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/QEMUKeyboardTranslation.dia",
+    "index-unit-output-path" : "/Console.build/Debug/Console-t.build/Objects-normal/arm64/QEMUKeyboardTranslation.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/QEMUKeyboardTranslation.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/QEMUKeyboardTranslation.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/QEMUKeyboardTranslation.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Console/.build/out/Intermediates.noindex/Console.build/Debug/Console-t.build/Objects-normal/arm64/QEMUKeyboardTranslation~partial.swiftmodule"
   }
 }
