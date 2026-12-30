@@ -55,6 +55,7 @@
               "OTHER_SWIFT_FLAGS" : "$(inherited)",
               "OTHER_SWIFT_FLAGS[__destination_platform=YES]" : "$(inherited)",
               "STRIP_INSTALLED_PRODUCT" : "NO",
+              "SWIFTC_DISABLE_SANDBOX" : "YES",
               "SWIFT_EXEC" : "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
               "SWIFT_FORCE_STATIC_LINK_STDLIB" : "NO",
               "TOOLCHAINS" : "com.apple.dt.toolchain.XcodeDefault $(inherited)"
@@ -116,6 +117,7 @@
           "OTHER_SWIFT_FLAGS" : "$(inherited)",
           "OTHER_SWIFT_FLAGS[__destination_platform=YES]" : "$(inherited)",
           "STRIP_INSTALLED_PRODUCT" : "NO",
+          "SWIFTC_DISABLE_SANDBOX" : "YES",
           "SWIFT_EXEC" : "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
           "SWIFT_FORCE_STATIC_LINK_STDLIB" : "NO",
           "TOOLCHAINS" : "com.apple.dt.toolchain.XcodeDefault $(inherited)"

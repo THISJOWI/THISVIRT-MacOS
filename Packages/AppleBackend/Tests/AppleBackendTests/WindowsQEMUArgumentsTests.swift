@@ -89,6 +89,19 @@ struct WindowsQEMUArgumentsTests {
         #expect(!virtio.arguments.contains { $0.hasPrefix("nvme,drive=") })
     }
 
+    @Test("Disk drive options are passed as a separate QEMU argument")
+    func diskDriveArgumentIsSeparate() throws {
+        let input = fixture()
+        let plan = try build(input)
+        let arguments = plan.arguments
+        let index = try #require(arguments.firstIndex { $0.hasPrefix("if=none,id=d0,") })
+        #expect(index > 0)
+        if index > 0 {
+            #expect(arguments[index - 1] == "-drive")
+        }
+        #expect(!arguments.contains { $0.hasPrefix("-drive ") })
+    }
+
     @Test("Boot ISO, additional driver ISO and link state stay deterministic")
     func bootAndAdditionalMedia() throws {
         let input = fixture(mode: .none)

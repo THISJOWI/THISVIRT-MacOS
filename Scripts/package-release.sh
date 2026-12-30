@@ -16,6 +16,7 @@ VERSION="${1:-0.1.0-dev}"
 BUILD_DIR="$MACOS_DIR/build/release"
 APP="$BUILD_DIR/ThisVirt.app"
 ZIP="$BUILD_DIR/ThisVirt-$VERSION.zip"
+DMG="$BUILD_DIR/ThisVirt-$VERSION.dmg"
 IDENTITY="${SIGNING_IDENTITY:--}"
 
 cd "$MACOS_DIR"
@@ -36,6 +37,7 @@ cp "$MACOS_DIR/RELEASE-CHANNEL-REVIEW.md" "$BUILD_DIR/"
 cp "$MACOS_DIR/COMPATIBILITY-REPORT.md" "$BUILD_DIR/"
 
 (cd "$BUILD_DIR" && ditto -c -k --sequesterRsrc --keepParent "ThisVirt.app" "ThisVirt-$VERSION.zip")
+hdiutil create -volname ThisVirt -srcfolder "$APP" -ov -format UDZO "$DMG"
 
 if [[ "${NOTARIZE:-0}" == "1" ]]; then
     xcrun notarytool submit "$ZIP" --keychain-profile THISVIRT-NOTARY --wait
@@ -43,4 +45,5 @@ if [[ "${NOTARIZE:-0}" == "1" ]]; then
 fi
 
 echo "Packaged: $ZIP"
+echo "Packaged: $DMG"
 echo "Signing identity: $IDENTITY"

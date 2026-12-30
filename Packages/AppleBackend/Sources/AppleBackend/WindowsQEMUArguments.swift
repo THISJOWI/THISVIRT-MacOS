@@ -55,7 +55,7 @@ public enum WindowsQEMUArguments {
         }
         for (i, disk) in definition.disks.enumerated() {
             guard let url = artifacts.diskURLs[disk.diskID] else { throw QEMUError("Disk image is missing.") }
-            let drive = "-drive if=none,id=d\(i),format=raw,file=\(path(url))" + (disk.readOnly ? ",readonly=on" : "")
+            let drive = "if=none,id=d\(i),format=raw,file=\(path(url))" + (disk.readOnly ? ",readonly=on" : "")
             let device: String
             switch disk.controller {
             case .nvme:
@@ -63,7 +63,7 @@ public enum WindowsQEMUArguments {
             case .virtioBlock:
                 device = "virtio-blk-pci,drive=d\(i),serial=THISVIRT\(i)"
             }
-            args += [drive, "-device", "\(device),bootindex=\(i + 2)"]
+            args += ["-drive", drive, "-device", "\(device),bootindex=\(i + 2)"]
         }
         var adapterDevices: [UUID: String] = [:]
         for (i, adapter) in definition.adapters.enumerated() {

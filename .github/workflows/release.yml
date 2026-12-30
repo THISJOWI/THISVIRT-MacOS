@@ -35,7 +35,9 @@ jobs:
           VERSION="${TAG_NAME#v}"
           ./Scripts/package-release.sh "$VERSION"
           ZIP="build/release/ThisVirt-${VERSION}.zip"
+          DMG="build/release/ThisVirt-${VERSION}.dmg"
           (cd "$(dirname "$ZIP")" && shasum -a 256 "$(basename "$ZIP")" > "$(basename "$ZIP").sha256")
+          (cd "$(dirname "$DMG")" && shasum -a 256 "$(basename "$DMG")" > "$(basename "$DMG").sha256")
 
       - name: Create or update GitHub Release
         env:
@@ -45,10 +47,12 @@ jobs:
           VERSION="${TAG_NAME#v}"
           ZIP="build/release/ThisVirt-${VERSION}.zip"
           CHECKSUM="${ZIP}.sha256"
+          DMG="build/release/ThisVirt-${VERSION}.dmg"
+          DMG_CHECKSUM="${DMG}.sha256"
           if gh release view "$TAG_NAME" >/dev/null 2>&1; then
-            gh release upload "$TAG_NAME" "$ZIP" "$CHECKSUM" --clobber
+            gh release upload "$TAG_NAME" "$ZIP" "$CHECKSUM" "$DMG" "$DMG_CHECKSUM" --clobber
           else
-            gh release create "$TAG_NAME" "$ZIP" "$CHECKSUM" \
+            gh release create "$TAG_NAME" "$ZIP" "$CHECKSUM" "$DMG" "$DMG_CHECKSUM" \
               --title "ThisVirt $TAG_NAME" \
               --generate-notes \
               --verify-tag

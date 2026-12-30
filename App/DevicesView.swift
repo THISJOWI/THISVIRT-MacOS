@@ -118,23 +118,9 @@ struct DeviceManagerView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: DesignTokens.Spacing.s12) {
-                Text("Settings — \(record.name)")
-                    .font(.title2)
-                    .fontWeight(.semibold)
-                Spacer(minLength: 8)
-                VMStateLabel(state: state)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(DesignTokens.stateColor(state).opacity(0.10))
-                    .clipShape(Capsule())
-            }
-            .padding(.horizontal, DesignTokens.sheetPadding)
-            .padding(.top, DesignTokens.sheetPadding)
-
             runtimeContextBanner
                 .padding(.horizontal, DesignTokens.sheetPadding)
-                .padding(.top, DesignTokens.Spacing.s8)
+                .padding(.top, DesignTokens.sheetPadding)
 
             if let message = environment.deviceMessage {
                 InlineFeedback(level: .info, message: message)
@@ -144,14 +130,15 @@ struct DeviceManagerView: View {
 
             GeometryReader { geometry in
                 if geometry.size.width >= 640 {
-                    NavigationSplitView {
+                    HSplitView {
                         List(visibleCategories, id: \.self, selection: $category) { item in
                             sidebarRow(item)
                                 .tag(item)
                         }
-                        .navigationSplitViewColumnWidth(min: 170, ideal: 190, max: 210)
-                    } detail: {
+                        .listStyle(.sidebar)
+                        .frame(minWidth: 170, idealWidth: 190, maxWidth: 220)
                         categoryForm
+                            .frame(minWidth: 380)
                     }
                 } else {
                     VStack(alignment: .leading, spacing: DesignTokens.Spacing.s8) {
@@ -219,7 +206,12 @@ struct DeviceManagerView: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            Spacer(minLength: 0)
+            Spacer(minLength: 8)
+            VMStateLabel(state: state)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(DesignTokens.stateColor(state).opacity(0.10))
+                .clipShape(Capsule())
         }
         .padding(DesignTokens.Spacing.s8)
         .background(Color(nsColor: .controlBackgroundColor))
@@ -356,15 +348,25 @@ struct DeviceManagerView: View {
             }
             Menu("Attach Catalog ISO") {
                 ForEach(environment.isos) { iso in
-                    Button(iso.name) { attachISO(iso.id) }
+                    Button(iso.name) {
+                        if isRunning {
+                            changeLiveMedia {
+                                await environment.attachUSB(vmID: record.id, diskURL: URL(fileURLWithPath: iso.path), readOnly: true)
+                            }
+                        } else {
+                            attachISO(iso.id)
+                        }
+                    }
                         .disabled((desired.additionalISOs ?? []).contains(iso.id) || isBootISO(iso.id))
                 }
             }
             Button("Add ISO File…") { chooseISO() }
-            Text("Additional ISOs are read-only and attach at next boot. To connect media right now, use Live Devices.")
+            Text(isRunning
+                 ? "New ISOs connect immediately as temporary read-only USB media. Manage them in Live Devices."
+                 : "Additional ISOs are read-only and attach at next boot.")
                 .font(.caption).foregroundStyle(.secondary)
         } header: {
-            sectionHeader("ISO Images", decision: isRunning ? .restartRequired : nil)
+            sectionHeader("ISO Images", decision: isRunning ? .liveUpdate : nil)
         }
 
         windowsStorageSection
@@ -750,6 +752,13 @@ struct DeviceManagerView: View {
         panel.allowsMultipleSelection = true
         panel.allowedContentTypes = [UTType(filenameExtension: "iso") ?? .data]
         guard panel.runModal() == .OK else { return }
+        if isRunning {
+            let urls = panel.urls
+            changeLiveMedia {
+                for url in urls { await environment.attachUSB(vmID: record.id, diskURL: url, readOnly: true) }
+            }
+            return
+        }
         do {
             for url in panel.urls { attachISO(try environment.addISO(at: url).id) }
         } catch { environment.deviceMessage = error.localizedDescription }
