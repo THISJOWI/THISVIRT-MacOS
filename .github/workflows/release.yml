@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing release tag (for example v1.0.0)
+        description: Release tag (for example v1.0.0)
         required: true
         type: string
 
@@ -25,31 +25,24 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
-      - name: Check out release tag from Forgejo
+      - name: Select release source
         if: github.event_name == 'workflow_dispatch'
         env:
           TAG_NAME: ${{ inputs.tag }}
-          FORGEJO_REPOSITORY: ${{ vars.FORGEJO_REPOSITORY }}
-          FORGEJO_USERNAME: ${{ vars.FORGEJO_USERNAME }}
-          FORGEJO_TOKEN: ${{ secrets.FORGEJO_TOKEN }}
         run: |
           set -euo pipefail
-          if [[ "$TAG_NAME" != v* ]]; then
-            echo "Release tag must begin with v." >&2
+          if [[ "$TAG_NAME" != v* || "$TAG_NAME" == */* ]]; then
+            echo "Expected a release tag beginning with v, without slashes." >&2
             exit 1
           fi
           git check-ref-format "refs/tags/$TAG_NAME"
-          : "${FORGEJO_REPOSITORY:?Set FORGEJO_REPOSITORY to owner/repo}"
-          if [[ -n "$FORGEJO_TOKEN" ]]; then
-            USERNAME="${FORGEJO_USERNAME:-${FORGEJO_REPOSITORY%%/*}}"
-            AUTH=$(printf '%s' "$USERNAME:$FORGEJO_TOKEN" | base64 | tr -d '\n')
-            echo "::add-mask::$AUTH"
-            export GIT_CONFIG_COUNT=1
-            export GIT_CONFIG_KEY_0="http.https://git.thisjowi.com/.extraHeader"
-            export GIT_CONFIG_VALUE_0="Authorization: Basic $AUTH"
+          REMOTE_TAG=$(git ls-remote --tags origin "refs/tags/$TAG_NAME")
+          if [[ -n "$REMOTE_TAG" ]]; then
+            git fetch --no-tags origin "refs/tags/$TAG_NAME"
+            git checkout --detach FETCH_HEAD
+          else
+            echo "Tag does not exist on GitHub. Building the selected commit."
           fi
-          git fetch --no-tags "https://git.thisjowi.com/${FORGEJO_REPOSITORY}.git" "refs/tags/$TAG_NAME"
-          git checkout --detach FETCH_HEAD
 
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode_27.3.app
@@ -76,61 +69,7 @@ jobs:
           (cd "$(dirname "$ZIP")" && shasum -a 256 "$(basename "$ZIP")" > "$(basename "$ZIP").sha256")
           (cd "$(dirname "$DMG")" && shasum -a 256 "$(basename "$DMG")" > "$(basename "$DMG").sha256")
 
-      - name: Create or update Forgejo Release
-        env:
-          FORGEJO_TOKEN: ${{ secrets.FORGEJO_TOKEN }}
-          FORGEJO_REPOSITORY: ${{ vars.FORGEJO_REPOSITORY }}
-          TAG_NAME: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
-        run: |
-          python3 - <<'PY'
-          import json, os, subprocess, urllib.parse, urllib.request, urllib.error
-          from pathlib import Path
-
-          token = os.environ.get("FORGEJO_TOKEN", "")
-          repo = os.environ.get("FORGEJO_REPOSITORY", "")
-          tag = os.environ["TAG_NAME"]
-          if not token or len(repo.split("/")) != 2 or not all(repo.split("/")):
-              raise SystemExit("Set FORGEJO_TOKEN and FORGEJO_REPOSITORY (owner/repo).")
-          if not tag.startswith("v") or "/" in tag:
-              raise SystemExit("Expected a release tag beginning with v.")
-          version = tag[1:]
-          names = [f"ThisVirt-{version}.{ext}{suffix}" for ext in ("zip", "dmg") for suffix in ("", ".sha256")]
-          if any(not (Path("build/release") / name).is_file() for name in names):
-              raise SystemExit("Release files are missing. The selected tag must include the DMG packaging changes.")
-          repo_path = "/".join(urllib.parse.quote(part, safe="") for part in repo.split("/"))
-          base = f"https://git.thisjowi.com/api/v1/repos/{repo_path}/releases"
-          headers = {"Authorization": f"token {token}", "Accept": "application/json"}
-
-          def api(method, url, data=None):
-              body = json.dumps(data).encode() if data is not None else None
-              req = urllib.request.Request(url, data=body, method=method,
-                  headers={**headers, **({"Content-Type": "application/json"} if body else {})})
-              with urllib.request.urlopen(req) as response:
-                  raw = response.read()
-                  return json.loads(raw) if raw else None
-
-          try:
-              release = api("GET", base + "/tags/" + urllib.parse.quote(tag, safe=""))
-          except urllib.error.HTTPError as error:
-              if error.code != 404:
-                  raise
-              release = api("POST", base, {"tag_name": tag, "name": f"ThisVirt {tag}", "draft": False})
-          release_id = release["id"]
-          assets_url = f"{base}/{release_id}/assets"
-          existing = {asset["name"]: asset["id"] for asset in api("GET", assets_url)}
-          for name in names:
-              path = f"build/release/{name}"
-              if name in existing:
-                  api("DELETE", f"{assets_url}/{existing[name]}")
-              upload_url = assets_url + "?" + urllib.parse.urlencode({"name": name})
-              subprocess.run(["curl", "--fail", "--silent", "--show-error", "--request", "POST",
-                  "--header", f"Authorization: token {token}", "--form", f"attachment=@{path}",
-                  "--output", os.devnull, upload_url], check=True)
-              print(f"Uploaded {name}")
-          PY
-
       - name: Create or update GitHub Release
-        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG_NAME: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
@@ -146,5 +85,5 @@ jobs:
             gh release create "$TAG_NAME" "$ZIP" "$CHECKSUM" "$DMG" "$DMG_CHECKSUM" \
               --title "ThisVirt $TAG_NAME" \
               --generate-notes \
-              --verify-tag
+              --target "$(git rev-parse HEAD)"
           fi
