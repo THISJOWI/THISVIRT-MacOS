@@ -36,6 +36,7 @@ struct FaultInjectionRecoveryTests {
         let coordinator = VMCreationCoordinator(
             catalog: catalog,
             artifacts: ArtifactStore(efiFactory: efiFactory),
+            registry: try TestBackendSupport.makeRegistry(),
             libraryRoot: library
         )
         return (root, library, catalog, coordinator)

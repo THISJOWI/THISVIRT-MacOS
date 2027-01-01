@@ -679,7 +679,7 @@ struct CreationWizardView: View {
         }
         isValidating = true
         let attachments = environment.networkAttachments(for: draftDefinitionForAttachments())
-        issues = await coordinator.validate(request: request, networkAttachments: attachments ?? NetworkAttachmentSet())
+        issues = await coordinator.validate(request: request, networkAttachments: attachments ?? BackendAttachmentSet())
         isValidating = false
     }
 
@@ -695,7 +695,7 @@ struct CreationWizardView: View {
                 request,
                 progress: { value in Task { @MainActor in creationProgress = value } },
                 isCancelled: { cancelFlag.isCancelled },
-                networkAttachments: attachments ?? NetworkAttachmentSet()
+                networkAttachments: attachments ?? BackendAttachmentSet()
             )
             try environment.refresh()
             createdName = created.definition.name

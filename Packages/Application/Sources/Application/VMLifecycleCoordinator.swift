@@ -3,7 +3,6 @@ import Domain
 import Persistence
 import Activity
 import Storage
-import AppleBackend
 
 /// Commands accepted by the lifecycle layer (plan §12 lifecycle operation
 /// contract). `restart` gracefully shuts down and starts again; force stop is
@@ -92,16 +91,8 @@ public struct LifecycleSnapshot: Sendable, Equatable {
     }
 }
 
-/// Builds a backend runtime from a validated VZ configuration. Injected so
-/// tests can drive fake state transitions without Virtualization.framework.
-public typealias RuntimeFactory = @Sendable (
-    VMDefinition,
-    ResolvedArtifacts,
-    @escaping @Sendable (RuntimeEvent) -> Void
-) throws -> any VMRuntime
-
 /// Thread-safe bridge from backend delegate callbacks into a VM's serial
-/// runner actor (capability register #2: callbacks arrive on the VZ queue).
+/// runner actor (capability register #2: callbacks arrive on the backend queue).
 public final class LifecycleEventBridge: @unchecked Sendable {
     private let lock = NSLock()
     private var handler: (@Sendable (RuntimeEvent) -> Void)?
@@ -128,8 +119,7 @@ public final class LifecycleEventBridge: @unchecked Sendable {
 public actor VMLifecycleCoordinator {
     private let repository: VMRepository
     private let journal: OperationJournal
-    private let builder: VZConfigurationBuilder
-    private let makeRuntime: RuntimeFactory
+    private let registry: BackendRegistry
     private let onUpdate: @Sendable (LifecycleSnapshot, RuntimeEvent?) -> Void
     private let leaseCoordinator: OfflineLeaseCoordinator
     private var runners: [UUID: VMRunner] = [:]
@@ -137,31 +127,31 @@ public actor VMLifecycleCoordinator {
     public init(
         repository: VMRepository = VMRepository(),
         journal: OperationJournal,
-        builder: VZConfigurationBuilder = VZConfigurationBuilder(),
-        makeRuntime: @escaping RuntimeFactory,
+        registry: BackendRegistry,
         onUpdate: @escaping @Sendable (LifecycleSnapshot, RuntimeEvent?) -> Void,
         leaseCoordinator: OfflineLeaseCoordinator
     ) {
         self.repository = repository
         self.journal = journal
-        self.builder = builder
-        self.makeRuntime = makeRuntime
+        self.registry = registry
         self.onUpdate = onUpdate
         self.leaseCoordinator = leaseCoordinator
     }
 
-    /// Validates a manifest against its artifacts and constructs a VM runtime.
+    /// Validates a manifest against its artifacts and constructs a VM runtime
+    /// through the backend bound in the manifest (architecture plan §14).
     public func load(
         vmID: UUID,
         bundleRoot: URL,
         isoURL: URL?,
         additionalISOURLs: [URL] = [],
-        networkAttachments: NetworkAttachmentSet = NetworkAttachmentSet()
+        networkAttachments: BackendAttachmentSet = BackendAttachmentSet()
     ) async throws -> LifecycleSnapshot {
         let definition = try repository.load(bundleRoot: bundleRoot)
         guard definition.id == vmID else {
             throw LifecycleError.backend("Manifest ID does not match catalog ID.")
         }
+        let factory = try registry.factory(for: definition)
         let resolved = resolveVMArtifacts(
             definition: definition,
             layout: BundleLayout(root: bundleRoot),
@@ -169,7 +159,7 @@ public actor VMLifecycleCoordinator {
             additionalISOURLs: additionalISOURLs,
             networkAttachments: networkAttachments
         )
-        let issues = builder.validate(definition: definition, artifacts: resolved)
+        let issues = factory.validate(definition: definition, artifacts: resolved)
             .filter { $0.severity == .error && $0.field != "backend.entitlement" }
         guard issues.isEmpty else {
             throw LifecycleError.validationFailed(issues)
@@ -194,7 +184,7 @@ public actor VMLifecycleCoordinator {
         let runner = try await VMRunner.make(
             vmID: vmID,
             manifestRevision: definition.revision,
-            makeRuntime: { _ in try self.makeRuntime(definition, resolved, bridge.emit) },
+            makeRuntime: { _ in try factory.makeRuntime(definition: definition, artifacts: resolved, onEvent: bridge.emit) },
             bridge: bridge,
             journal: journal,
             onUpdate: onUpdate
@@ -251,12 +241,14 @@ public actor VMLifecycleCoordinator {
     }
 
     /// Console attachment for a loaded VM, if its backend supports a view.
-    public func consoleAttachment(vmID: UUID) async -> (any ConsoleAttachable)? {
+    public func consoleAttachment(vmID: UUID) async -> (any VMConsoleAttachment)? {
         runners[vmID]?.consoleAttachment
     }
 
-    public func windowsConsole(vmID: UUID) async -> WindowsQEMU? {
-        await runners[vmID]?.windowsConsole
+    /// Console monitor capability for backends driven by text commands.
+    /// Exposed opaquely so Application stays independent of concrete backends.
+    public func consoleCommands(vmID: UUID) async -> (any GuestConsoleCommanding)? {
+        await runners[vmID]?.consoleCommands
     }
 
     /// Live device runtime for a loaded VM, if its backend supports it.
@@ -275,8 +267,8 @@ public actor VMLifecycleCoordinator {
 private actor VMRunner {
     let vmID: UUID
     private let runtime: any VMRuntime
-    let consoleAttachment: (any ConsoleAttachable)?
-    var windowsConsole: WindowsQEMU? { runtime as? WindowsQEMU }
+    let consoleAttachment: (any VMConsoleAttachment)?
+    var consoleCommands: (any GuestConsoleCommanding)? { runtime as? any GuestConsoleCommanding }
     let deviceRuntime: (any DeviceRuntime)?
     let checkpointRuntime: (any CheckpointRuntime)?
     /// Revision of the manifest that built this runtime, used to detect staged
@@ -302,7 +294,7 @@ private actor VMRunner {
             vmID: vmID,
             manifestRevision: manifestRevision,
             runtime: runtime,
-            consoleAttachment: runtime as? any ConsoleAttachable,
+            consoleAttachment: runtime as? any VMConsoleAttachment,
             deviceRuntime: runtime as? any DeviceRuntime,
             checkpointRuntime: runtime as? any CheckpointRuntime,
             journal: journal,
@@ -317,7 +309,7 @@ private actor VMRunner {
         vmID: UUID,
         manifestRevision: Int,
         runtime: any VMRuntime,
-        consoleAttachment: (any ConsoleAttachable)?,
+        consoleAttachment: (any VMConsoleAttachment)?,
         deviceRuntime: (any DeviceRuntime)?,
         checkpointRuntime: (any CheckpointRuntime)?,
         journal: OperationJournal,

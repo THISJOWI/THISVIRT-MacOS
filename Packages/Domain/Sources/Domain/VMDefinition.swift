@@ -40,13 +40,23 @@ public struct VMDefinition: Codable, Identifiable, Equatable, Sendable {
     /// sharing disabled. Currently applied to Linux guests only
     /// (`docs/THISVIRT-portapapeles.md`).
     public var sharesClipboard: Bool?
+    /// Stable execution backend bound to this VM (architecture plan §14).
+    /// Optional so pre-v3 manifests decode and route through the legacy guest
+    /// path; migrations and new manifests always write it explicitly.
+    public var backendID: BackendIdentifier?
 
     /// Effective clipboard-sharing state: off unless explicitly enabled.
     public var isClipboardSharingEnabled: Bool { sharesClipboard == true }
 
-    /// Current manifest schema written by this build (v2 adds explicit NIC
-    /// model and selection policy while preserving VirtIO for legacy manifests).
-    public static let currentSchemaVersion = 2
+    /// Backend used to execute this VM, resolving legacy manifests by guest
+    /// kind (architecture plan §14 "Evolution").
+    public var effectiveBackendID: BackendIdentifier {
+        backendID ?? .legacy(for: guest.kind)
+    }
+
+    /// Current manifest schema written by this build (v3 adds an explicit
+    /// backend identifier; v2 added NIC model and selection policy).
+    public static let currentSchemaVersion = 3
 
     public init(
         id: UUID = UUID(),
@@ -62,7 +72,8 @@ public struct VMDefinition: Codable, Identifiable, Equatable, Sendable {
         additionalISOs: [UUID]? = nil,
         adapters: [NetworkAdapter] = [],
         shares: [DirectoryShare] = [],
-        sharesClipboard: Bool? = nil
+        sharesClipboard: Bool? = nil,
+        backendID: BackendIdentifier? = nil
     ) {
         self.id = id
         self.schemaVersion = schemaVersion
@@ -78,6 +89,7 @@ public struct VMDefinition: Codable, Identifiable, Equatable, Sendable {
         self.adapters = adapters
         self.shares = shares
         self.sharesClipboard = sharesClipboard
+        self.backendID = backendID ?? .legacy(for: guest.kind)
     }
 }
 

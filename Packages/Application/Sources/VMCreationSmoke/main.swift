@@ -43,7 +43,14 @@ struct VMCreationSmoke {
         try fileManager.createDirectory(at: options.library, withIntermediateDirectories: true)
         let catalogDir = options.library.appendingPathComponent(".catalog")
         let catalog = try CatalogStore(directory: catalogDir)
-        let coordinator = VMCreationCoordinator(catalog: catalog, libraryRoot: options.library)
+        let registry = BackendRegistry()
+        try registry.register(VZBackendFactory())
+        let coordinator = VMCreationCoordinator(
+            catalog: catalog,
+            artifacts: ArtifactStore(efiFactory: VZEFIVariableStoreFactory()),
+            registry: registry,
+            libraryRoot: options.library
+        )
         let isoURL = URL(fileURLWithPath: options.iso).standardizedFileURL
 
         log("host: \(ProcessInfo.processInfo.operatingSystemVersionString)")
@@ -84,7 +91,7 @@ struct VMCreationSmoke {
             definition: created.definition,
             layout: created.layout
         )
-        let isoConfig = try coordinator.builder.build(
+        let isoConfig = try VZConfigurationBuilder().build(
             definition: created.definition,
             artifacts: isoArtifacts
         )
@@ -101,13 +108,7 @@ struct VMCreationSmoke {
         let leaseCoordinator = OfflineLeaseCoordinator()
         let lifecycle = VMLifecycleCoordinator(
             journal: coordinator.journal,
-            makeRuntime: { definition, artifacts, onEvent in
-                let configuration = try VZConfigurationBuilder().build(
-                    definition: definition,
-                    artifacts: artifacts
-                )
-                return VZMachine(configuration: configuration, onEvent: onEvent)
-            },
+            registry: registry,
             onUpdate: { snapshot, event in
                 if let event { log("delegate: \(describe(event))") }
                 log("observed: \(snapshot.state.rawValue) (desired \(snapshot.desiredState.rawValue))")
@@ -159,7 +160,7 @@ struct VMCreationSmoke {
         }
 
         // Phase 5 console view / focus / resize evidence on a real host.
-        if let attachment = await lifecycle.consoleAttachment(vmID: created.definition.id) {
+        if let attachment = await lifecycle.consoleAttachment(vmID: created.definition.id) as? any ConsoleAttachable {
             await MainActor.run {
                 let view = VZVirtualMachineView(frame: NSRect(x: 0, y: 0, width: 1024, height: 768))
                 attachment.configureConsoleView(
@@ -221,13 +222,13 @@ struct VMCreationSmoke {
         let diskDefinition = try coordinator.completeInstallation(vmID: created.definition.id)
         log("completeInstallation: boot.source = disk, revision \(diskDefinition.revision)")
         let diskArtifacts = coordinator.resolveArtifacts(definition: diskDefinition, layout: created.layout)
-        let diskIssues = coordinator.builder.validate(definition: diskDefinition, artifacts: diskArtifacts)
+        let diskIssues = VZConfigurationBuilder().validate(definition: diskDefinition, artifacts: diskArtifacts)
             .filter { $0.severity == .error }
         guard diskIssues.isEmpty else {
             log("disk boot validation FAILED: \(diskIssues.map { "\($0.field): \($0.message)" })")
             return 3
         }
-        let diskConfig = try coordinator.builder.build(definition: diskDefinition, artifacts: diskArtifacts)
+        let diskConfig = try VZConfigurationBuilder().build(definition: diskDefinition, artifacts: diskArtifacts)
         try diskConfig.validate()
         log("VZ validate (disk boot): OK")
 
@@ -278,7 +279,7 @@ struct VMCreationSmoke {
         log("storage import: \(imported.bundlePath), disks \(try importedCatalog.disks().count)")
         let importedLayout = BundleLayout(root: importedLibrary.appendingPathComponent(imported.bundlePath))
         let importedDef = try VMRepository().load(bundleRoot: importedLayout.root)
-        let importedConfig = try coordinator.builder.build(
+        let importedConfig = try VZConfigurationBuilder().build(
             definition: importedDef,
             artifacts: resolveVMArtifacts(definition: importedDef, layout: importedLayout, isoURL: isoURL)
         )
@@ -303,15 +304,15 @@ struct VMCreationSmoke {
             definition: vmnetDefinition,
             layout: created.layout,
             isoURL: nil,
-            networkAttachments: NetworkAttachmentSet([vmnetAdapter.id: vmnetHandle.makeAttachment()])
+            networkAttachments: NetworkAttachmentSet([vmnetAdapter.id: vmnetHandle.makeAttachment()]).backendAttachments()
         )
-        let vmnetIssues = coordinator.builder.validate(definition: vmnetDefinition, artifacts: vmnetArtifacts)
+        let vmnetIssues = VZConfigurationBuilder().validate(definition: vmnetDefinition, artifacts: vmnetArtifacts)
             .filter { $0.severity == .error }
         guard vmnetIssues.isEmpty else {
             log("vmnet validation FAILED: \(vmnetIssues.map { "\($0.field): \($0.message)" })")
             return 4
         }
-        let vmnetConfig = try coordinator.builder.build(definition: vmnetDefinition, artifacts: vmnetArtifacts)
+        let vmnetConfig = try VZConfigurationBuilder().build(definition: vmnetDefinition, artifacts: vmnetArtifacts)
         try vmnetConfig.validate()
         log("VZ validate (vmnet attachment): OK")
 

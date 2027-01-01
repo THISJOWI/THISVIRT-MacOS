@@ -85,7 +85,24 @@ public struct ManifestMigrator: Sendable {
         manifest["adapters"] = adapters
     }
 
-    public static let standard: [Migration] = [legacyDraftToVersion1, version1ToVersion2]
+    /// Version 2 manifests used the guest kind to select the runtime. Pin the
+    /// explicit backend identifier so an installed VM keeps its engine even if
+    /// the guest profile or default backend changes later (architecture plan
+    /// §14 "Evolution").
+    public static let version2ToVersion3 = Migration(from: 2, to: 3) { manifest in
+        manifest["schemaVersion"] = 3
+        if manifest["backendID"] == nil {
+            let guest = manifest["guest"] as? [String: Any]
+            let kind = guest?["kind"] as? String ?? ""
+            manifest["backendID"] = (kind == GuestKind.windows.rawValue
+                ? BackendIdentifier.qemuLegacy
+                : BackendIdentifier.vz).rawValue
+        }
+    }
+
+    public static let standard: [Migration] = [
+        legacyDraftToVersion1, version1ToVersion2, version2ToVersion3
+    ]
 
     public var migrations: [Migration]
 

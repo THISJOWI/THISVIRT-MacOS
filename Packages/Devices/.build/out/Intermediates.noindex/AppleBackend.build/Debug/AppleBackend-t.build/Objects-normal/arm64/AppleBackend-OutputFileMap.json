@@ -16,6 +16,16 @@
     "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/AppleBackend.swiftdeps",
     "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/AppleBackend~partial.swiftmodule"
   },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Sources/AppleBackend/BackendFactories.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/BackendFactories.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/BackendFactories.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/BackendFactories.dia",
+    "index-unit-output-path" : "/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/BackendFactories.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/BackendFactories.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/BackendFactories.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/BackendFactories.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/BackendFactories~partial.swiftmodule"
+  },
   "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Sources/AppleBackend/ConsoleDisplaySizing.swift" : {
     "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/ConsoleDisplaySizing.swiftconstvalues",
     "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Devices/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackend-t.build/Objects-normal/arm64/ConsoleDisplaySizing.d",

@@ -29,7 +29,6 @@ let package = Package(
                 .product(name: "Persistence", package: "Persistence"),
                 .product(name: "Activity", package: "Activity"),
                 .product(name: "Storage", package: "Storage"),
-                .product(name: "AppleBackend", package: "AppleBackend"),
                 .product(name: "Installation", package: "Installation"),
                 .product(name: "Networking", package: "Networking")
             ]

@@ -100,6 +100,8 @@ struct VMRepositoryTests {
         #expect(loaded.shares.isEmpty)
         #expect(loaded.disks.count == 1)
         #expect(loaded.sharesClipboard == nil)
+        #expect(loaded.backendID == .vz)
+        #expect(loaded.effectiveBackendID == .vz)
     }
 
     @Test("A version 1 manifest migrates to explicit VirtIO NIC models")
@@ -132,8 +134,41 @@ struct VMRepositoryTests {
         #expect(loaded.adapters[0].effectiveNICModel == .virtio)
         #expect(loaded.adapters[0].selectionPolicy == .manual)
         #expect(loaded.adapters[0].macAddress == "02:11:22:33:44:55")
+        #expect(loaded.backendID == .qemuLegacy)
+        #expect(loaded.effectiveBackendID == .qemuLegacy)
 
         // Re-saving and reloading preserves the explicit model.
+        try repository.save(loaded, bundleRoot: bundle)
+        #expect(try repository.load(bundleRoot: bundle) == loaded)
+    }
+
+    @Test("Migration pins an explicit backend ID without changing bound engines")
+    func migratesExplicitBackendID() throws {
+        let bundle = try makeBundle()
+        defer { try? FileManager.default.removeItem(at: bundle) }
+        let manifest: [String: Any] = [
+            "id": UUID().uuidString,
+            "schemaVersion": 2,
+            "revision": 7,
+            "name": "Custom Engine VM",
+            "notes": "",
+            "guest": ["kind": "linux", "label": "Linux", "architecture": "arm64"],
+            "cpuCount": 2,
+            "memoryBytes": 2_147_483_648,
+            "boot": ["source": "disk"],
+            "disks": [],
+            "adapters": [],
+            "shares": [],
+            "backendID": BackendIdentifier.thisVirtVMM.rawValue
+        ]
+        try JSONSerialization.data(withJSONObject: manifest)
+            .write(to: bundle.appendingPathComponent(VMRepository.manifestFileName))
+
+        let loaded = try repository.load(bundleRoot: bundle)
+        #expect(loaded.schemaVersion == 3)
+        #expect(loaded.backendID == .thisVirtVMM)
+        #expect(loaded.effectiveBackendID == .thisVirtVMM)
+
         try repository.save(loaded, bundleRoot: bundle)
         #expect(try repository.load(bundleRoot: bundle) == loaded)
     }

@@ -3,6 +3,7 @@ import Virtualization
 import Testing
 import Domain
 import Persistence
+import AppleBackend
 @testable import Networking
 
 /// Networking capability and catalog tests (plan §18 Phase 7 gate).
@@ -35,7 +36,7 @@ struct NetworkRegistryTests {
         )
         if let interfaceName {
             let attachments = try registry.attachments(for: definition)
-            #expect(attachments[adapterID] is VZBridgedNetworkDeviceAttachment)
+            #expect(attachments.vzAttachment(for: adapterID) is VZBridgedNetworkDeviceAttachment)
         } else {
             #expect(throws: NetworkingError.bridgedInterfaceUnavailable("")) {
                 try registry.attachments(for: definition)

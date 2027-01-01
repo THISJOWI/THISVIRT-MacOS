@@ -26,6 +26,16 @@
     "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackendTests-p.build/Objects-normal/arm64/AppleBackendSmokeTests.swiftdeps",
     "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackendTests-p.build/Objects-normal/arm64/AppleBackendSmokeTests~partial.swiftmodule"
   },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Tests/AppleBackendTests/BackendFactoryTests.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackendTests-p.build/Objects-normal/arm64/BackendFactoryTests.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackendTests-p.build/Objects-normal/arm64/BackendFactoryTests.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackendTests-p.build/Objects-normal/arm64/BackendFactoryTests.dia",
+    "index-unit-output-path" : "/AppleBackend.build/Debug/AppleBackendTests-p.build/Objects-normal/arm64/BackendFactoryTests.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackendTests-p.build/Objects-normal/arm64/BackendFactoryTests.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackendTests-p.build/Objects-normal/arm64/BackendFactoryTests.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackendTests-p.build/Objects-normal/arm64/BackendFactoryTests.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackendTests-p.build/Objects-normal/arm64/BackendFactoryTests~partial.swiftmodule"
+  },
   "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/Tests/AppleBackendTests/VZCapabilityProviderTests.swift" : {
     "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackendTests-p.build/Objects-normal/arm64/VZCapabilityProviderTests.swiftconstvalues",
     "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/AppleBackend/.build/out/Intermediates.noindex/AppleBackend.build/Debug/AppleBackendTests-p.build/Objects-normal/arm64/VZCapabilityProviderTests.d",

@@ -3,5 +3,6 @@
 /Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/Tests/ApplicationTests/DeviceChangeCoordinatorTests.swift
 /Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/Tests/ApplicationTests/FaultInjectionRecoveryTests.swift
 /Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/Tests/ApplicationTests/StorageServiceTests.swift
+/Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/Tests/ApplicationTests/TestBackendSupport.swift
 /Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/Tests/ApplicationTests/VMCreationCoordinatorTests.swift
 /Users/joel/Workspace/projects/thisvirt/macos/Packages/Application/Tests/ApplicationTests/VMLifecycleCoordinatorTests.swift

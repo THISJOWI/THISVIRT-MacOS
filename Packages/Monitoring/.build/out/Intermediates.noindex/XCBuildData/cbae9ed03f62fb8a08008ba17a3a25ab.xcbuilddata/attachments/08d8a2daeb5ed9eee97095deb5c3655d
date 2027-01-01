@@ -1,0 +1,13 @@
+/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/Sources/Domain/BackendIdentifier.swift
+/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/Sources/Domain/BackendRegistry.swift
+/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/Sources/Domain/Capability.swift
+/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/Sources/Domain/CheckpointRuntime.swift
+/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/Sources/Domain/DeviceRuntime.swift
+/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/Sources/Domain/GuestConsoleCommanding.swift
+/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/Sources/Domain/HardwareCatalog.swift
+/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/Sources/Domain/ResolvedArtifacts.swift
+/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/Sources/Domain/RuntimeState.swift
+/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/Sources/Domain/VMConsoleAttachment.swift
+/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/Sources/Domain/VMDefinition.swift
+/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/Sources/Domain/VMRuntime.swift
+/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/Sources/Domain/Validation.swift

@@ -128,7 +128,7 @@ public struct NetworkRegistry: Sendable {
     public func attachments(
         for definition: VMDefinition,
         handles: [UUID: VmnetNetworkHandle] = [:]
-    ) throws -> NetworkAttachmentSet {
+    ) throws -> BackendAttachmentSet {
         let catalog = try store.networks()
         var attachments: [UUID: VZNetworkDeviceAttachment] = [:]
         for adapter in definition.adapters {
@@ -153,6 +153,6 @@ public struct NetworkRegistry: Sendable {
                 attachments[adapter.id] = handle.makeAttachment()
             }
         }
-        return NetworkAttachmentSet(attachments)
+        return NetworkAttachmentSet(attachments).backendAttachments()
     }
 }

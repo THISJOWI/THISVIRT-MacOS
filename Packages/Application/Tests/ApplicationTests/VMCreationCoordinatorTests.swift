@@ -23,6 +23,7 @@ struct VMCreationCoordinatorTests {
         let root: URL
         let libraryRoot: URL
         let catalog: CatalogStore
+        let registry: BackendRegistry
         let coordinator: VMCreationCoordinator
 
         init(efiFactory: (any EFIVariableStoreCreating)? = nil) throws {
@@ -30,10 +31,12 @@ struct VMCreationCoordinatorTests {
                 .appendingPathComponent("thisvirt-creation-test-\(UUID().uuidString)")
             libraryRoot = root.appendingPathComponent("Library")
             catalog = try CatalogStore(directory: root.appendingPathComponent("Catalog"))
-            let artifacts = ArtifactStore(efiFactory: efiFactory ?? VZEFIVariableStoreFactory())
+            registry = try TestBackendSupport.makeRegistry()
+            let artifacts = ArtifactStore(efiFactory: efiFactory ?? FileEFIStore())
             coordinator = VMCreationCoordinator(
                 catalog: catalog,
                 artifacts: artifacts,
+                registry: registry,
                 libraryRoot: libraryRoot
             )
         }
@@ -91,7 +94,7 @@ struct VMCreationCoordinatorTests {
         )
         #expect(resolved.bootISOURL == request.isoURL)
         #expect(resolved.diskURLs[loaded.disks[0].diskID] == disk)
-        let issues = context.coordinator.builder.validate(definition: loaded, artifacts: resolved)
+        let issues = try context.registry.factory(for: loaded).validate(definition: loaded, artifacts: resolved)
             .filter { $0.severity == .error && $0.field != "backend.entitlement" }
         #expect(issues.isEmpty)
     }
@@ -187,7 +190,8 @@ struct VMCreationCoordinatorTests {
         )
         let coordinator = VMCreationCoordinator(
             catalog: context.catalog,
-            artifacts: ArtifactStore(efiFactory: VZEFIVariableStoreFactory()),
+            artifacts: ArtifactStore(efiFactory: FileEFIStore()),
+            registry: try TestBackendSupport.makeRegistry(),
             libraryRoot: context.libraryRoot,
             driverManager: drivers
         )
@@ -227,7 +231,8 @@ struct VMCreationCoordinatorTests {
         )
         let coordinator = VMCreationCoordinator(
             catalog: context.catalog,
-            artifacts: ArtifactStore(efiFactory: VZEFIVariableStoreFactory()),
+            artifacts: ArtifactStore(efiFactory: FileEFIStore()),
+            registry: try TestBackendSupport.makeRegistry(),
             libraryRoot: context.libraryRoot,
             driverManager: drivers
         )
@@ -236,6 +241,21 @@ struct VMCreationCoordinatorTests {
         let issues = await coordinator.validate(request: request)
         #expect(issues.contains { $0.field == "additionalISOs" && $0.severity == .warning })
         #expect(!issues.contains { $0.severity == .error })
+    }
+
+    @Test("Creation preflight reports an unregistered backend explicitly")
+    func unregisteredBackendReported() async throws {
+        let context = try Context()
+        defer { context.cleanup() }
+        let coordinator = VMCreationCoordinator(
+            catalog: context.catalog,
+            artifacts: ArtifactStore(efiFactory: FileEFIStore()),
+            registry: BackendRegistry(),
+            libraryRoot: context.libraryRoot
+        )
+
+        let issues = await coordinator.validate(request: try context.request())
+        #expect(issues.contains { $0.field == "backendID" && $0.severity == .error })
     }
 
     @Test("Completing installation switches boot source from ISO to disk")

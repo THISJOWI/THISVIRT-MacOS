@@ -180,7 +180,7 @@ final class AppEnvironment {
             consoleFullScreen.send(chord)
         } else if let id = selectedVMID {
             Task {
-                if let windows = await lifecycle?.windowsConsole(vmID: id) {
+                if let windows = await lifecycle?.consoleCommands(vmID: id) as? WindowsQEMU {
                     try? windows.command("sendkey " + chord.qemuKeys)
                 } else {
                     consoleFocus.send(chord)
@@ -190,6 +190,9 @@ final class AppEnvironment {
     }
     let leaseCoordinator = OfflineLeaseCoordinator()
     let installation: MacOSInstallationCoordinator
+    /// Backend factories are registered at the composition edge; Application
+    /// and Domain depend only on the registry contract (architecture §14).
+    let backendRegistry = BackendRegistry()
     let capabilityProvider = VZCapabilityProvider()
     let hardwareCompatibility = HardwareCompatibilityManager()
     let guestToolsManager = GuestToolsManager()
@@ -254,24 +257,19 @@ final class AppEnvironment {
             let drivers = VirtIODriverManager(catalog: driverCatalog)
             self.driverISOManager = driverCatalog
             self.driverManager = drivers
+            try backendRegistry.register(VZBackendFactory())
+            try backendRegistry.register(QemuLegacyBackendFactory())
             let coordinator = VMCreationCoordinator(
                 catalog: catalog,
+                artifacts: ArtifactStore(efiFactory: VZEFIVariableStoreFactory()),
+                registry: backendRegistry,
                 installation: installation,
                 libraryRoot: libraryRoot,
                 driverManager: drivers
             )
             let lifecycle = VMLifecycleCoordinator(
                 journal: OperationJournal(catalog: catalog),
-                makeRuntime: { definition, artifacts, onEvent in
-                    if definition.guest.kind == .windows {
-                        return WindowsQEMU(definition: definition, artifacts: artifacts, event: onEvent)
-                    }
-                    let configuration = try VZConfigurationBuilder().build(
-                        definition: definition,
-                        artifacts: artifacts
-                    )
-                    return VZMachine(configuration: configuration, onEvent: onEvent)
-                },
+                registry: backendRegistry,
                 onUpdate: { snapshot, event in
                     Task { @MainActor in lifecycleStore.apply(snapshot, event: event) }
                 },
@@ -334,7 +332,13 @@ final class AppEnvironment {
             self.driverManager = nil
             self.setupError = error.localizedDescription
         }
-        capabilityReports = capabilityProvider.reports()
+        capabilityReports = capabilityProvider.reports() + [
+            CapabilityReport(
+                id: "backend.registry",
+                level: .supported,
+                reason: "Registered backends: " + backendRegistry.registeredIDs.map(\.rawValue).joined(separator: ", ")
+            )
+        ]
     }
 
     func refresh() throws {
@@ -491,7 +495,7 @@ final class AppEnvironment {
                 bundleRoot: root,
                 isoURL: isoURL,
                 additionalISOURLs: extraURLs,
-                networkAttachments: attachments ?? NetworkAttachmentSet()
+                networkAttachments: attachments ?? BackendAttachmentSet()
             )
             lifecycleMessage = nil
         } catch {
@@ -505,7 +509,7 @@ final class AppEnvironment {
     /// masked to nil (finding F21). Returns nil only when there is no
     /// definition or registry; otherwise the error is stored in
     /// `networkMessage`.
-    func networkAttachments(for definition: VMDefinition?) -> NetworkAttachmentSet? {
+    func networkAttachments(for definition: VMDefinition?) -> BackendAttachmentSet? {
         guard let networkRegistry, let definition else { return nil }
         do {
             return try networkRegistry.attachments(for: definition, handles: vmnetHandles)
@@ -546,12 +550,12 @@ final class AppEnvironment {
     /// Opens a dedicated full-screen window showing only the VM console, with
     /// keyboard focus captured for the guest.
     func openConsoleFullScreen(vmID: UUID, capturesSystemKeys: Bool = true) async {
-        if let windows = await lifecycle?.windowsConsole(vmID: vmID) {
+        if let windows = await lifecycle?.consoleCommands(vmID: vmID) as? WindowsQEMU {
             let name = (try? catalog?.vm(id: vmID))?.name ?? "Virtual Machine"
             consoleFullScreen.openWindows(runtime: windows, vmID: vmID, title: name, zoom: qemuConsoleZoom, environment: self)
             return
         }
-        guard let attachment = await lifecycle?.consoleAttachment(vmID: vmID) else {
+        guard let attachment = await lifecycle?.consoleAttachment(vmID: vmID) as? any ConsoleAttachable else {
             lifecycleMessage = "Console is not available for this VM. Load the VM first."
             return
         }

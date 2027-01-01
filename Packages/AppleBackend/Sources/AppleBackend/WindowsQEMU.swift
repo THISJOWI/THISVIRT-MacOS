@@ -10,7 +10,7 @@ public struct QEMUError: LocalizedError, Sendable {
 /// Windows runs with HVF and the guest-visible hardware recorded in the
 /// manifest (NVMe or VirtIO Block; the selected QEMU NIC model). The monitor is
 /// connected only to the child process's pipes; no listening port is opened.
-public final class WindowsQEMU: VMRuntime, @unchecked Sendable {
+public final class WindowsQEMU: VMRuntime, GuestConsoleCommanding, @unchecked Sendable {
     private let lock = NSLock()
     private let definition: VMDefinition
     private let artifacts: ResolvedArtifacts
@@ -296,7 +296,7 @@ extension WindowsQEMU: DeviceRuntime {
     }
     public func detachUSBMassStorage(uuid: UUID) async throws { try await detachMedia(uuid) }
     public func attachedUSBDevices() async -> [UUID] { lock.withLock { Array(hotDevices.keys) } }
-    public func updateNetworkAttachments(_ adapters: [NetworkAdapter], attachments: NetworkAttachmentSet) async throws {
+    public func updateNetworkAttachments(_ adapters: [NetworkAdapter], attachments: BackendAttachmentSet) async throws {
         let previous = lock.withLock { activeAdapters }
         // The virt machine's root PCIe bus does not support hot-plugging
         // endpoints without preconfigured root ports. Apply additions at boot.

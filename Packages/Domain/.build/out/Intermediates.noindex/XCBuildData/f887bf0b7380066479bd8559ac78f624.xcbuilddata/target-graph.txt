@@ -1,7 +1,0 @@
-Target dependency graph (3 targets)
-Target 'AllExcludingTests' in project 'Aggregate'
-➜ Explicit dependency on target 'Domain-product' in project 'Domain'
-➜ Explicit dependency on target 'Domain' in project 'Domain'
-Target 'Domain-product' in project 'Domain'
-➜ Explicit dependency on target 'Domain' in project 'Domain'
-Target 'Domain' in project 'Domain' (no dependencies)

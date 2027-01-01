@@ -6,7 +6,7 @@ import os
 /// Console view attachment seam (plan §8 Console: "Platform view bridge").
 /// Keeping it a protocol lets the application and console packages bind a
 /// `VZVirtualMachineView` without handling `VZVirtualMachine` directly.
-public protocol ConsoleAttachable: AnyObject, Sendable {
+public protocol ConsoleAttachable: VMConsoleAttachment {
     /// Attaches the view to this VM. `automaticallyReconfiguresDisplay` requests
     /// the app's serialized resize policy (`setConsoleDisplaySize`); the native
     /// `VZVirtualMachineView.automaticallyReconfiguresDisplay` property is NOT

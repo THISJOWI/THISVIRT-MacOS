@@ -3,7 +3,6 @@ import Domain
 import Persistence
 import Activity
 import Storage
-import AppleBackend
 import Installation
 
 /// User-provided parameters for creating a new VM bundle (plan §3 VM-01,
@@ -93,7 +92,8 @@ public final class VMCreationCoordinator: Sendable {
     public let catalog: CatalogStore
     public let journal: OperationJournal
     public let artifacts: ArtifactStore
-    public let builder: VZConfigurationBuilder
+    /// Backend registry used to validate a draft against its bound engine.
+    public let registry: BackendRegistry
     public let installation: MacOSInstallationCoordinator
     public let isoCatalog: ISOCatalog
     public let compatibilityManager: HardwareCompatibilityManager
@@ -106,7 +106,7 @@ public final class VMCreationCoordinator: Sendable {
         catalog: CatalogStore,
         journal: OperationJournal? = nil,
         artifacts: ArtifactStore? = nil,
-        builder: VZConfigurationBuilder = VZConfigurationBuilder(),
+        registry: BackendRegistry = BackendRegistry(),
         installation: MacOSInstallationCoordinator = MacOSInstallationCoordinator(),
         libraryRoot: URL? = nil,
         driverManager: VirtIODriverManager? = nil,
@@ -115,8 +115,8 @@ public final class VMCreationCoordinator: Sendable {
         self.repository = repository
         self.catalog = catalog
         self.journal = journal ?? OperationJournal(catalog: catalog)
-        self.artifacts = artifacts ?? ArtifactStore(efiFactory: VZEFIVariableStoreFactory())
-        self.builder = builder
+        self.artifacts = artifacts ?? ArtifactStore()
+        self.registry = registry
         self.installation = installation
         self.libraryRoot = libraryRoot
         self.isoCatalog = ISOCatalog(store: catalog, libraryRoot: libraryRoot)
@@ -127,7 +127,7 @@ public final class VMCreationCoordinator: Sendable {
     /// Preflight validation for the creation wizard's review step.
     public func validate(
         request: CreationRequest,
-        networkAttachments: NetworkAttachmentSet = NetworkAttachmentSet()
+        networkAttachments: BackendAttachmentSet = BackendAttachmentSet()
     ) async -> [ValidationIssue] {
         var issues = draftDefinition(from: request).validationIssues()
         if request.diskCount < 1 {
@@ -191,6 +191,14 @@ public final class VMCreationCoordinator: Sendable {
                 ))
             }
         }
+        do {
+            _ = try registry.factory(for: draftDefinition(from: request))
+        } catch {
+            issues.append(ValidationIssue(
+                field: "backendID",
+                message: String(describing: error)
+            ))
+        }
         return issues
     }
 
@@ -201,7 +209,7 @@ public final class VMCreationCoordinator: Sendable {
         _ request: CreationRequest,
         progress: (@Sendable (Double) -> Void)? = nil,
         isCancelled: (@Sendable () -> Bool)? = nil,
-        networkAttachments: NetworkAttachmentSet = NetworkAttachmentSet()
+        networkAttachments: BackendAttachmentSet = BackendAttachmentSet()
     ) async throws -> CreatedVM {
         let preflight = await validate(request: request, networkAttachments: networkAttachments)
         let errors = preflight.filter { $0.severity == .error }
@@ -266,7 +274,8 @@ public final class VMCreationCoordinator: Sendable {
                 layout: layout,
                 networkAttachments: networkAttachments
             )
-            let backendIssues = builder.validate(definition: finalDefinition, artifacts: resolved)
+            let backendFactory = try registry.factory(for: finalDefinition)
+            let backendIssues = backendFactory.validate(definition: finalDefinition, artifacts: resolved)
                 .filter { $0.severity == .error && $0.field != "backend.entitlement" }
             guard backendIssues.isEmpty else {
                 throw CreationError.validationFailed(backendIssues)
@@ -364,7 +373,7 @@ public final class VMCreationCoordinator: Sendable {
     public func resolveArtifacts(
         definition: VMDefinition,
         layout: BundleLayout,
-        networkAttachments: NetworkAttachmentSet = NetworkAttachmentSet()
+        networkAttachments: BackendAttachmentSet = BackendAttachmentSet()
     ) -> ResolvedArtifacts {
         var isoURL: URL?
         if case .iso(let isoID) = definition.boot.source,

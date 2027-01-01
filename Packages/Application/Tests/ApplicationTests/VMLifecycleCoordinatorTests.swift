@@ -8,6 +8,26 @@ import Storage
 import AppleBackend
 @testable import Application
 
+/// Registry factory that injects the fake runtime without Virtualization.framework.
+private final class FakeBackendFactory: BackendFactory, @unchecked Sendable {
+    let id = BackendIdentifier.vz
+    private let onMake: @Sendable (@escaping @Sendable (RuntimeEvent) -> Void) -> any VMRuntime
+
+    init(onMake: @escaping @Sendable (@escaping @Sendable (RuntimeEvent) -> Void) -> any VMRuntime) {
+        self.onMake = onMake
+    }
+
+    func capabilities(for definition: VMDefinition) -> [CapabilityReport] { [] }
+    func validate(definition: VMDefinition, artifacts: ResolvedArtifacts) -> [ValidationIssue] { [] }
+    func makeRuntime(
+        definition: VMDefinition,
+        artifacts: ResolvedArtifacts,
+        onEvent: @escaping @Sendable (RuntimeEvent) -> Void
+    ) throws -> any VMRuntime {
+        onMake(onEvent)
+    }
+}
+
 /// Controllable backend for lifecycle tests (plan §8: "Fake backend state
 /// transitions"; §18 Phase 4: "Repeated lifecycle tests and failure recovery").
 private final class FakeRuntime: VMRuntime, @unchecked Sendable {
@@ -198,12 +218,14 @@ struct VMLifecycleCoordinatorTests {
             self.fake = fake
 
             let leaseCoordinator = OfflineLeaseCoordinator()
+            let registry = BackendRegistry()
+            try registry.register(FakeBackendFactory { onEvent in
+                eventSink.withLock { $0 = onEvent }
+                return fake
+            })
             let coordinator = VMLifecycleCoordinator(
                 journal: journal,
-                makeRuntime: { _, _, onEvent in
-                    eventSink.withLock { $0 = onEvent }
-                    return fake
-                },
+                registry: registry,
                 onUpdate: { snapshot, event in
                     Task {
                         await updates.append(snapshot)
@@ -250,6 +272,27 @@ struct VMLifecycleCoordinatorTests {
         #expect(Set(entries.map(\.kind)) == Set([
             "vm.start", "vm.pause", "vm.resume", "vm.requestStop", "vm.forceStop"
         ]))
+    }
+
+    @Test("A manifest bound to an unregistered backend fails explicitly on load")
+    func unregisteredBackendFailsLoad() async throws {
+        let context = try await Context()
+        defer { context.cleanup() }
+
+        var definition = try VMRepository().load(bundleRoot: context.layout.root)
+        definition.backendID = .thisVirtVMM
+        try VMRepository().save(definition, bundleRoot: context.layout.root)
+
+        do {
+            _ = try await context.coordinator.load(
+                vmID: context.vmID,
+                bundleRoot: context.layout.root,
+                isoURL: nil
+            )
+            Issue.record("Expected unknown backend rejection")
+        } catch BackendRegistryError.unknownIdentifier(let id) {
+            #expect(id == .thisVirtVMM)
+        }
     }
 
     @Test("Commands for one VM are serialized and never overlap on the backend")

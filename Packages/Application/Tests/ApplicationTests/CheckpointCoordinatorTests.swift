@@ -80,6 +80,7 @@ struct CheckpointCoordinatorTests {
             runtime: runtime
         )
         #expect(manifest.configurationRevision == context.definition.revision)
+        #expect(manifest.backendID == .vz)
         #expect(manifest.diskGenerations[context.diskID] != nil)
         let stateURL = BundleLayout(root: context.bundle).resolve(manifest.statePath)
         #expect(try Data(contentsOf: stateURL) == Data("saved-machine-state".utf8))
@@ -151,6 +152,32 @@ struct CheckpointCoordinatorTests {
             #expect(reasons.contains { $0.contains("Configuration changed") })
         } else {
             Issue.record("Expected configuration mismatch")
+        }
+    }
+
+    @Test("Changing the bound backend rejects restore of opaque state")
+    func backendMismatchRejected() async throws {
+        let context = try Context()
+        defer { context.cleanup() }
+        let runtime = FakeCheckpointRuntime()
+        let manifest = try await context.coordinator.create(
+            vmID: context.definition.id,
+            bundleRoot: context.bundle,
+            runtime: runtime
+        )
+        var rebound = context.definition
+        rebound.backendID = .thisVirtVMM
+        try VMRepository().save(rebound, bundleRoot: context.bundle)
+
+        let compatibility = context.coordinator.validate(
+            manifest,
+            definition: rebound,
+            layout: BundleLayout(root: context.bundle)
+        )
+        if case .incompatible(let reasons) = compatibility {
+            #expect(reasons.contains { $0.contains("backend") })
+        } else {
+            Issue.record("Expected backend mismatch")
         }
     }
 

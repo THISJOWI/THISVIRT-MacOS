@@ -16,6 +16,16 @@
     "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/.build/out/Intermediates.noindex/Domain.build/Debug/DomainTests-p.build/Objects-normal/arm64/test_entry_point.swiftdeps",
     "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/.build/out/Intermediates.noindex/Domain.build/Debug/DomainTests-p.build/Objects-normal/arm64/test_entry_point~partial.swiftmodule"
   },
+  "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/Tests/DomainTests/BackendRegistryTests.swift" : {
+    "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/.build/out/Intermediates.noindex/Domain.build/Debug/DomainTests-p.build/Objects-normal/arm64/BackendRegistryTests.swiftconstvalues",
+    "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/.build/out/Intermediates.noindex/Domain.build/Debug/DomainTests-p.build/Objects-normal/arm64/BackendRegistryTests.d",
+    "diagnostics" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/.build/out/Intermediates.noindex/Domain.build/Debug/DomainTests-p.build/Objects-normal/arm64/BackendRegistryTests.dia",
+    "index-unit-output-path" : "/Domain.build/Debug/DomainTests-p.build/Objects-normal/arm64/BackendRegistryTests.o",
+    "llvm-bc" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/.build/out/Intermediates.noindex/Domain.build/Debug/DomainTests-p.build/Objects-normal/arm64/BackendRegistryTests.bc",
+    "object" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/.build/out/Intermediates.noindex/Domain.build/Debug/DomainTests-p.build/Objects-normal/arm64/BackendRegistryTests.o",
+    "swift-dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/.build/out/Intermediates.noindex/Domain.build/Debug/DomainTests-p.build/Objects-normal/arm64/BackendRegistryTests.swiftdeps",
+    "swiftmodule" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/.build/out/Intermediates.noindex/Domain.build/Debug/DomainTests-p.build/Objects-normal/arm64/BackendRegistryTests~partial.swiftmodule"
+  },
   "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/Tests/DomainTests/DomainTests.swift" : {
     "const-values" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/.build/out/Intermediates.noindex/Domain.build/Debug/DomainTests-p.build/Objects-normal/arm64/DomainTests.swiftconstvalues",
     "dependencies" : "/Users/joel/Workspace/projects/thisvirt/macos/Packages/Domain/.build/out/Intermediates.noindex/Domain.build/Debug/DomainTests-p.build/Objects-normal/arm64/DomainTests.d",

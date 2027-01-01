@@ -16,9 +16,21 @@ Estimates are rough engineer-weeks for one experienced systems engineer, excludi
 
 Parallel work may shorten calendar time after contracts stabilize. Windows display, driver availability and firmware are major uncertainties.
 
+## Current checkpoint
+
+Phase 1's backend seam is present in the repository: Domain/Application backend
+contracts and VZ/QEMU factories exist, and Application composition uses the
+registry. The earlier project handoff reports that `Scripts/ci.sh` and the
+signed creation smoke passed; those commands have not been rerun in this
+resume. Phase 2 is **not started**: there is no VMM worker package and no
+custom-HVF guest execution evidence. The next task is the stub-worker protocol
+and supervisor, under the safety gate in
+[`16_HVF_WORKER_SAFETY_GATE.md`](16_HVF_WORKER_SAFETY_GATE.md). No HVF execution
+should be added before that gate is reviewed.
+
 ## Milestone work packages
 1. Core extraction. Create a backend registry and factory contract in Domain/Application; modify composition and lifecycle validation. Dependency is existing local packages. Inject factories, preserve command serialization and old manifests. Build with Scripts/ci.sh; test mock and VZ lifecycle and migration. Expect unchanged app behavior. Complete when no Application import of AppleBackend remains. Console extraction follows separately.
-2. HVF foundation. Create a native worker package and execution tests; modify backend registration only after tests pass. Requires Apple Silicon and the supported SDK. Map RAM, run a controlled workload and reconcile stop. Build with the native toolchain and a signed host test. Expect a recorded guest exit and clean teardown. Firmware and SMP remain outside this gate.
+2. HVF foundation. First implement the versioned IPC protocol and supervisor against a stub worker, with bounded payloads, resources, deadlines, and no automatic restart. Then pass the native safety gate in `16_HVF_WORKER_SAFETY_GATE.md` before adding any HVF calls. Only after reviewed native evidence should backend registration change. Requires Apple Silicon and the supported SDK. Firmware and SMP remain outside this gate.
 3. Firmware and devices. Create platform port and device tests; modify machine registration. Requires phase 2 and EDK II tooling. Validate boot console, block I/O and network on a pinned Linux image. Build firmware reproducibly, then run hardware smoke. Windows remains unverified until phase 5.
 4. Windows and integration. Create platform agents and integration tests; modify capability reporting and console adapters. Requires validated driver artifacts and Windows media. Run installer, reboot, input and transport tests on hardware. Record exact versions and failures. Graphics and seamless functionality have independent gates.
 

@@ -72,8 +72,8 @@ struct VMConsolePane: View {
         loadError = nil
         await environment.loadVM(vmID: record.id)
         guard !Task.isCancelled else { return }
-        consoleAttachment = await environment.lifecycle?.consoleAttachment(vmID: record.id)
-        windowsConsole = await environment.lifecycle?.windowsConsole(vmID: record.id)
+        consoleAttachment = await environment.lifecycle?.consoleAttachment(vmID: record.id) as? any ConsoleAttachable
+        windowsConsole = await environment.lifecycle?.consoleCommands(vmID: record.id) as? WindowsQEMU
         if consoleAttachment == nil && windowsConsole == nil {
             loadError = environment.lifecycleMessage
         }

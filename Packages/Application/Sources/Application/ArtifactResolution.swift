@@ -1,7 +1,6 @@
 import Foundation
 import Domain
 import Storage
-import AppleBackend
 
 /// Resolves the artifact URLs referenced by a manifest from its bundle and
 /// the ISO catalog. Shared by creation and lifecycle so both use one mapping.
@@ -10,7 +9,7 @@ public func resolveVMArtifacts(
     layout: BundleLayout,
     isoURL: URL?,
     additionalISOURLs: [URL] = [],
-    networkAttachments: NetworkAttachmentSet = NetworkAttachmentSet()
+    networkAttachments: BackendAttachmentSet = BackendAttachmentSet()
 ) -> ResolvedArtifacts {
     var diskURLs: [UUID: URL] = [:]
     for disk in definition.disks {

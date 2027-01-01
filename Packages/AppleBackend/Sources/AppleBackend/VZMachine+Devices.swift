@@ -3,7 +3,7 @@ import Domain
 @preconcurrency import Virtualization
 
 extension VZMachine: DeviceRuntime {
-    public func updateNetworkAttachments(_ adapters: [NetworkAdapter], attachments: NetworkAttachmentSet) async throws {
+    public func updateNetworkAttachments(_ adapters: [NetworkAdapter], attachments: BackendAttachmentSet) async throws {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             queue.async {
                 let devices = self.machine.networkDevices
@@ -17,7 +17,7 @@ extension VZMachine: DeviceRuntime {
                     case .none: resolved.append(nil)
                     case .nat: resolved.append(VZNATNetworkDeviceAttachment())
                     default:
-                        guard let attachment = attachments[adapter.id] else {
+                        guard let attachment = attachments.vzAttachment(for: adapter.id) else {
                             continuation.resume(throwing: DeviceBackendError.liveUpdateUnsupported)
                             return
                         }

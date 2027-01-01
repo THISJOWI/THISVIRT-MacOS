@@ -2,9 +2,8 @@ import Foundation
 import Domain
 @preconcurrency import Virtualization
 
-/// Type-erased set of backend network attachments keyed by `NetworkAdapter.id`.
-/// Lets Application and Networking pass prepared attachments without exposing
-/// `VZNetworkDeviceAttachment` in their APIs.
+/// VZ-specific set of network attachments keyed by `NetworkAdapter.id`.
+/// Converted to `Domain.BackendAttachmentSet` before crossing into Application.
 public struct NetworkAttachmentSet: @unchecked Sendable {
     public var attachments: [UUID: VZNetworkDeviceAttachment]
 
@@ -17,51 +16,23 @@ public struct NetworkAttachmentSet: @unchecked Sendable {
     }
 
     public var isEmpty: Bool { attachments.isEmpty }
-}
 
-/// External and bundle-owned artifacts needed to translate a `VMDefinition`
-/// into a concrete `VZVirtualMachineConfiguration` (plan §8, §9).
-///
-/// Apple types never appear in `Domain`; resolution happens at the backend
-/// boundary from a bundle layout + ISO catalog lookup.
-public struct ResolvedArtifacts: Sendable {
-    public var bootISOURL: URL?
-    public var additionalISOURLs: [URL]
-    /// Keyed by `DiskAttachment.diskID`.
-    public var diskURLs: [UUID: URL]
-    public var efiVariablesURL: URL?
-    /// Where the guest serial console is appended. `nil` disables the console port.
-    public var consoleLogURL: URL?
-    /// macOS guest platform artifacts derived from a compatible restore image.
-    public var macHardwareModel: Data?
-    public var macMachineIdentifier: Data?
-    public var auxiliaryStorageURL: URL?
-    /// Backend-owned attachments for bridged / vmnet adapters, keyed by
-    /// `NetworkAdapter.id` (created in the VM-owning process by `Networking`).
-    public var networkAttachments: NetworkAttachmentSet
-
-    public init(
-        bootISOURL: URL? = nil,
-        additionalISOURLs: [URL] = [],
-        diskURLs: [UUID: URL] = [:],
-        efiVariablesURL: URL? = nil,
-        consoleLogURL: URL? = nil,
-        macHardwareModel: Data? = nil,
-        macMachineIdentifier: Data? = nil,
-        auxiliaryStorageURL: URL? = nil,
-        networkAttachments: NetworkAttachmentSet = NetworkAttachmentSet()
-    ) {
-        self.bootISOURL = bootISOURL
-        self.additionalISOURLs = additionalISOURLs
-        self.diskURLs = diskURLs
-        self.efiVariablesURL = efiVariablesURL
-        self.consoleLogURL = consoleLogURL
-        self.macHardwareModel = macHardwareModel
-        self.macMachineIdentifier = macMachineIdentifier
-        self.auxiliaryStorageURL = auxiliaryStorageURL
-        self.networkAttachments = networkAttachments
+    /// Type-erases VZ attachments for the backend-independent API.
+    public func backendAttachments() -> BackendAttachmentSet {
+        BackendAttachmentSet(attachments.mapValues { BackendAttachment($0) })
     }
 }
+
+extension BackendAttachmentSet {
+    /// Downcasts an opaque attachment to its VZ type inside AppleBackend.
+    public func vzAttachment(for id: UUID) -> VZNetworkDeviceAttachment? {
+        value(for: id, as: VZNetworkDeviceAttachment.self)
+    }
+}
+
+/// Resolved artifacts now live in `Domain`; this alias preserves source
+/// compatibility for callers within the Apple backend.
+public typealias ResolvedArtifacts = Domain.ResolvedArtifacts
 
 /// Backend-side validation failure (plan §3 VM-02: field-specific errors).
 public enum VZConfigurationError: Error, CustomStringConvertible, Equatable, Sendable {
@@ -221,7 +192,7 @@ public final class VZConfigurationBuilder: Sendable {
             case .nat, .none:
                 break
             case .bridged, .vmnet:
-                if artifacts.networkAttachments[adapter.id] == nil {
+                if artifacts.networkAttachments.vzAttachment(for: adapter.id) == nil {
                     issues.append(ValidationIssue(
                         field: "adapters[\(index)].mode",
                         message: "A \(adapter.mode.rawValue) network attachment is required."
@@ -379,7 +350,7 @@ public final class VZConfigurationBuilder: Sendable {
             case .none:
                 device.attachment = nil
             case .bridged, .vmnet:
-                guard let attachment = artifacts.networkAttachments[adapter.id] else {
+                guard let attachment = artifacts.networkAttachments.vzAttachment(for: adapter.id) else {
                     throw VZConfigurationError.invalidDefinition([
                         ValidationIssue(
                             field: "adapters[\(index)].mode",

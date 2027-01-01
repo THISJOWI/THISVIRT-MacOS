@@ -3,7 +3,6 @@ import CryptoKit
 import Domain
 import Persistence
 import Activity
-import AppleBackend
 import Storage
 
 /// A generation marker for one disk file: size, mtime and a SHA-256 sample of
@@ -48,6 +47,9 @@ public struct DiskFingerprint: Codable, Equatable, Sendable {
 public struct CheckpointManifest: Codable, Equatable, Sendable, Identifiable {
     public var id: UUID
     public var vmID: UUID
+    /// Backend that produced the opaque state file (architecture plan §14).
+    /// Optional so checkpoints written before backend IDs keep decoding.
+    public var backendID: BackendIdentifier?
     public var configurationRevision: Int
     public var diskGenerations: [UUID: DiskFingerprint]
     /// Bundle-relative path of the saved machine state.
@@ -58,6 +60,7 @@ public struct CheckpointManifest: Codable, Equatable, Sendable, Identifiable {
     public init(
         id: UUID = UUID(),
         vmID: UUID,
+        backendID: BackendIdentifier? = nil,
         configurationRevision: Int,
         diskGenerations: [UUID: DiskFingerprint],
         statePath: String,
@@ -66,6 +69,7 @@ public struct CheckpointManifest: Codable, Equatable, Sendable, Identifiable {
     ) {
         self.id = id
         self.vmID = vmID
+        self.backendID = backendID
         self.configurationRevision = configurationRevision
         self.diskGenerations = diskGenerations
         self.statePath = statePath
@@ -161,6 +165,7 @@ public struct CheckpointCoordinator: Sendable {
             let manifest = CheckpointManifest(
                 id: id,
                 vmID: vmID,
+                backendID: definition.effectiveBackendID,
                 configurationRevision: definition.revision,
                 diskGenerations: fingerprints,
                 statePath: "\(Self.directoryName)/\(id.uuidString).state"
@@ -205,6 +210,10 @@ public struct CheckpointCoordinator: Sendable {
         var reasons: [String] = []
         if manifest.vmID != definition.id {
             reasons.append("Checkpoint belongs to another VM.")
+        }
+        if let checkpointBackend = manifest.backendID,
+           checkpointBackend != definition.effectiveBackendID {
+            reasons.append("Checkpoint was created by backend '\(checkpointBackend.rawValue)', but this VM uses '\(definition.effectiveBackendID.rawValue)'.")
         }
         if manifest.configurationRevision != definition.revision {
             reasons.append("Configuration changed (checkpoint rev \(manifest.configurationRevision), current rev \(definition.revision)).")

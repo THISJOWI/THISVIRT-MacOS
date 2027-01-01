@@ -2,7 +2,6 @@ import Foundation
 import Domain
 import Persistence
 import Activity
-import AppleBackend
 import Storage
 
 /// Applies device change plans with journal-first recording and manifest
@@ -27,7 +26,7 @@ public struct DeviceChangeCoordinator: Sendable {
         desired: VMDefinition,
         bundleRoot: URL,
         runtime: any DeviceRuntime,
-        networkAttachments: NetworkAttachmentSet = NetworkAttachmentSet()
+        networkAttachments: BackendAttachmentSet = BackendAttachmentSet()
     ) async throws -> VMDefinition {
         let operation = OperationRecord(vmID: desired.id, kind: "devices.liveShareUpdate")
         try journal.append(operation)
